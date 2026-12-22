@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 440" font-family="system-ui,sans-serif" font-size="11" fill="#555">
+<rect width="1220" height="440" fill="#fff"/>
+<text x="20" y="30" font-size="20" font-weight="700" fill="#111">Acierto frente a latencia en un núcleo de CPU (i7-12700)</text>
+<text x="56" y="56" font-size="14" font-weight="600" fill="#111">SROIE: recibos escaneados</text>
+<path d="M56 370h320" stroke="#e3e3e3"/><text x="48" y="374" text-anchor="end">30</text>
+<path d="M56 324h320" stroke="#e3e3e3"/><text x="48" y="328" text-anchor="end">40</text>
+<path d="M56 278h320" stroke="#e3e3e3"/><text x="48" y="282" text-anchor="end">50</text>
+<path d="M56 232h320" stroke="#e3e3e3"/><text x="48" y="236" text-anchor="end">60</text>
+<path d="M56 185h320" stroke="#e3e3e3"/><text x="48" y="189" text-anchor="end">70</text>
+<path d="M56 139h320" stroke="#e3e3e3"/><text x="48" y="143" text-anchor="end">80</text>
+<path d="M56 93h320" stroke="#e3e3e3"/><text x="48" y="97" text-anchor="end">90</text>
+<text x="56" y="388" text-anchor="middle">0</text>
+<text x="163" y="388" text-anchor="middle">10</text>
+<text x="269" y="388" text-anchor="middle">20</text>
+<text x="376" y="388" text-anchor="middle">30</text>
+<text x="216" y="406" text-anchor="middle">ms por línea</text>
+<path fill="none" stroke="#999" stroke-dasharray="4 4" d="M69.1 136.5L300.4 131.5"/>
+<circle cx="300.4" cy="131.5" r="5" fill="#b7791f"/><text x="291.4" y="135.5" fill="#b7791f" text-anchor="end">PP-OCRv5 latin mobile 81.7</text>
+<circle cx="315.5" cy="134.2" r="5" fill="#b7791f"/><text x="306.5" y="150.2" fill="#b7791f" text-anchor="end">PP-OCRv6 small 81.1</text>
+<circle cx="69.1" cy="136.5" r="5" fill="#1f6f6b"/><text x="78.1" y="164.5" fill="#1f6f6b" text-anchor="start">many-ocr-03 reader 80.6</text>
+<circle cx="92.2" cy="137.1" r="5" fill="#5b3fa8"/><text x="101.2" y="179.1" fill="#5b3fa8" text-anchor="start">OCRia-nano-1.5 latin 80.5</text>
+<circle cx="110.7" cy="178.6" r="5" fill="#b7791f"/><text x="119.7" y="194.6" fill="#b7791f" text-anchor="start">PP-OCRv6 tiny 71.5</text>
+<circle cx="90.2" cy="215.1" r="5" fill="#c0392b"/><text x="99.2" y="219.1" fill="#c0392b" text-anchor="start">Tesseract 5 spa+eng 63.6</text>
+<circle cx="81.3" cy="258.2" r="5" fill="#1f6f6b"/><text x="90.3" y="262.2" fill="#1f6f6b" text-anchor="start">many-ocr reader B 54.2</text>
+<circle cx="75.0" cy="273.1" r="5" fill="#1f6f6b"/><text x="84.0" y="277.1" fill="#1f6f6b" text-anchor="start">many-ocr-02 51.0</text>
+<text x="456" y="56" font-size="14" font-weight="600" fill="#111">CORD: fotos de recibos</text>
+<path d="M456 370h320" stroke="#e3e3e3"/><text x="448" y="374" text-anchor="end">30</text>
+<path d="M456 324h320" stroke="#e3e3e3"/><text x="448" y="328" text-anchor="end">40</text>
+<path d="M456 278h320" stroke="#e3e3e3"/><text x="448" y="282" text-anchor="end">50</text>
+<path d="M456 232h320" stroke="#e3e3e3"/><text x="448" y="236" text-anchor="end">60</text>
+<path d="M456 185h320" stroke="#e3e3e3"/><text x="448" y="189" text-anchor="end">70</text>
+<path d="M456 139h320" stroke="#e3e3e3"/><text x="448" y="143" text-anchor="end">80</text>
+<path d="M456 93h320" stroke="#e3e3e3"/><text x="448" y="97" text-anchor="end">90</text>
+<text x="456" y="388" text-anchor="middle">0</text>
+<text x="563" y="388" text-anchor="middle">10</text>
+<text x="669" y="388" text-anchor="middle">20</text>
+<text x="776" y="388" text-anchor="middle">30</text>
+<text x="616" y="406" text-anchor="middle">ms por línea</text>
+<path fill="none" stroke="#999" stroke-dasharray="4 4" d="M469.1 279.5L490.2 267.0L492.2 112.3"/>
+<circle cx="492.2" cy="112.3" r="5" fill="#5b3fa8"/><text x="501.2" y="116.3" fill="#5b3fa8" text-anchor="start">OCRia-nano-1.5 latin 85.8</text>
+<circle cx="715.5" cy="202.0" r="5" fill="#b7791f"/><text x="706.5" y="206.0" fill="#b7791f" text-anchor="end">PP-OCRv6 small 66.4</text>
+<circle cx="700.4" cy="210.5" r="5" fill="#b7791f"/><text x="691.4" y="220.5" fill="#b7791f" text-anchor="end">PP-OCRv5 latin mobile 64.5</text>
+<circle cx="510.7" cy="229.1" r="5" fill="#b7791f"/><text x="519.7" y="235.1" fill="#b7791f" text-anchor="start">PP-OCRv6 tiny 60.5</text>
+<circle cx="490.2" cy="267.0" r="5" fill="#c0392b"/><text x="499.2" y="271.0" fill="#c0392b" text-anchor="start">Tesseract 5 spa+eng 52.3</text>
+<circle cx="469.1" cy="279.5" r="5" fill="#1f6f6b"/><text x="478.1" y="285.5" fill="#1f6f6b" text-anchor="start">many-ocr-03 reader 49.6</text>
+<circle cx="481.3" cy="319.5" r="5" fill="#1f6f6b"/><text x="490.3" y="323.5" fill="#1f6f6b" text-anchor="start">many-ocr reader B 40.9</text>
+<circle cx="475.0" cy="329.2" r="5" fill="#1f6f6b"/><text x="484.0" y="339.2" fill="#1f6f6b" text-anchor="start">many-ocr-02 38.9</text>
+<text x="856" y="56" font-size="14" font-weight="600" fill="#111">Líneas sintéticas</text>
+<path d="M856 370h320" stroke="#e3e3e3"/><text x="848" y="374" text-anchor="end">30</text>
+<path d="M856 324h320" stroke="#e3e3e3"/><text x="848" y="328" text-anchor="end">40</text>
+<path d="M856 278h320" stroke="#e3e3e3"/><text x="848" y="282" text-anchor="end">50</text>
+<path d="M856 232h320" stroke="#e3e3e3"/><text x="848" y="236" text-anchor="end">60</text>
+<path d="M856 185h320" stroke="#e3e3e3"/><text x="848" y="189" text-anchor="end">70</text>
+<path d="M856 139h320" stroke="#e3e3e3"/><text x="848" y="143" text-anchor="end">80</text>
+<path d="M856 93h320" stroke="#e3e3e3"/><text x="848" y="97" text-anchor="end">90</text>
+<text x="856" y="388" text-anchor="middle">0</text>
+<text x="963" y="388" text-anchor="middle">10</text>
+<text x="1069" y="388" text-anchor="middle">20</text>
+<text x="1176" y="388" text-anchor="middle">30</text>
+<text x="1016" y="406" text-anchor="middle">ms por línea</text>
+<path fill="none" stroke="#999" stroke-dasharray="4 4" d="M871.9 127.1L875.7 122.4L888.7 112.7L907.4 106.8L1142.1 105.1"/>
+<circle cx="1142.1" cy="105.1" r="5" fill="#b7791f"/><text x="1133.1" y="109.1" fill="#b7791f" text-anchor="end">PP-OCRv6 small 87.4</text>
+<circle cx="907.4" cy="106.8" r="5" fill="#5b3fa8"/><text x="916.4" y="124.8" fill="#5b3fa8" text-anchor="start">OCRia-nano-1.5 latin 87.0</text>
+<circle cx="1120.9" cy="111.7" r="5" fill="#b7791f"/><text x="1111.9" y="139.7" fill="#b7791f" text-anchor="end">PP-OCRv5 latin mobile 86.0</text>
+<circle cx="888.7" cy="112.7" r="5" fill="#1f6f6b"/><text x="897.7" y="154.7" fill="#1f6f6b" text-anchor="start">many-ocr reader B 85.8</text>
+<circle cx="875.7" cy="122.4" r="5" fill="#1f6f6b"/><text x="884.7" y="170.4" fill="#1f6f6b" text-anchor="start">many-ocr-02 83.7</text>
+<circle cx="871.9" cy="127.1" r="5" fill="#1f6f6b"/><text x="880.9" y="185.1" fill="#1f6f6b" text-anchor="start">many-ocr-03 reader 82.6</text>
+<circle cx="901.5" cy="171.4" r="5" fill="#c0392b"/><text x="910.5" y="199.4" fill="#c0392b" text-anchor="start">Tesseract 5 spa+eng 73.0</text>
+<circle cx="917.4" cy="187.0" r="5" fill="#b7791f"/><text x="926.4" y="215.0" fill="#b7791f" text-anchor="start">PP-OCRv6 tiny 69.7</text>
+<text x="20" y="430" font-size="12">Líneas leídas sin ningún error (%). SROIE sin distinguir mayúsculas. Discontinua: frontera de Pareto entre los sistemas medidos.</text></svg>
