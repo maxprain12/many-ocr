@@ -4,13 +4,18 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 
 ## Modelo
 - [ ] Refinador de difusión sobre el lector de many-ocr-03, contra su control sin difusión
-- [ ] Líneas sintéticas de recibo: coma de miles, texto espaciado, fotos con poco contraste
+- [x] Líneas sintéticas de recibo: CORD sube de 46,4 % a 60,5 % en validación; falta medir en el examen
+- [ ] Difusión como maestra: solo al entrenar, gratis al leer (en marcha)
+- [ ] Símbolos compuestos: «,000» o «.00» como una sola clase
+- [ ] Lectura elástica: primero a 16 px de alto, y a 32 px solo lo dudoso
+- [ ] Cabeza de difusión preentrenada solo con texto
 - [ ] INT8
 - [ ] Repetir con varias semillas
 
 ## Entrenamiento
 - [ ] Comparar a igual tiempo, no a igual número de pasadas
 - [ ] Destilar de un lector más grande
+- [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales
 - [x] Tesseract 5, PP-OCRv5 y v6

@@ -2,6 +2,26 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · Líneas sintéticas de recibo (en validación, aún sin versión)
+
+**Por qué:** en los recibos de validación de CORD, el lector de many-ocr-03 se comía 280 ceros y cambiaba 134 comas por puntos. Sus líneas sintéticas casi no tenían importes con miles.
+
+**Cambio:** 90.000 líneas nuevas (`receipts.py`) con miles, columnas separadas, texto espaciado e impresión gastada, y un ruido de foto más fuerte (`train3.py --rcpt --photo`). Mismo modelo de 0,72 M; 6 pasadas en 634 s.
+
+| Validación | many-ocr-03 | Con líneas de recibo |
+|---|---|---|
+| Sintéticas | 86,9 % | 85,1 % |
+| SROIE | 85,1 % | 84,0 % |
+| CORD, nunca entrenado | 46,4 % | **60,5 %** |
+
+- Los ceros borrados en CORD bajan de 280 a 57, y las comas cambiadas por puntos, de 134 a 73.
+- A cambio pierde algo en líneas sintéticas (1,8 puntos) y quizá en SROIE (1,1, cerca del ruido).
+- Los formatos se escribieron a mano mirando los fallos de la validación de CORD, así que esa cifra puede ser optimista. El examen de CORD no se ha tocado.
+- Es una sola semilla, y todavía no separa el efecto de las líneas del efecto del ruido de foto: esa prueba está en la cola.
+- **Estirar el contraste al leer** sube many-ocr-03 en CORD (de 46,4 % a 48,9 %), pero baja el modelo nuevo (de 60,5 % a 58,0 %). Descartado.
+
+**En marcha: la difusión como maestra.** Hasta ahora la difusión se pagaba en cada línea leída. En `train3.py --aux diffusion` solo existe durante el entrenamiento: tiene que reconstruir etiquetas tapadas a partir de lo que ve el lector, y luego se tira. Leer costaría lo mismo que ahora. El control es la misma cabeza sin difusión (`--aux plain`).
+
 ## 23-12-2026 · many-ocr-03 (solo lector)
 
 **Cambio:** 23.239 líneas de recibos reales (SROIE, parte de entrenamiento) junto a las sintéticas. Mismo modelo de 0,72 M; 8 pasadas en 598 s, frente a las 4 del día 1.

@@ -1,0 +1,113 @@
+"""Third trainer: diffusion as a TEACHER.   python train3.py NAME --epochs 6 [--rcpt] [--aux diffusion|plain] [--photo]
+
+Until now the diffusion refiner sat on top of a frozen reader and was paid for at every line read. Here it sits on the reader
+only while training: a masked-diffusion head must restore hidden frame labels from the reader's features plus the labels left
+visible, and its gradient shapes those features. It is thrown away afterwards, so reading costs exactly the same as before.
+  --aux plain      the control: same head, same loss, but the state is always fully masked, so there is no diffusion
+  --rcpt           adds the synthetic receipt lines of receipts.py
+  --photo          stronger photometric noise on training lines: faint print, uneven light, contrast stretched as in inference
+Everything else (buckets, pruning, EMA, schedule, validation) is train2.py. NAME.aux.pt keeps the head for joint_eval.py."""
+import argparse, json, math, time
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from data import D
+from model import MASK, READERS, Reader, Refiner, nparams
+from train import NVAL, augment, make_state
+from train2 import CK, dev, pack, validate
+
+
+def stretch(x):
+    lo, hi = x.amin((1, 2, 3), True), x.amax((1, 2, 3), True)
+    return (x - lo) / (hi - lo).clamp(min=8 / 255) * 2 - 1
+
+
+def photo(x):
+    """uint8 B,H,W -> float B,1,H,W. Fainter and less even than train.augment; half of the lines are contrast stretched."""
+    B, h, w = x.shape; u = lambda *s: torch.rand(*s, device=x.device)
+    x = x.float()[:, None] / 255
+    b = F.avg_pool2d(F.pad(x, (1, 1, 1, 1), mode="replicate"), 3, 1); bb = F.avg_pool2d(F.pad(b, (1, 1, 1, 1), mode="replicate"), 3, 1)
+    r = u(B, 1, 1, 1); x = torch.where(r < .2, bb, torch.where(r < .45, b, x))
+    paper = .45 + .55 * u(B, 1, 1, 1); ink = paper * (1 - (.15 + .85 * u(B, 1, 1, 1)))
+    gx, gy = torch.linspace(-1, 1, w, device=x.device), torch.linspace(-1, 1, h, device=x.device)[:, None]
+    light = 1 + (u(B, 1, 1, 1) - .5) * .6 * gx + (u(B, 1, 1, 1) - .5) * .4 * gy
+    x = (ink + x * (paper - ink)) * light
+    x = x + torch.randn_like(x) * u(B, 1, 1, 1) ** 2 * .12
+    x = torch.where(u(B, 1, 1, 1) < .1, 1 - x, x).clamp(0, 1)
+    return torch.where(u(B, 1, 1, 1) < .5, stretch(x), (x - .5) * 2)
+
+
+def main(a):
+    torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); torch.backends.cudnn.benchmark = False
+    z = np.load(D / "train.npz"); P = [tuple(z[k] for k in "XWYL")]; n0 = len(P[0][1]) - NVAL
+    vX, vY, vL = (torch.from_numpy(P[0][j][n0:].astype(t)) for j, t in ((0, np.uint8), (2, np.int64), (3, np.int64)))
+    P[0] = tuple(v[:n0] for v in P[0])
+    if a.rcpt: r = np.load(D / "rcpt.npz"); P.append(tuple(r[k] for k in "XWYL"))
+    if a.real: r = np.load(D / "real_train32.npz"); P += [tuple(r[k] for k in "XWYL")] * a.real
+    pix, rows, Bs, off = {}, [], [], {}
+    for p in P:                                             # bucket every source on its own: never two full copies in memory
+        T, row, B = pack(p[0], p[1])
+        for b, t in T.items():
+            row[B == b] += off.get(b, 0); off[b] = off.get(b, 0) + len(t); pix.setdefault(b, []).append(t)
+        rows.append(row); Bs.append(B)
+    Y, L = (np.concatenate([p[j] for p in P]).astype(np.int64) for j in (2, 3)); del P, z, T
+    for b in list(pix): pix[b] = torch.cat(pix[b])
+    row, B = np.concatenate(rows), np.concatenate(Bs); n = len(L); Y, L = torch.from_numpy(Y).to(dev), torch.from_numpy(L).to(dev)
+    net = Reader(**READERS[a.arch]).to(dev)
+    if a.init: net.load_state_dict(torch.load(CK / a.init))
+    head = Refiner(net.d).to(dev) if a.aux else None
+    ps = list(net.parameters()) + (list(head.parameters()) if head else [])
+    ema = {k: v.detach().clone().float() for k, v in net.state_dict().items()}
+    opt = torch.optim.AdamW(ps, a.lr, weight_decay=0.02, fused=True); sc = torch.amp.GradScaler()
+    print(json.dumps(dict(vars(a), params=nparams(net), lines=n)), flush=True); aug = photo if a.photo else augment
+    last = torch.full((n,), 1e9, device=dev); t0, step, seen, done = time.time(), 0, 0, 0.
+    for ep in range(a.epochs):
+        ls = last.cpu().numpy(); wt = np.ones(n, np.float32); keep = np.arange(n)
+        if a.prune and 0 < ep < a.epochs - 1:
+            easy = ls < ls.mean(); drop = easy & (rng.random(n) < a.prune); wt[easy] = 1 / (1 - a.prune); keep = np.flatnonzero(~drop)
+        wt = torch.from_numpy(wt).to(dev); bat = []
+        for b in np.unique(B):
+            i = rng.permutation(keep[B[keep] == b]); bat += [(int(b), i[j:j + a.bs]) for j in range(0, len(i) - a.bs + 1, a.bs)]
+        tot = torch.zeros((), device=dev); ta = torch.zeros((), device=dev)
+        for q, j in enumerate(rng.permutation(len(bat))):
+            b, idx = bat[j]; i = torch.from_numpy(idx).to(dev, non_blocking=True)
+            f = done + (q / len(bat)) / a.epochs; warm = min(1, (step + 1) / 500)
+            for g in opt.param_groups: g["lr"] = a.lr * warm * (0.5 + 0.5 * math.cos(math.pi * f)) + 1e-6
+            x = aug(pix[b][torch.from_numpy(row[idx])].pin_memory().to(dev, non_blocking=True)); l = L[i]
+            with torch.autocast("cuda", torch.float16): h, lg = net(x)
+            lp = lg.float().log_softmax(-1).transpose(0, 1)
+            per = F.ctc_loss(lp, Y[i], torch.full_like(l, lp.shape[0]), l, reduction="none", zero_infinity=True) / l
+            loss = (per * wt[i]).mean(); last[i] = per.detach()
+            if head is not None and step >= a.auxfrom and step % a.auxevery == 0:      # alignments mean nothing before the reader can read
+                with torch.no_grad(): s, gt = make_state(lg.detach(), Y[i], l)
+                if a.aux == "plain": s = torch.full_like(s, MASK)
+                with torch.autocast("cuda", torch.float16): lr = head(h, s)
+                ce = F.cross_entropy(lr.float().transpose(1, 2), gt, reduction="none"); m = (s == MASK).float()
+                la = (ce * m).sum() / m.sum().clamp(min=1); loss = loss + a.auxw * la; ta += la.detach()
+            opt.zero_grad(set_to_none=False); sc.scale(loss).backward(); sc.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(ps, 2.0); sc.step(opt); sc.update()
+            step += 1; seen += len(idx); tot += per.detach().mean()
+            if step % 4 == 0:
+                m = min(0.99, step / (step + 40)); s = net.state_dict()
+                kf = [k for k in ema if s[k].is_floating_point()]
+                torch._foreach_lerp_([ema[k] for k in kf], [s[k].float() for k in kf], 1 - m)
+            if step == 300: print(f"step 300: {seen / (time.time() - t0):.0f} lines/s", flush=True)
+        done = (ep + 1) / a.epochs; tr = time.time() - t0
+        raw = {k: v.clone() for k, v in net.state_dict().items()}
+        net.load_state_dict({k: (v if raw[k].is_floating_point() else raw[k]) for k, v in ema.items()}); ve = validate(net, vX, vY, vL)
+        torch.save(net.state_dict(), CK / f"{a.name}.pt"); net.load_state_dict(raw)
+        if head is not None: torch.save(head.state_dict(), CK / f"{a.name}.aux.pt")
+        print(f"EPOCH {ep + 1} loss {tot.item() / len(bat):.4f} aux {ta.item() * a.auxevery / len(bat):.4f} val_ema {ve:.4f} seen {seen} steps {step} {time.time() - t0:.0f}s {seen / tr:.0f} lines/s", flush=True)
+    print("DONE", flush=True)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(); p.add_argument("name"); p.add_argument("--arch", default="small"); p.add_argument("--epochs", type=int, default=6)
+    p.add_argument("--bs", type=int, default=256); p.add_argument("--lr", type=float, default=2e-3); p.add_argument("--prune", type=float, default=0.5)
+    p.add_argument("--real", type=int, default=3); p.add_argument("--rcpt", action="store_true"); p.add_argument("--photo", action="store_true")
+    p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)
+    p.add_argument("--auxfrom", type=int, default=600); p.add_argument("--auxevery", type=int, default=2)
+    p.add_argument("--init", default=""); p.add_argument("--seed", type=int, default=0)
+    main(p.parse_args())

@@ -28,6 +28,8 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 - Es un único entrenamiento por modelo. Diferencias de un punto pueden ser ruido.
 - Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
 
+**Lo siguiente:** con líneas sintéticas de recibo, el mismo modelo sube en CORD de 46,4 % a 60,5 %, por ahora solo en validación. No está en la tabla porque aún no hemos medido el examen.
+
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
 ## Coste de entrenamiento
@@ -48,6 +50,16 @@ python real32.py base                                 # corrige las mayúsculas 
 python train2.py v3_real --epochs 8 --prune 0.5 --real 3
 mkdir onnx
 python bench_real.py test v3_real                     # acierto y latencia en un núcleo
+```
+
+Experimentos en curso, medidos solo en validación:
+
+```
+python receipts.py 90000                              # líneas sintéticas de recibo
+python train3.py v4_base --rcpt --photo
+python train3.py v4_diffusion --rcpt --photo --aux diffusion
+python train3.py v4_plain --rcpt --photo --aux plain  # control sin difusión
+python joint_eval.py v3_real v4_base v4_diffusion v4_plain
 ```
 
 (*) Nosotros usamos aquí un lector de 9 pasadas del entrenador antiguo, así que el resultado puede variar un poco.
