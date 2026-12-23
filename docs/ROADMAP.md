@@ -12,8 +12,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Cascada: el lector grande solo lee lo que el pequeño duda. SROIE sube de 81,4 % a 82,3 % en el examen (many-ocr-06)
 - [x] Puerta aprendida: llamar al grande solo cuando es probable que lo arregle. No mejora en recibos
 - [ ] Lectura elástica: primero a 16 px de alto, y a 32 px solo lo dudoso
-- [ ] Difusión entre los dos lectores, preentrenada solo con texto (en marcha)
-- [ ] Aprovechar en el grande lo que el pequeño ya ha calculado, en vez de empezar de cero
+- [x] Difusión entre los dos lectores, preentrenada solo con texto. Empata con su control; abandonada
+- [x] Decidir letra a letra entre los dos lectores: mejora en validación (many-ocr-07)
+- [ ] Difusión que parte de la primera lectura, tapada por orden de duda (en marcha)
+- [ ] Una segunda mirada que aprovecha lo que ya calculó la primera (en marcha)
 - [ ] INT8
 - [ ] Repetir con varias semillas
 
@@ -22,7 +24,7 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Lector más grande con líneas de recibo: mejora con dos semillas
 - [ ] Comparar a igual tiempo, no a igual número de pasadas
 - [x] Destilar de un lector más grande. No gana a entrenar el pequeño más tiempo
-- [ ] Pequeño con 10 pasadas: segunda semilla (en marcha)
+- [x] Pequeño con 10 pasadas: mejora con dos semillas (many-ocr-07)
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales

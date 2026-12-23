@@ -2,6 +2,43 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · many-ocr-07: decidir letra a letra
+
+**Cambio:** dos piezas. El lector pequeño entrena 10 pasadas en vez de 6, y cuando pequeño y grande no coinciden ya no se elige una línea entera: se alinean las dos lecturas y **cada choque se decide por separado** (`vote.py`, `relook.py`). Gana el lector más seguro en las franjas de ese choque, sumando la certeza de su línea completa. Votar no añade entrenamiento.
+
+Validación, línea a línea, dos semillas del pequeño y dos del grande:
+
+| Validación | Sintéticas | SROIE | CORD |
+|---|---|---|---|
+| Pequeño de 10 pasadas contra 6, a una mirada | +2,4 ± 0,2 | +2,0 ± 0,5 | +2,0 ± 0,7 |
+| Cascada con el pequeño nuevo contra la anterior | +1,0 ± 0,2 | +0,5 ± 0,3 | +1,0 ± 0,4 |
+| Votar cada choque contra elegir la línea entera | +0,4 ± 0,1 | +0,4 ± 0,2 | +0,7 ± 0,3 |
+
+Examen, un núcleo:
+
+| | SROIE | CORD | Sintéticas | ms, recibos |
+|---|---|---|---|---|
+| many-ocr-06 | 82,3 % | 68,3 % | 85,1 % | 3,1 |
+| **many-ocr-07** | **83,4 %** | **69,8 %** | **87,0 %** | **2,8** |
+| Diferencia, línea a línea | +1,1 ± 0,4 | +1,5 ± 0,8 | | |
+
+- Es más rápida porque el pequeño duda menos: llama al grande en el 42 % de las líneas, no en el 51 %.
+- En CORD la mejora del examen no llega a 2 errores típicos; en validación sí.
+- Votar cuesta unos 0,07 ms por línea. Se probaron tres reglas de voto y se eligió la mejor en validación, así que su ventaja puede estar algo inflada. Con el pequeño anterior las tres reglas también suman.
+- En SROIE gana a PP-OCRv5 por 1,7 ± 0,7 puntos y a OCRia-nano-1.5 por 2,9 ± 0,7, pero entrenó con recibos de ese mismo juego. **En CORD, que nunca ha visto, pierde contra OCRia por 16,0 ± 1,3.**
+- **No lleva difusión.**
+
+**La difusión entre lecturas se abandona: segundo empate con su control** (`textpre.py`, `twolook.py --pre`). Un refinador corrige las franjas donde el pequeño y el grande no coinciden. Antes de ver una imagen aprende solo con texto. Dos semillas por bando:
+
+| Validación, 1 paso | Sintéticas | SROIE | CORD |
+|---|---|---|---|
+| Difusión con texto contra el control sin difusión | +0,07 ± 0,06 | −0,10 ± 0,14 | −0,17 ± 0,21 |
+| Difusión con texto contra difusión sin preentrenar | +0,11 ± 0,06 | −0,10 ± 0,14 | +0,04 ± 0,16 |
+
+- Tampoco mejora con claridad a la cascada: +0,4 ± 0,4 en CORD y −0,2 ± 0,2 en SROIE. Votar, sin red ni entrenamiento, sí lo hace.
+
+**En marcha: una segunda mirada que recuerda la primera** (`memo.py`). En vez de un lector grande que empieza de cero, una copia del pequeño ve la línea más ancha y recibe lo que dejó la primera lectura. Tres versiones de la misma red: sin memoria (control), con los rasgos ya calculados, y con **difusión**: las letras de la primera lectura, tapadas por orden de duda, son el estado que hay que limpiar mirando la imagen. Dos semillas por bando.
+
 ## 23-12-2026 · Maestro y puerta aprendida: dos ideas que no ganan a su control
 
 **Todo en validación; el examen no se ha tocado y no hay versión nueva.**

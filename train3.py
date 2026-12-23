@@ -75,6 +75,7 @@ def main(a):
         ls = last.cpu().numpy(); wt = np.ones(n, np.float32); keep = np.arange(n)
         if a.prune and 0 < ep < a.epochs - 1:
             easy = ls < ls.mean(); drop = easy & (rng.random(n) < a.prune); wt[easy] = 1 / (1 - a.prune); keep = np.flatnonzero(~drop)
+        elif ep == 0 and getattr(a, "half", False): keep = np.flatnonzero(rng.random(n) < .5)      # memo.py: a shorter first epoch
         wt = torch.from_numpy(wt).to(dev); bat = []
         for b in np.unique(B):
             i = rng.permutation(keep[B[keep] == b]); bat += [(int(b), i[j:j + a.bs]) for j in range(0, len(i) - a.bs + 1, a.bs)]
