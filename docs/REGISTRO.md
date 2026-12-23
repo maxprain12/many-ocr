@@ -2,6 +2,41 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · Una coma con el rabito corto
+
+**No hay versión nueva; el examen no se ha tocado.** Todo en validación.
+
+**El corrector sobre los lectores nuevos mejora mucho las líneas y nada las páginas.** Tres semillas del corrector y una pareja de lectores, contra el corrector de many-ocr-08 sobre los lectores viejos:
+
+| Prueba | Con difusión | Sin difusión |
+|---|---|---|
+| Líneas de CORD | **+7,09 ± 1,09** | **+7,15 ± 1,03** |
+| Líneas de SROIE | +0,37 ± 0,36 | +0,53 ± 0,32 |
+| Líneas generales | **+1,51 ± 0,24** | **+1,36 ± 0,24** |
+| Páginas de CORD, F1 | −0,08 ± 0,54 | 0,00 ± 0,54 |
+| Páginas de SROIE, F1 | +0,26 ± 0,26 | +0,45 ± 0,26 |
+
+Habíamos decidido de antemano que la versión nueva tenía que ganar también en páginas, así que no gastamos el examen. La difusión vuelve a empatar con su gemelo sin difusión.
+
+**Por qué no llega a las páginas** (`page_why.py`, una semilla). Con las cajas verdaderas el lector nuevo sí gana en CORD: F1 de 84,3 a 86,7. Con las de nuestro detector, recortadas un 8 % por lado, se queda igual: 85,2 y 85,3. La explicación más probable es que ese recorte ya quitaba los restos de los renglones vecinos, justo lo que el lector nuevo había aprendido a ignorar.
+
+**El fallo de signos que más se repite es una coma.** En las líneas de CORD el lector pequeño lee como punto 91 de 344 comas de miles, el 26 %. Al revés solo pasa 2 veces en 165. La impresora térmica dibuja la coma como un punto con un rabito muy corto, y las tipografías con las que entrenamos lo tienen largo.
+
+**Desconfiar del punto ayuda, sin entrenar nada** (`page_sep2.py`). Se suma una ventaja fija a la coma, ajustada en la mitad de las páginas y medida en la otra mitad. F1 en páginas de CORD:
+
+| Lector | Tal cual | Ventaja a la coma, línea a línea | Lo mismo, sumando toda la página |
+|---|---|---|---|
+| many-ocr-08 | 85,25 | 86,15 (+0,90 ± 0,22) | 86,43 |
+| Nuevo, semilla 0 | 85,31 | 86,36 (+1,05 ± 0,26) | 86,50 |
+| Nuevo, semilla 1 | 85,11 | 86,25 (+1,14 ± 0,28) | 86,48 |
+| Nuevo, semilla 2 | 85,31 | 86,26 (+0,96 ± 0,24) | 86,31 |
+
+Que todo el recibo decida junto su separador suma entre 0,05 y 0,28 más, dentro del ruido. Dos cautelas: la ventaja elegida está en el borde de lo probado, y se ajusta con páginas de CORD, donde la coma es más frecuente; en otros recibos podría estorbar. Por eso no la publicamos como mejora. PP-OCRv6 small sigue por delante en CORD, con 87,2.
+
+**El lector grande con pérdida ciega da lo mismo con otra semilla:** SROIE +0,75 ± 0,40 y CORD −0,51 ± 0,67 respecto a la primera.
+
+**En marcha:** atacar la causa. `thermal.py` dibuja 40.000 líneas con comas de rabito corto; el control son las mismas líneas, con el mismo desgaste y la coma normal de cada tipografía. Dos semillas del lector pequeño, una del grande y el corrector reentrenado encima.
+
 ## 23-12-2026 · Fotos reales de recibos, y una pérdida que no mira los espacios
 
 **No hay versión nueva; el examen no se ha tocado.** Todo en validación, una pasada de entrenamiento más sobre los lectores que ya había.

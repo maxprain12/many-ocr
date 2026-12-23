@@ -22,7 +22,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Renglones pegados: que el lector ignore trozos de los vecinos. Mejora CORD en líneas recortadas; en páginas, con recorte ceñido, no se distingue del ruido
 - [x] Segunda mirada que vuelve a recortar desde la página. No mejora
 - [x] Corrector reentrenado sobre los lectores que conocen a los vecinos. Mejora CORD en líneas; en páginas empata con many-ocr-08
-- [ ] Corrector sobre los lectores entrenados con fotos reales (en marcha)
+- [x] Corrector sobre los lectores entrenados con fotos reales: unos 7 puntos más en líneas de CORD; en páginas empata con many-ocr-08
+- [x] Un solo separador de miles por recibo, decidido por toda la página: suma poco, dentro del ruido
 - [x] Decidir letra a letra entre los dos lectores: mejora en validación (many-ocr-07)
 - [x] Difusión que parte de la primera lectura, tapada por orden de duda. No gana a su control
 - [x] Una segunda mirada que aprovecha lo que ya calculó la primera. Sola supera al grande; votando, no
@@ -37,6 +38,7 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Pequeño con 10 pasadas: mejora con dos semillas (many-ocr-07)
 - [x] Fotos reales de recibos (CORU): CORD sube en validación
 - [x] Pérdida ciega a los espacios en esas fotos: CORD sube unos 3 puntos más en validación
+- [ ] Comas de impresora térmica, con el rabito corto (en marcha)
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales

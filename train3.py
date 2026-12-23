@@ -55,6 +55,7 @@ def main(a):
     P[0] = tuple(v[:n0] for v in P[0])
     if a.rcpt: r = np.load(D / f"{a.rcptfile}.npz"); P.append(tuple(r[k] for k in "XWYL"))
     if a.real: r = np.load(D / "real_train32.npz"); P += [tuple(r[k] for k in "XWYL")] * a.real
+    if getattr(a, "also", ""): r = np.load(D / f"{a.also}.npz"); P.append(tuple(r[k] for k in "XWYL"))      # thermal.py: read normally, spaces included
     if getattr(a, "extra", ""):                                             # NAMExTIMES: one more source of lines (coru.py)
         q, t = a.extra.rsplit("x", 1); r = np.load(D / f"{q}.npz"); P += [tuple(r[k] for k in "XWYL")] * int(t); nx = len(r["L"]) * int(t)
     pix, rows, Bs, off = {}, [], [], {}
@@ -136,5 +137,5 @@ if __name__ == "__main__":
     p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)
     p.add_argument("--auxfrom", type=int, default=600); p.add_argument("--auxevery", type=int, default=2)
     p.add_argument("--teacher", default=""); p.add_argument("--kdw", type=float, default=0.5)
-    p.add_argument("--extra", default=""); p.add_argument("--init", default=""); p.add_argument("--blind", action="store_true"); p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--extra", default=""); p.add_argument("--also", default=""); p.add_argument("--init", default=""); p.add_argument("--blind", action="store_true"); p.add_argument("--seed", type=int, default=0)
     main(p.parse_args())

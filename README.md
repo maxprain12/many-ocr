@@ -63,7 +63,11 @@ Enseñar al lector trozos de los renglones vecinos sube CORD 2,8 ± 0,6 puntos e
 
 Entrenar con fotos reales de recibos (CORU), con una pérdida que ignora los espacios porque sus etiquetas no los traen bien, sube las líneas de CORD de 64,7 % a 70,7 % en el lector pequeño (validación, dos semillas) y baja SROIE casi un punto. Aún no está en ninguna versión publicada.
 
-**En marcha:** el corrector sobre esos lectores, y medirlo en páginas.
+Con el corrector reentrenado sobre esos lectores, las líneas de CORD suben unos 7 puntos en validación, pero las páginas enteras empatan con many-ocr-08. Por eso no hay versión nueva.
+
+El fallo de signos más repetido es la coma de miles: el lector pequeño lee como punto el 26 %, porque la impresora térmica le dibuja un rabito muy corto.
+
+**En marcha:** entrenar con líneas que imitan esa coma (`thermal.py`), contra las mismas líneas con la coma normal.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
