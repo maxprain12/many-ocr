@@ -1,5 +1,5 @@
 """Paired comparison on VALIDATION: the same lines read by two groups of models (seeds averaged per line).
-python paired.py A1,A2 B1,B2 [--show N]     Prints B - A with the standard error of the per-line difference, then the kinds of
+python paired.py A1,A2 B1[:arch],B2 [--show N]     Prints B - A with the standard error of the per-line difference, then the kinds of
 mistake on CORD. Far more sensitive than comparing two separate accuracies, because both groups see the same lines."""
 import re, sys
 from collections import Counter
@@ -19,7 +19,7 @@ _s.argv = _argv
 def outs(names):
     r = []
     for n in names:
-        net = load_reader(ROOT / f"ckpt/{n}.pt", "small").cuda()
+        n, _, arch = n.partition(":"); net = load_reader(ROOT / f"ckpt/{n}.pt", arch or "small").cuda()
         r.append((read(net, None, "", SX, 0, False)[0], read(net, None, "", RX, 0, False)[0]))
     return r
 

@@ -1,5 +1,5 @@
 """Our models on REAL receipt lines: python bench_real.py val|test NAME[:arch] ...   (NAME = ckpt/NAME.pt, a plain reader)
-"NAME@look" looks again at doubtful lines (relook.py). "NAME+REFINER" adds a refiner with the gate chosen in bench.py. One pinned core, batch 1; resizing to 32 px is charged to us.
+"NAME@look" looks again at doubtful lines (relook.py); "NAME@BIG" gives that second look to the big reader BIG (cascade.py). "NAME+REFINER" adds a refiner with the gate chosen in bench.py. One pinned core, batch 1; resizing to 32 px is charged to us.
 SROIE is scored ignoring case (its labels are all capitals), CORD exactly."""
 import ctypes, json, sys, time
 
@@ -39,7 +39,9 @@ def main(split, names):
     res = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     for full in names:
         base, _, ref = full.partition("+"); base, _, look = base.partition("@"); name, _, arch = base.partition(":"); arch = arch or "small"
-        p = export(name, arch); sy = Relook(sess(name)) if look else Sys(sess(name))
+        p = export(name, arch); sy = Sys(sess(name))
+        if look and look != "look": p += export(look, "big")
+        if look: sy = Relook(sess(name), second=None if look == "look" else sess(look))
         if ref: sy = Sys(sess(name), sess(ref), "plain" if ref.startswith("plain") else "diffusion", 0.2 if ref.startswith("plain") else 0.5, 1, True)
         [sy(prep(a)) for a in X[:50]]; sy.calls = 0
         out, t = [], []

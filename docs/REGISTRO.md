@@ -2,6 +2,30 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · Un lector grande que solo trabaja cuando hay duda
+
+**Todo en validación; el examen no se ha tocado y no hay versión nueva.**
+
+**Tipografías inventadas: no mejoran.** Entrenar con letras a medio camino entre dos fuentes reales deja CORD igual (−0,04 ± 0,74), SROIE igual (+0,2 ± 0,5) y las sintéticas algo peor (−0,3 ± 0,2). Dos semillas por bando, comparación línea a línea.
+
+**Un lector más grande sí mejora, pero no es gratis.** 1,63 M de parámetros en vez de 0,72 M, mismos datos, 977 segundos de entrenamiento. Y deja que el pequeño lea primero: si duda, la segunda mirada la hace el grande (`cascade.py`).
+
+| Validación | Sintéticas | SROIE | CORD | ms por línea, recibos |
+|---|---|---|---|---|
+| Pequeño, dos miradas (many-ocr-05) | 87,8 % | 84,9 % | 64,1 % | 2,1 |
+| Grande, una mirada | 89,4 % | 86,3 % | 62,3 % | 2,3 |
+| Pequeño y, si duda, grande | 89,0 % | 86,5 % | 66,2 % | 3,1 |
+| Grande, dos miradas | **90,3 %** | **87,3 %** | **67,2 %** | 3,8 |
+
+- La cascada gana a many-ocr-05 en los tres juegos (+1,2 ± 0,2, +1,6 ± 0,4 y +2,1 ± 0,6) y cuesta un milisegundo más.
+- A casi igual tiempo, un lector mayor y mirar dos veces se reparten las victorias: el mayor gana en SROIE y sintéticas; mirar dos veces, en CORD.
+- **Falta confirmarlo.** El grande es una sola semilla. La segunda se está entrenando; sin ella no hay versión nueva.
+- Los milisegundos son de una sola pasada en un núcleo. Las filas del pequeño promedian el acierto de dos semillas.
+
+**En marcha: difusión entre dos miradas** (`twolook.py`). El 52 % de las líneas de CORD tienen zonas dudosas donde las dos lecturas no coinciden. Se tapan solo esas zonas y un refinador, que ve los rasgos de ambas miradas, corrige la lectura más segura. El control es la misma red con todo tapado, es decir, sin difusión. Dos semillas por bando.
+
+- **Primer tropiezo:** cuando el refinador escribía la zona desde cero, perdía unos 10 puntos en una prueba corta. Partiendo de lo que ya dice el lector, la prueba corta empieza a la altura de many-ocr-05. En esa prueba, difusión y control empatan.
+
 ## 23-12-2026 · many-ocr-05: mirar dos veces
 
 **Cambio:** los mismos pesos de many-ocr-04, sin entrenar nada. Si la primera lectura no es segura, el lector vuelve a mirar la línea un 25 % más ancha y con el contraste estirado, y se queda con la lectura más segura (`relook.py`).

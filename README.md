@@ -31,7 +31,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
 
-**En marcha:** tipografías inventadas, a medio camino entre dos fuentes reales, para que el lector conozca más formas de letra.
+**En marcha:** difusión entre dos miradas, que tapa solo donde las dos lecturas no coinciden, contra su control sin difusión. Y la segunda semilla de un lector más grande: en validación, usarlo solo cuando el pequeño duda sube CORD de 64,1 % a 66,2 % y cuesta 3,1 ms en vez de 2,1.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
@@ -68,6 +68,11 @@ python train3.py v5_sym --rcpt --sym                  # símbolos compuestos
 python morph.py 90000                                 # recibos con tipografías inventadas
 python train3.py v6_morph --rcpt --rcptfile rcpt_morph
 python train3.py v4_nophoto_s1 --rcpt --seed 1        # segunda semilla
+python train3.py v6_big --arch big --rcpt             # lector de 1,63 M
+python cascade.py v4_nophoto,v4_nophoto_s1 v6_big     # el grande solo si el pequeño duda
+python twolook.py train tl_diffusion diffusion        # difusión entre dos miradas
+python twolook.py train tl_plain plain                # su control
+python twolook.py eval tl_diffusion tl_plain
 python reread_seq.py v4_nophoto v4_nophoto_s1         # elige la segunda mirada
 python paired.py v4_nophoto v5_sym                    # comparación línea a línea
 python joint_eval.py v3_real v4_base v4_diffusion v4_plain v4_nophoto v5_sym

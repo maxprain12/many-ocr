@@ -22,11 +22,11 @@ def wider(x, f=WIDER):
 
 
 class Relook:
-    def __init__(s, reader, sure=SURE): s.r, s.sure, s.calls = reader, sure, 0
+    def __init__(s, reader, sure=SURE, second=None): s.r, s.r2, s.sure, s.calls = reader, second or reader, sure, 0      # second: another reader for the second look
 
     def __call__(s, x):
         a, c = certainty(s.r.run(None, {"x": x})[1][0])
         if c < s.sure:
-            s.calls += 1; b, d = certainty(s.r.run(None, {"x": wider(x)})[1][0])
+            s.calls += 1; b, d = certainty(s.r2.run(None, {"x": wider(x)})[1][0])
             if d > c: a = b
         return text(a)
