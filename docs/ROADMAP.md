@@ -10,9 +10,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Segunda mirada, más ancha, solo si duda: CORD sube de 62,5 % a 67,5 % (many-ocr-05)
 - [x] Difusión entre dos miradas: tapar solo donde las dos lecturas no coinciden. Empata con su control sin difusión
 - [x] Cascada: el lector grande solo lee lo que el pequeño duda. SROIE sube de 81,4 % a 82,3 % en el examen (many-ocr-06)
-- [ ] Puerta aprendida: llamar al grande solo cuando es probable que lo arregle, no siempre que hay duda
+- [x] Puerta aprendida: llamar al grande solo cuando es probable que lo arregle. No mejora en recibos
 - [ ] Lectura elástica: primero a 16 px de alto, y a 32 px solo lo dudoso
-- [ ] Cabeza de difusión preentrenada solo con texto
+- [ ] Difusión entre los dos lectores, preentrenada solo con texto (en marcha)
+- [ ] Aprovechar en el grande lo que el pequeño ya ha calculado, en vez de empezar de cero
 - [ ] INT8
 - [ ] Repetir con varias semillas
 
@@ -20,7 +21,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Tipografías inventadas mezclando dos fuentes. No mejoran
 - [x] Lector más grande con líneas de recibo: mejora con dos semillas
 - [ ] Comparar a igual tiempo, no a igual número de pasadas
-- [ ] Destilar de un lector más grande (en marcha)
+- [x] Destilar de un lector más grande. No gana a entrenar el pequeño más tiempo
+- [ ] Pequeño con 10 pasadas: segunda semilla (en marcha)
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales

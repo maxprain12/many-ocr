@@ -2,6 +2,38 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · Maestro y puerta aprendida: dos ideas que no ganan a su control
+
+**Todo en validación; el examen no se ha tocado y no hay versión nueva.**
+
+**Que el grande enseñe al pequeño: gana al modelo de partida, no a entrenar más tiempo** (`train3.py --teacher`). El pequeño copia franja a franja las probabilidades del grande. El control es el mismo pequeño, sin maestro, con 10 pasadas en vez de 6.
+
+| Validación, una mirada | Sintéticas | SROIE | CORD | Entrenamiento |
+|---|---|---|---|---|
+| Pequeño, 6 pasadas (2 semillas) | 86,3 % | 83,8 % | 59,8 % | 631 s |
+| Pequeño con maestro, 6 pasadas (2 semillas) | 86,3 % | 84,8 % | 60,7 % | 895 s |
+| Pequeño, 10 pasadas (1 semilla) | **88,6 %** | **85,1 %** | **61,3 %** | 935 s |
+| **Con maestro contra 10 pasadas** | −2,3 ± 0,3 | −0,4 ± 0,5 | −0,6 ± 0,9 | |
+
+- Con las mismas pasadas, el maestro suma 1,0 ± 0,4 en SROIE y nada claro en CORD (+0,9 ± 0,7). Con un tiempo de GPU parecido, pierde en sintéticas y no gana en ningún juego.
+- No cuenta lo que costó entrenar al maestro: 977 segundos más.
+- **Efecto secundario:** el pequeño con maestro sale menos seguro de sí mismo. Con el mismo umbral llamaría al grande en el 76 % de las líneas de CORD; el de 10 pasadas, en el 55 %.
+- **Pista que sale del control:** la cascada con el pequeño de 10 pasadas da 89,8 % / 86,6 % / 67,1 % y llama menos al grande. Es una sola semilla: no se afirma nada hasta tener la segunda, que se está entrenando.
+
+**Puerta aprendida: no ayuda en recibos** (`gate.py`). Una regresión logística sobre 13 números de la primera lectura predice si el grande arreglará la línea. Se compara con la certeza actual a igual número de llamadas, con validación cruzada en 5 partes, tres lectores pequeños y dos grandes.
+
+| Aprendida contra certeza | Sintéticas | SROIE | CORD |
+|---|---|---|---|
+| 10 % de llamadas | +0,4 ± 0,1 | +0,3 ± 0,1 | +0,3 ± 0,3 |
+| 20 % de llamadas | +0,8 ± 0,1 | +0,1 ± 0,1 | 0,0 ± 0,2 |
+| 30 % de llamadas | +0,8 ± 0,1 | 0,0 ± 0,1 | −0,3 ± 0,2 |
+| Las llamadas de hoy | +0,3 ± 0,1 | 0,0 ± 0,1 | −0,1 ± 0,2 |
+
+- En recibos solo asoma una mejora en SROIE con un 10 % de llamadas, un punto en el que la cascada pierde demasiado acierto (CORD baja de 66,3 % a 63,5 %). Con más llamadas solo mejora en líneas sintéticas. La puerta se ajustó con líneas de los tres juegos, CORD incluido: jugaba con ventaja y aun así no gana en recibos.
+- El grande arregla entre el 4,7 % y el 5,8 % de las líneas y rompe cerca del 2 %. La certeza media ya recoge casi todo lo que se puede saber por adelantado con esos números.
+
+**En marcha: una difusión que aprende a escribir antes de ver** (`textpre.py`, `twolook.py --pre`). El refinador se preentrena solo con texto y después corrige las zonas donde el pequeño y el grande no coinciden. Controles: la misma difusión sin preentrenar y la misma red sin difusión. Dos semillas por bando. Si vuelve a empatar, la difusión entre lecturas se abandona.
+
 ## 23-12-2026 · many-ocr-06: el grande solo cuando hay duda
 
 **Cambio:** many-ocr-05 lee la línea y, si duda, la segunda mirada (un 25 % más ancha, con el contraste estirado) ya no la hace él mismo, sino un lector de 1,63 M de parámetros. Se queda la lectura más segura de las dos (`cascade.py`).
@@ -38,7 +70,7 @@ Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arr
 - Lo que ayuda es ver los rasgos de las dos miradas a la vez, no el estado de difusión. Cuatro pasos dan lo mismo que uno.
 - Este refinador se queda por debajo de la cascada en SROIE y sintéticas, así que no entra en la versión nueva. No se ha medido su latencia.
 
-**En marcha: que el grande enseñe al pequeño** (`train3.py --teacher`). Al entrenar, el pequeño copia franja a franja las probabilidades del grande; al leer, el coste no cambia. Dos semillas contra las dos de many-ocr-04, y contra un pequeño entrenado 10 pasadas, que cuesta un tiempo de GPU parecido.
+Lo siguiente fue que el grande enseñara al pequeño: resultado en la entrada de arriba.
 
 ## 23-12-2026 · Un lector grande que solo trabaja cuando hay duda
 

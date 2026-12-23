@@ -3,7 +3,9 @@ Where both readings agree they are kept; where they do not, those frames are mas
 both looks corrects the surer look (untrained, it changes nothing).   python twolook.py train NAME diffusion|plain [--seed S] [--epochs E] [--limit N]
                       python twolook.py eval NAME ...      VALIDATION, paired against relook.py (the more certain reading wins)
   diffusion   the refiner also sees the labels both looks agree on (masked-diffusion state)
-  plain       the control: same network, same lines, same loss frames, but the state is always fully masked"""
+  plain       the control: same network, same lines, same loss frames, but the state is always fully masked
+H18: --reader R --second BIG gives the wider look to another, bigger reader (cascade.py); --pre F starts the refiner from textpre.py,
+a masked-diffusion model of text that has never seen an image. eval takes --reader and --second too."""
 import argparse, json, math, sys, time
 
 import numpy as np
@@ -35,14 +37,20 @@ def clash(a, b):
 
 
 @torch.no_grad()
-def looks(net, x):
+def looks(net, x, net2=None):
     """Both looks on the frame grid of the wider one: stretching the first look loses no character, shrinking the second could."""
-    h1, l1 = net(x); h2, l2 = net(second(x)); a1, c1 = sure(l1); a2, c2 = sure(l2); T = h2.shape[1]
+    h1, l1 = net(x); h2, l2 = (net2 or net)(second(x)); a1, c1 = sure(l1); a2, c2 = sure(l2); T = h2.shape[1]
     ix = (torch.arange(T, device=x.device) * h1.shape[1] / T).long()
     h1 = F.interpolate(h1.float().transpose(1, 2), size=T, mode="linear", align_corners=False).transpose(1, 2); h2 = h2.float()
     u1 = a1[:, ix]; w = (c2 > c1)[:, None]; best = torch.where(w, a2, u1); w = w[..., None]; l1, l2 = l1[:, ix].float(), l2.float()
-    h = torch.where(w, torch.cat([h2, h1], 2), torch.cat([h1, h2], 2))      # the surer look always comes first, and sets the alignment
+    if net2 is None: h = torch.where(w, torch.cat([h2, h1], 2), torch.cat([h1, h2], 2))      # the surer look always comes first, and sets the alignment
+    else: h = torch.cat([h1, h2, w.float().expand(-1, T, 1)], 2)                             # two readers: fixed places, plus which one is surer
     return h, l1, l2, torch.where(w, l2, l1), u1, a2, c1, c2, best
+
+
+def readers(a):
+    net = load_reader(ROOT / f"ckpt/{a.reader}.pt").to(dev); net2 = load_reader(ROOT / f"ckpt/{a.second}.pt", "big").to(dev) if a.second else None
+    return net, net2, net.d + net2.d + 1 if net2 else 2 * net.d
 
 
 def train(a):
@@ -50,7 +58,7 @@ def train(a):
     from train2 import pack
     from train3 import photo
     torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); torch.backends.cudnn.benchmark = False
-    net = load_reader(ROOT / f"ckpt/{READER}.pt").to(dev)
+    net, net2, denc = readers(a)
     z = np.load(D / "train.npz"); P = [tuple(z[k][:-NVAL] for k in "XWYL")]
     for f in ("rcpt", "real_train32"): z = np.load(D / f"{f}.npz"); P.append(tuple(z[k] for k in "XWYL"))
     pix, rows, Bs, off = {}, [], [], {}
@@ -61,7 +69,12 @@ def train(a):
     Y, L = (torch.from_numpy(np.concatenate([p[j] for p in P]).astype(np.int64)).to(dev) for j in (2, 3)); del P, z, T
     for b in list(pix): pix[b] = torch.cat(pix[b])
     row, B = np.concatenate(rows), np.concatenate(Bs); n = len(L)
-    ref = Refiner(2 * net.d).to(dev); torch.nn.init.zeros_(ref.head.weight); torch.nn.init.zeros_(ref.head.bias); opt = torch.optim.AdamW(ref.parameters(), 1e-3, weight_decay=.02, fused=True); sc = torch.amp.GradScaler()
+    ref = Refiner(denc).to(dev)
+    if a.pre:                                               # starts as pure language, whispered: the image has to earn its way in
+        w = torch.load(ROOT / f"ckpt/{a.pre}.pt"); w = {k: v for k, v in w.items() if not k.startswith("i.")}; print(ref.load_state_dict(w, strict=False))
+        torch.nn.init.zeros_(ref.i.weight); torch.nn.init.zeros_(ref.i.bias); ref.head.weight.data.mul_(.1); ref.head.bias.data.mul_(.1)
+    else: torch.nn.init.zeros_(ref.head.weight); torch.nn.init.zeros_(ref.head.bias)
+    opt = torch.optim.AdamW(ref.parameters(), 1e-3, weight_decay=.02, fused=True); sc = torch.amp.GradScaler()
     print(json.dumps(dict(vars(a), params=nparams(ref), lines=n)), flush=True); t0 = time.time(); step = seen = 0
     for ep in range(a.epochs):
         bat = []
@@ -73,7 +86,7 @@ def train(a):
         for q, (b, idx) in enumerate(bat):
             for g in opt.param_groups: g["lr"] = 1e-3 * min(1, (step + 1) / 300) * (.5 + .5 * math.cos(math.pi * (ep + q / len(bat)) / a.epochs)) + 1e-6
             i = torch.from_numpy(idx).to(dev); x = pix[b][torch.from_numpy(row[idx])].to(dev); x = (photo if q % 2 else augment)(x)
-            with torch.autocast("cuda", torch.float16): h, l1, l2, lb, u1, a2, c1, c2, best = looks(net, x)
+            with torch.autocast("cuda", torch.float16): h, l1, l2, lb, u1, a2, c1, c2, best = looks(net, x, net2)
             k = torch.minimum(c1, c2).argsort()[:128]           # the reader is frozen: learn from the half it doubts most
             h, best, u1, a2 = h[k], best[k], u1[k], a2[k]; gt = viterbi(lb[k].log_softmax(-1), Y[i[k]], L[i[k]])
             m = clash(u1, a2); r = torch.rand(len(k), 1, device=dev); hide = torch.rand(gt.shape, device=dev) < torch.rand(len(k), 1, device=dev)
@@ -93,12 +106,12 @@ def train(a):
 
 
 @torch.no_grad()
-def evaluate(names):
+def evaluate(names, a):
     sys.argv = ["joint_eval.py"]
     from joint_eval import RT, RX, ST, SX, src
     from bench import text
-    net = load_reader(ROOT / f"ckpt/{READER}.pt").to(dev); src = np.array(src); acc = {}; use = {}; R = {}
-    for n in names: R[n] = Refiner(2 * net.d).to(dev).eval(); R[n].load_state_dict(torch.load(ROOT / f"ckpt/{n}.pt"))
+    net, net2, denc = readers(a); src = np.array(src); acc = {}; use = {}; R = {}
+    for n in names: R[n] = Refiner(denc).to(dev).eval(); R[n].load_state_dict(torch.load(ROOT / f"ckpt/{n}.pt"))
 
     def fill(r, h, lb, s, m, steps, plain):
         s = torch.where(m, MASK, s); left = m.clone(); lp = torch.zeros(m.shape, device=dev)
@@ -115,7 +128,7 @@ def evaluate(names):
         for i, x in enumerate(xs): g.setdefault(x.shape[3], []).append(i)
         for ix in g.values():
             for b in range(0, len(ix), 128):
-                k = ix[b:b + 128]; h, l1, l2, lb, u1, a2, c1, c2, best = looks(net, torch.cat([xs[i] for i in k]))
+                k = ix[b:b + 128]; h, l1, l2, lb, u1, a2, c1, c2, best = looks(net, torch.cat([xs[i] for i in k]), net2)
                 go = (c1 < SURE)[:, None]; m = clash(u1, a2) & go; base = torch.where(go, best, u1)
                 cb = (lb.softmax(-1).max(-1)[0].clamp(min=1e-6).log() * m).sum(1)      # how sure the kept look was on the same frames
                 res = {"first look": u1, "relook": base, "mean of both looks": torch.where(m, (l1.softmax(-1) + l2.softmax(-1)).argmax(-1), base)}
@@ -140,11 +153,15 @@ def evaluate(names):
     q = [k for k in M if "step" in k]; pl = {k.endswith("surer"): k for k in q if "plain" in k}
     for k in q:
         if pl and "plain" not in k: show(f"{k} vs plain", M[pl[k.endswith("surer")]], M[k])
+    for k in q:
+        if "text" in k and k.replace("text", "diffusion") in M: show(f"{k} vs untaught", M[k.replace("text", "diffusion")], M[k])
     print("EVALDONE")
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "eval": evaluate(sys.argv[2:])
-    else:
-        p = argparse.ArgumentParser(); p.add_argument("cmd"); p.add_argument("name"); p.add_argument("mode", choices=["diffusion", "plain"])
-        p.add_argument("--seed", type=int, default=0); p.add_argument("--epochs", type=int, default=2); p.add_argument("--limit", type=int, default=0); train(p.parse_args())
+    p = argparse.ArgumentParser(); p.add_argument("cmd", choices=["train", "eval"]); p.add_argument("names", nargs="+")
+    p.add_argument("--reader", default=READER); p.add_argument("--second", default=""); p.add_argument("--pre", default="")
+    p.add_argument("--seed", type=int, default=0); p.add_argument("--epochs", type=int, default=2); p.add_argument("--limit", type=int, default=0)
+    a = p.parse_args()
+    if a.cmd == "eval": evaluate(a.names, a)
+    else: a.name, a.mode = a.names; assert a.mode in ("diffusion", "plain"); train(a)

@@ -33,7 +33,9 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
 
-**En marcha:** que el lector grande enseñe al pequeño mientras se entrena, para acertar más sin tardar más. Se compara con un pequeño entrenado un tiempo de GPU parecido.
+**Lo último que no funcionó:** que el lector grande enseñe al pequeño no gana a entrenar el pequeño más tiempo, y una puerta aprendida no elige mejor que la certeza qué recibos repasar.
+
+**En marcha:** una segunda semilla del lector pequeño con 10 pasadas, y un refinador de difusión que aprende primero solo con texto y corrige donde los dos lectores no coinciden.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
