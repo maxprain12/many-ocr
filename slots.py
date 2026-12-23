@@ -2,7 +2,7 @@
 Both readers of many-ocr-07 read every line exactly as in the released cascade. A receipt becomes one row of slots, line after line:
 one slot per letter (the two readings aligned), and an empty slot on each side of a doubtful one, so that a missing letter can come back.
 Only the doubtful slots carry image features. The target of each slot comes from aligning the row with the true text."""
-import argparse, time
+import argparse, os, time
 
 import numpy as np
 import torch
@@ -15,6 +15,7 @@ from train3 import photo
 from twolook import second
 
 TAU, THR, dev = .9, -.06, "cuda"
+SMALL, BIG, TAG = (os.environ.get(k, v) for k, v in (("SLOT_SMALL", "v8_long"), ("SLOT_BIG", "v6_big"), ("SLOT_TAG", "")))      # which readers, and a mark for their files
 NL = NCLS + 1                  # state symbols: 0 empty, 1.. letters, NCLS = MASK, NCLS + 1 = end of line
 
 
@@ -83,7 +84,7 @@ def target(S, t, fold):
 @torch.no_grad()
 def build(lines, name, fold, aug):
     """lines: list of (receipt, uint8 or float tensor 1,1,32,W, true text or None, evaluated)."""
-    t0 = time.time(); small, big = load_reader(ROOT / "ckpt/v8_long.pt").to(dev), load_reader(ROOT / "ckpt/v6_big.pt", "big").to(dev); n = len(lines); keep = [None] * n; g = {}
+    t0 = time.time(); small, big = load_reader(ROOT / f"ckpt/{SMALL}.pt").to(dev), load_reader(ROOT / f"ckpt/{BIG}.pt", "big").to(dev); n = len(lines); keep = [None] * n; g = {}
     for i, l in enumerate(lines): g.setdefault(l[1].shape[-1], []).append(i)
     F_, V_, meta = [], [], [None] * n; base = 0
     for ix in g.values():
@@ -121,7 +122,7 @@ def build(lines, name, fold, aug):
             A.setdefault("line", []).append(i)
         for key, v in zip(("a", "b", "w", "d", "f", "y", "ln", "col", "doc", "line"), (NL, NL, NL, 0, -1, -1, ln, len(S), lines[i][0], i)): A.setdefault(key, []).append(v)
     out = {k: torch.tensor(v) for k, v in A.items()}; out.update(feat=torch.cat(F_), prob=torch.cat(V_), text=[l[2] for l in lines], ev=[l[3] for l in lines])
-    d, y = out["d"] > 0, out["y"]; u = d & (y >= 0); torch.save(out, D / f"slots_{name}.pt")
+    d, y = out["d"] > 0, out["y"]; u = d & (y >= 0); torch.save(out, D / f"slots{TAG}_{name}.pt")
     print(f"{name}: {len(set(l[0] for l in lines))} receipts, {n} lines ({bad} without target), {len(y)} slots, doubtful {100 * d.float().mean():.1f}%, the vote is wrong on {100 * (out['w'][u] != y[u]).float().mean():.1f}% of them, "
           f"wrong where sure {100 * (out['w'][~d & (y >= 0)] != y[~d & (y >= 0)]).float().mean():.2f}%, features {out['feat'].numel() * 2 / 1e9:.1f} GB, {time.time() - t0:.0f}s", flush=True)
 

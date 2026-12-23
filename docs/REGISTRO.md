@@ -2,6 +2,36 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · Páginas enteras: el detector se repite y el lector aprende a ignorar a los vecinos
+
+**No hay versión nueva; el examen no se ha tocado.** Todo en validación (60 páginas de SROIE y 100 de CORD).
+
+**El detector propio da casi lo mismo con tres entrenamientos.** Detector + many-ocr-08, palabras exactas (F1):
+
+| Detector | SROIE | CORD |
+|---|---|---|
+| Semilla 0 (la publicada) | 90,1 | 85,2 |
+| Semilla 1 | 89,8 | 84,3 |
+| Semilla 2 | 90,1 | 84,5 |
+| **Media** | **90,0** | **84,7** |
+| PP-OCRv6 small | 84,7 | 87,2 |
+
+La primera semilla era la mejor de las tres en CORD: la cifra honrada es 84,7, unos 2,5 puntos por debajo de PP-OCRv6 small.
+
+**Enseñar trozos de los renglones vecinos ayuda en CORD** (`nearby.py`, lector pequeño, dos semillas). El control recibe los mismos recortes con papel vacío alrededor. Diferencia en puntos:
+
+| Prueba | SROIE | CORD |
+|---|---|---|
+| Líneas ya recortadas, aciertos | −0,42 ± 0,31 | **+2,79 ± 0,60** |
+| Página, recorte del detector tal cual, F1 | **+0,65 ± 0,21** | **+0,76 ± 0,29** |
+| Página, recorte un 8 % más ceñido por lado, F1 | +0,09 ± 0,15 | +0,50 ± 0,27 |
+
+Con el recorte ceñido, que es el que usamos, la ventaja en páginas ya no se distingue del ruido: ceñir el recorte quita casi los mismos restos sin entrenar nada. En líneas sintéticas el cambio es −0,24 ± 0,15.
+
+**Volver a recortar desde la página no funciona** (`recrop.py`). Cuando el lector duda, la segunda mirada recortaba otra vez el renglón, más holgado, más ceñido o ajustado a la tinta, en vez de estirar la misma tira. Mismos renglones releídos, 2.426 de 4.984. Con el corrector de many-ocr-08, los cinco recortes quedan entre 0,5 y 1,9 puntos por debajo en CORD y entre 0,0 y 0,5 en SROIE. Sin el corrector también pierden en CORD. Una reserva: el recorte de partida se había elegido sobre estas mismas páginas.
+
+**En marcha:** reentrenar el corrector sobre los lectores que conocen a los vecinos, con tres semillas y su gemelo sin difusión, y repetir el lector grande con otra semilla.
+
 ## 23-12-2026 · Las líneas generales se curan; el recibo entero queda descartado
 
 **No hay versión nueva; el examen no se ha tocado.** Todo en validación, tres semillas por versión y una pasada.

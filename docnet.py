@@ -6,7 +6,7 @@ Same network, data, steps and inputs for all; only what it may know about the OT
   ar         those before it, already written: one pass per doubtful letter          (control 2: letter by letter, like an LLM)
   diffusion  any subset: the surest are uncovered first, in a few passes
   --scope line gives the same network one line at a time                            (control 3: is it the receipt, or only the network?)"""
-import argparse, json, math, time
+import argparse, json, math, os, time
 
 import numpy as np
 import torch
@@ -53,7 +53,7 @@ class DocNet(nn.Module):
 class Set:
     """Slots of one or more files; a unit is a receipt or a single line."""
     def __init__(s, names, scope):
-        Z = [torch.load(D / f"slots_{n}.pt", weights_only=False) for n in names]; s.v = {}; off = ol = 0; U = []; s.text, s.ev, s.rec = [], [], []; so = 0
+        Z = [torch.load(D / f"slots{os.environ.get('SLOT_TAG', '')}_{n}.pt", weights_only=False) for n in names]; s.v = {}; off = ol = 0; U = []; s.text, s.ev, s.rec = [], [], []; so = 0
         for q, z in enumerate(Z):
             z["f"] = torch.where(z["f"] >= 0, z["f"] + off, 0); off += len(z["feat"]); z["line"] = z["line"] + ol; ol += len(z["text"]); s.text += z["text"]; s.ev += z["ev"]
             key = z["doc"] if scope == "doc" else z["line"]; e = (key[1:] != key[:-1]).nonzero()[:, 0] + 1; e = torch.cat([torch.tensor([0]), e, torch.tensor([len(key)])]).numpy(); U.append(np.stack([e[:-1], e[1:], np.full(len(e) - 1, q)], 1) + [so, so, 0]); so += len(key)

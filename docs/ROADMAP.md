@@ -18,8 +18,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Difusión con el recibo entero: gana a su control en CORD, pero no a ver una sola línea
 - [x] Que el corrector no empeore las líneas que no son recibos: recupera 2,3 puntos en validación, a cambio de algo de SROIE
 - [x] Contexto con mando: regular cuánto influye el resto del recibo. Subirlo empeora CORD; idea abandonada
-- [ ] Páginas enteras con detector propio: funciona en validación; faltan más semillas y el examen
-- [ ] Renglones pegados: que el lector ignore trozos de los vecinos (en marcha)
+- [ ] Páginas enteras con detector propio: se repite con tres semillas en validación; falta el examen
+- [x] Renglones pegados: que el lector ignore trozos de los vecinos. Mejora CORD en líneas recortadas; en páginas, con recorte ceñido, no se distingue del ruido
+- [x] Segunda mirada que vuelve a recortar desde la página. No mejora
+- [ ] Corrector reentrenado sobre los lectores que conocen a los vecinos (en marcha)
 - [x] Decidir letra a letra entre los dos lectores: mejora en validación (many-ocr-07)
 - [x] Difusión que parte de la primera lectura, tapada por orden de duda. No gana a su control
 - [x] Una segunda mirada que aprovecha lo que ya calculó la primera. Sola supera al grande; votando, no

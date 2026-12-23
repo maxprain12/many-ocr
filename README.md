@@ -47,18 +47,21 @@ Repetida con la máscara corregida, la difusión entre los dos lectores empata c
 
 Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empeora CORD. Esta idea se abandona.
 
-**Páginas enteras, resultado provisional.** many-ocr ya encuentra los renglones él mismo, con un detector propio de 0,28 M de parámetros. Son datos de validación y un solo entrenamiento del detector; falta el examen. Palabras exactas (F1), un núcleo, rivales con sus ajustes de fábrica:
+**Páginas enteras, resultado provisional.** many-ocr ya encuentra los renglones él mismo, con un detector propio de 0,28 M de parámetros. Son datos de validación y la media de tres entrenamientos del detector; falta el examen. Palabras exactas (F1), un núcleo, rivales con sus ajustes de fábrica:
 
 | Lector | SROIE | CORD | ms por página (mediana) |
 |---|---|---|---|
-| detector propio + many-ocr-08 | 90,1 | 85,2 | 130 |
+| detector propio + many-ocr-08 | 90,0 | 84,7 | 130 (*) |
 | PP-OCRv6 small | 84,7 | 87,2 | 2.540 |
 | PP-OCRv6 tiny | 74,1 | 82,2 | 414 |
 | Tesseract 5 | 75,6 | 50,5 | 175 |
 
 Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD.
+(*) Medido con la primera semilla del detector.
 
-**En marcha:** repetir el detector con otras semillas y enseñar al lector a ignorar trozos de los renglones vecinos.
+Enseñar al lector trozos de los renglones vecinos sube CORD 2,8 ± 0,6 puntos en líneas recortadas (validación); en páginas, con el recorte ceñido que usamos, la ventaja no se distingue del ruido. Volver a recortar el renglón desde la página cuando hay duda no mejora.
+
+**En marcha:** reentrenar el corrector sobre esos lectores.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 

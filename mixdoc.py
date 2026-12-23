@@ -6,7 +6,7 @@
 H32  many-ocr-08 fixed receipts and broke general lines: its corrector had only ever seen receipts. Now general lines are in the training mix.
 H33  context guidance, as in guided image diffusion: letters = line + g x (receipt - line), in log-probabilities, from the SAME weights.
      g = 0 ignores the rest of the receipt, g = 1 is the plain receipt reading. If g > 0 does not beat g = 0, the receipt is not helping."""
-import argparse, copy, json, math, time
+import argparse, copy, json, math, os, time
 
 import numpy as np
 import torch
@@ -42,7 +42,7 @@ def data():
                 if any(abs(a["y1"] - a["y2"]) > .25 * abs(a["y4"] - a["y1"]) for a in q): continue
                 xs = [a[k] for a in q for k in ("x1", "x2", "x3", "x4")]; ys = [a[k] for a in q for k in ("y1", "y2", "y3", "y4")]
                 if crop(im, min(xs), min(ys), max(xs), max(ys)) is not None and " ".join(w["text"] for w in ws).strip(): P.append((i, min(xs), min(ys), max(ys)))
-    s = torch.load(D / "slots_val_cord.pt", weights_only=False); assert len(P) == len(s["text"]), (len(P), len(s["text"]))
+    s = torch.load(D / f"slots{os.environ.get('SLOT_TAG', '')}_val_cord.pt", weights_only=False); assert len(P) == len(s["text"]), (len(P), len(s["text"]))
     order, by = [], {}
     for j, p in enumerate(P): by.setdefault(p[0], []).append(j)
     for js in by.values():
@@ -56,7 +56,7 @@ def data():
     ln, last, c = np.zeros(len(ix), int), None, 0; q = 0
     for j in order: c = 0 if P[j][0] != last else c + 1; last = P[j][0]; ln[q:q + en[j] - st[j]] = c; q += en[j] - st[j]
     n = len(s["y"]); s = {k: v[torch.from_numpy(ix)] if torch.is_tensor(v) and len(v) == n and k not in ("feat", "prob") else v for k, v in s.items()}; s["ln"] = torch.from_numpy(ln)
-    torch.save(s, D / "slots_val_cord_y.pt"); print("CORD by height:", 100 * np.mean(np.array(order) != np.arange(len(P))), "% of the lines change place"); print("DATADONE")
+    torch.save(s, D / f"slots{os.environ.get('SLOT_TAG', '')}_val_cord_y.pt"); print("CORD by height:", 100 * np.mean(np.array(order) != np.arange(len(P))), "% of the lines change place"); print("DATADONE")
 
 
 def views(names):
