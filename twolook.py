@@ -87,9 +87,11 @@ def train(a):
             for g in opt.param_groups: g["lr"] = 1e-3 * min(1, (step + 1) / 300) * (.5 + .5 * math.cos(math.pi * (ep + q / len(bat)) / a.epochs)) + 1e-6
             i = torch.from_numpy(idx).to(dev); x = pix[b][torch.from_numpy(row[idx])].to(dev); x = (photo if q % 2 else augment)(x)
             with torch.autocast("cuda", torch.float16): h, l1, l2, lb, u1, a2, c1, c2, best = looks(net, x, net2)
-            k = torch.minimum(c1, c2).argsort()[:128]           # the reader is frozen: learn from the half it doubts most
+            c = torch.minimum(c1, c2); al = getattr(a, "align", False)      # align: letters aligned, see clashfix.py (H24)
+            if al: from clashfix import clash as aligned; full = aligned(u1, a2, best); c = c - 100 * full.any(1).float()
+            k = c.argsort()[:128]                               # the reader is frozen: learn from the half it doubts most
             h, best, u1, a2 = h[k], best[k], u1[k], a2[k]; gt = viterbi(lb[k].log_softmax(-1), Y[i[k]], L[i[k]])
-            m = clash(u1, a2); r = torch.rand(len(k), 1, device=dev); hide = torch.rand(gt.shape, device=dev) < torch.rand(len(k), 1, device=dev)
+            m = full[k] if al else clash(u1, a2); r = torch.rand(len(k), 1, device=dev); r = torch.where(m.any(1, keepdim=True) | (r >= .6), r, .7) if al else r; hide = torch.rand(gt.shape, device=dev) < torch.rand(len(k), 1, device=dev)
             s = torch.where(r < .6, torch.where(m, MASK, best), torch.where((r < .9) & ~hide, gt, MASK))
             lm = (s == MASK).float(); bad = (torch.rand(gt.shape, device=dev) < .03) & (s != MASK)
             s = torch.where(bad, torch.randint(0, MASK, gt.shape, device=dev), s)

@@ -2,6 +2,33 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · La máscara estaba mal: una prueba de difusión que no valía
+
+**No hay versión nueva; el examen no se ha tocado.** Todo en validación, línea a línea, dos semillas.
+
+**El error.** La prueba de difusión entre el lector pequeño y el grande debía tapar solo las letras en las que no coinciden. Comparaba las lecturas franja a franja, y dos lectores distintos no colocan cada letra en la misma franja. Resultado: casi toda la línea quedaba tapada y la difusión apenas veía letras vecinas, que son su única ventaja sobre el control. Ese empate no cuenta. El de las dos miradas del mismo lector sí: allí se tapaba el 14 % y el 27 %.
+
+| Letras tapadas en las líneas con choque | SROIE | CORD |
+|---|---|---|
+| Antes, franja a franja | 84 % | 78 % |
+| Ahora, alineando letra a letra (`clashfix.py`) | 13 % | 28 % |
+
+Las dos filas no cuentan exactamente las mismas líneas: antes también se tapaban muchas en las que las dos lecturas eran idénticas; ahora esas no se tocan.
+
+**Una segunda mirada con memoria no sustituye al lector grande** (`memo.py`). Una copia del pequeño, con tres bloques más, lee la línea ancha. Leyendo sola:
+
+| Validación | Sintéticas | SROIE | CORD |
+|---|---|---|---|
+| Con los rasgos de la primera lectura, contra el grande | +2,7 ± 0,3 | +1,4 ± 0,5 | +1,7 ± 0,9 |
+| Con esos rasgos, contra la misma red sin memoria | +0,8 ± 0,2 | +1,6 ± 0,4 | +0,3 ± 0,7 |
+| Con difusión, contra la misma red sin memoria | +0,1 ± 0,2 | +0,5 ± 0,3 | +0,2 ± 0,5 |
+
+- Dentro de many-ocr-07, votando con el pequeño, la mejora desaparece: con rasgos queda en −0,6 ± 0,3 en SROIE y −1,9 ± 0,7 en CORD frente a votar con el grande.
+- Una explicación probable, sin comprobar: al partir de los mismos pesos que el pequeño, repite sus errores, y para votar conviene un lector que se equivoque en otras cosas.
+- La difusión como memoria no gana a su control, ni con un paso ni con dos.
+
+**En marcha: la prueba repetida, y la difusión como juez** (`clashfix.py`). Con la máscara corregida, el refinador se usa de dos formas: *escribir* lo que quiera en cada choque, o solo *juzgar* cuál de las dos lecturas es más probable, sin poder inventar. Bandos: difusión, difusión preentrenada con texto y la misma red sin difusión; se comparan también con many-ocr-07.
+
 ## 23-12-2026 · many-ocr-07: decidir letra a letra
 
 **Cambio:** dos piezas. El lector pequeño entrena 10 pasadas en vez de 6, y cuando pequeño y grande no coinciden ya no se elige una línea entera: se alinean las dos lecturas y **cada choque se decide por separado** (`vote.py`, `relook.py`). Gana el lector más seguro en las franjas de ese choque, sumando la certeza de su línea completa. Votar no añade entrenamiento.
@@ -28,7 +55,7 @@ Examen, un núcleo:
 - En SROIE gana a PP-OCRv5 por 1,7 ± 0,7 puntos y a OCRia-nano-1.5 por 2,9 ± 0,7, pero entrenó con recibos de ese mismo juego. **En CORD, que nunca ha visto, pierde contra OCRia por 16,0 ± 1,3.**
 - **No lleva difusión.**
 
-**La difusión entre lecturas se abandona: segundo empate con su control** (`textpre.py`, `twolook.py --pre`). Un refinador corrige las franjas donde el pequeño y el grande no coinciden. Antes de ver una imagen aprende solo con texto. Dos semillas por bando:
+**Difusión entre los dos lectores: empate, pero la prueba no era válida** (`textpre.py`, `twolook.py --pre`). *Corrección posterior: aquí se publicó que la idea se abandonaba. La máscara tapaba cerca del 80 % de la línea, así que esta tabla no dice nada sobre la difusión; el detalle, en la entrada «La máscara estaba mal».* Un refinador corrige las franjas donde el pequeño y el grande no coinciden. Antes de ver una imagen aprende solo con texto. Dos semillas por bando:
 
 | Validación, 1 paso | Sintéticas | SROIE | CORD |
 |---|---|---|---|

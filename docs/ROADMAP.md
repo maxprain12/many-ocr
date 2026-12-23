@@ -12,10 +12,11 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Cascada: el lector grande solo lee lo que el pequeño duda. SROIE sube de 81,4 % a 82,3 % en el examen (many-ocr-06)
 - [x] Puerta aprendida: llamar al grande solo cuando es probable que lo arregle. No mejora en recibos
 - [ ] Lectura elástica: primero a 16 px de alto, y a 32 px solo lo dudoso
-- [x] Difusión entre los dos lectores, preentrenada solo con texto. Empata con su control; abandonada
+- [ ] Difusión entre los dos lectores. La primera prueba no valía (la máscara tapaba cerca del 80 % de la línea); se repite con las lecturas alineadas (en marcha)
+- [ ] Difusión como juez: solo elige entre las dos lecturas de cada choque (en marcha)
 - [x] Decidir letra a letra entre los dos lectores: mejora en validación (many-ocr-07)
-- [ ] Difusión que parte de la primera lectura, tapada por orden de duda (en marcha)
-- [ ] Una segunda mirada que aprovecha lo que ya calculó la primera (en marcha)
+- [x] Difusión que parte de la primera lectura, tapada por orden de duda. No gana a su control
+- [x] Una segunda mirada que aprovecha lo que ya calculó la primera. Sola supera al grande; votando, no
 - [ ] INT8
 - [ ] Repetir con varias semillas
 

@@ -28,16 +28,18 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 - many-ocr-03 a 07 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
 - CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
-- La difusión todavía no aporta una mejora medible frente a su control sin difusión. Tampoco como «maestra», usada solo al entrenar, ni entre dos lecturas, ni aprendiendo antes solo con texto. Las versiones 03 a 07 no la incluyen.
+- La difusión todavía no aporta una mejora medible frente a su control sin difusión. Tampoco como «maestra», usada solo al entrenar, ni entre dos miradas del mismo lector, ni como memoria de la primera lectura. La prueba entre dos lectores distintos tenía un error y se está repitiendo. Las versiones 03 a 07 no la incluyen.
 - La versión 05 son los pesos de la 04, que lee otra vez, más ancha, la línea en la que duda. La mejora se repite con dos entrenamientos en validación. A los rivales no les hemos aplicado el mismo truco.
 - La versión 06 deja la segunda mirada a un lector mayor.
 - La versión 07 alinea las dos lecturas y decide cada desacuerdo por separado, con un lector pequeño entrenado más tiempo. En el examen gana a la 06 por 1,1 ± 0,4 puntos en SROIE y 1,5 ± 0,8 en CORD. En SROIE supera a PP-OCRv5 por 1,7 ± 0,7 y tarda ocho veces menos; en CORD pierde contra OCRia por 16.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
 
-**Lo último que no funcionó:** un refinador de difusión que aprende primero solo con texto y corrige donde los dos lectores no coinciden. Empata con el mismo refinador sin difusión.
+**Lo último que no funcionó:** una segunda mirada que recuerda la primera. Leyendo sola supera al lector grande, pero al votar con el pequeño aporta menos que él.
 
-**En marcha:** una segunda mirada que recuerda la primera. Una de sus versiones usa difusión: parte de las letras ya leídas, tapadas por orden de duda.
+**Corrección:** publicamos que la difusión entre los dos lectores empataba con su control y se abandonaba. La máscara tapaba cerca del 80 % de la línea en vez de solo los desacuerdos, así que aquella prueba no valía.
+
+**En marcha:** esa misma prueba con la máscara corregida, y la difusión como juez, que solo elige entre las dos lecturas.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
