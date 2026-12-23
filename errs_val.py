@@ -8,11 +8,11 @@ from rapidfuzz.distance import Levenshtein
 from bench import text
 from bench_real import prep
 from data import ROOT
-from model import READERS, Reader
+from model import load_reader
 from real import load
 
 n, _, arch = sys.argv[1].partition(":")
-net = Reader(**READERS[arch or "small"]).cuda().eval(); net.load_state_dict(torch.load(ROOT / f"ckpt/{n}.pt"))
+net = load_reader(ROOT / f"ckpt/{n}.pt", arch or "small").cuda()
 X, T, S = load("real_val"); sys.stdout.reconfigure(encoding="utf-8")
 C = collections.Counter(); kinds = collections.Counter(); bad = []; N = 0; ns = 0
 with torch.no_grad():

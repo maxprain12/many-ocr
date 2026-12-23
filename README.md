@@ -12,7 +12,8 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
-| **many-ocr-03, solo lector** (0,72 M) | 80,6 % | 49,6 % | 82,6 % | **1,2** |
+| **many-ocr-04, solo lector** (0,72 M) | 80,4 % | 62,5 % | 82,4 % | **1,2** |
+| many-ocr-03, solo lector | 80,6 % | 49,6 % | 82,6 % | 1,2 |
 | many-ocr-02 (lector + difusión) | 51,0 % | 38,9 % | 83,7 % | 1,8 |
 | OCRia-nano-1.5, lector latino | 80,5 % | **85,8 %** | 87,0 % | 3,4 |
 | Tesseract 5 (spa+eng) | 63,6 % | 52,3 % | 73,0 % | 3,2 |
@@ -22,19 +23,19 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 **Cómo leerlo sin engañarse**
 
-- many-ocr-03 entrenó con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
-- CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí perdemos con claridad.
-- La difusión todavía no aporta una mejora medible frente a su control sin difusión. many-ocr-03 aún no la incluye.
+- many-ocr-03 y 04 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
+- CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
+- La difusión todavía no aporta una mejora medible frente a su control sin difusión. Tampoco como «maestra», usada solo al entrenar. Las versiones 03 y 04 no la incluyen.
 - Es un único entrenamiento por modelo. Diferencias de un punto pueden ser ruido.
 - Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
 
-**Lo siguiente:** con líneas sintéticas de recibo, el mismo modelo sube en CORD de 46,4 % a 60,5 %, por ahora solo en validación. No está en la tabla porque aún no hemos medido el examen.
+**En marcha:** símbolos compuestos, con «,000», «00» o «ll» como una sola clase, para que el lector deje de comerse caracteres repetidos.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
 ## Coste de entrenamiento
 
-Todo se entrena en una RTX 2060 de 6 GB. many-ocr-03 necesitó 598 segundos.
+Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598.
 
 ## Reproducirlo
 
@@ -49,17 +50,19 @@ python train2.py base --epochs 4                      # lector inicial
 python real32.py base                                 # corrige las mayúsculas de SROIE (*)
 python train2.py v3_real --epochs 8 --prune 0.5 --real 3
 mkdir onnx
-python bench_real.py test v3_real                     # acierto y latencia en un núcleo
-```
-
-Experimentos en curso, medidos solo en validación:
-
-```
 python receipts.py 90000                              # líneas sintéticas de recibo
-python train3.py v4_base --rcpt --photo
+python train3.py v4_nophoto --rcpt                    # many-ocr-04
+python bench_real.py test v3_real v4_nophoto          # acierto y latencia en un núcleo
+```
+
+Otros experimentos, medidos solo en validación:
+
+```
+python train3.py v4_base --rcpt --photo               # con ruido de foto
 python train3.py v4_diffusion --rcpt --photo --aux diffusion
 python train3.py v4_plain --rcpt --photo --aux plain  # control sin difusión
-python joint_eval.py v3_real v4_base v4_diffusion v4_plain
+python train3.py v5_sym --rcpt --sym                  # símbolos compuestos
+python joint_eval.py v3_real v4_base v4_diffusion v4_plain v4_nophoto v5_sym
 ```
 
 (*) Nosotros usamos aquí un lector de 9 pasadas del entrenador antiguo, así que el resultado puede variar un poco.

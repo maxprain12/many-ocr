@@ -2,7 +2,27 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
-## 23-12-2026 · Líneas sintéticas de recibo (en validación, aún sin versión)
+## 23-12-2026 · many-ocr-04 (solo lector)
+
+**Cambio:** el mismo lector de 0,72 M, entrenado además con 90.000 líneas sintéticas de recibo. 6 pasadas en 631 s.
+
+| Examen, un núcleo | many-ocr-03 | many-ocr-04 |
+|---|---|---|
+| CORD, nunca entrenado | 49,6 % | **62,5 %** |
+| SROIE | 80,6 % | 80,4 % |
+| Sintéticas | 82,6 % | 82,4 % |
+| ms por línea, recibos | 1,23 | 1,23 |
+
+- En CORD adelanta a Tesseract (52,3 %) y queda dos puntos por encima de PP-OCRv6 tiny (60,5 %, dentro del margen de error). Siguen delante PP-OCRv5 latin, PP-OCRv6 small y, con mucha ventaja, OCRia-nano-1.5 (85,8 %).
+- Los formatos de importe se escribieron mirando fallos de la validación de CORD, no del examen.
+- **La difusión como maestra no funciona, al menos así.** En validación de CORD: 59,2 % con difusión, 58,9 % con la misma cabeza sin difusión y 60,5 % sin cabeza. Todo dentro del ruido (±1,4), y entrenar cuesta un 17 % más de tiempo.
+- **Dejar la cabeza al leer tampoco la salva:** repasando el 34 % de las líneas, la difusión da 56,5 % y su control sin difusión, 57,5 %.
+- **El ruido de foto sobraba.** Sin él, CORD queda igual (59,8 % frente a 60,5 %, dentro del ruido) y las sintéticas suben de 85,1 % a 86,3 %. La mejora viene de las líneas, no del ruido; many-ocr-04 no lo usa.
+- Es una sola semilla por modelo.
+
+**En marcha: símbolos compuestos** (`symbols.py`, `train3.py --sym`). El lector necesita un hueco vacío entre dos letras iguales, y por eso se come ceros en «000». Ahora «,000», «00» o «ll» son una sola clase: las líneas de recibo con dos símbolos iguales seguidos pasan del 60 % al 3 %. Se entrena con dos semillas, contra many-ocr-04 con otras dos.
+
+## 23-12-2026 · Líneas sintéticas de recibo (validación de many-ocr-04)
 
 **Por qué:** en los recibos de validación de CORD, el lector de many-ocr-03 se comía 280 ceros y cambiaba 134 comas por puntos. Sus líneas sintéticas casi no tenían importes con miles.
 
@@ -20,7 +40,7 @@ Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arr
 - Es una sola semilla, y todavía no separa el efecto de las líneas del efecto del ruido de foto: esa prueba está en la cola.
 - **Estirar el contraste al leer** sube many-ocr-03 en CORD (de 46,4 % a 48,9 %), pero baja el modelo nuevo (de 60,5 % a 58,0 %). Descartado.
 
-**En marcha: la difusión como maestra.** Hasta ahora la difusión se pagaba en cada línea leída. En `train3.py --aux diffusion` solo existe durante el entrenamiento: tiene que reconstruir etiquetas tapadas a partir de lo que ve el lector, y luego se tira. Leer costaría lo mismo que ahora. El control es la misma cabeza sin difusión (`--aux plain`).
+**La difusión como maestra** (resultado, arriba)**.** Hasta ahora la difusión se pagaba en cada línea leída. En `train3.py --aux diffusion` solo existe durante el entrenamiento: tiene que reconstruir etiquetas tapadas a partir de lo que ve el lector, y luego se tira. Leer costaría lo mismo que ahora. El control es la misma cabeza sin difusión (`--aux plain`).
 
 ## 23-12-2026 · many-ocr-03 (solo lector)
 

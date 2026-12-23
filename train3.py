@@ -5,6 +5,7 @@ only while training: a masked-diffusion head must restore hidden frame labels fr
 visible, and its gradient shapes those features. It is thrown away afterwards, so reading costs exactly the same as before.
   --aux plain      the control: same head, same loss, but the state is always fully masked, so there is no diffusion
   --rcpt           adds the synthetic receipt lines of receipts.py
+  --sym            composite symbols (symbols.py): ",000", "00", "ll"... are one class each. Not with --aux
   --photo          stronger photometric noise on training lines: faint print, uneven light, contrast stretched as in inference
 Everything else (buckets, pruning, EMA, schedule, validation) is train2.py. NAME.aux.pt keeps the head for joint_eval.py."""
 import argparse, json, math, time
@@ -15,6 +16,7 @@ import torch.nn.functional as F
 
 from data import D
 from model import MASK, READERS, Reader, Refiner, nparams
+from symbols import NSYM, recode
 from train import NVAL, augment, make_state
 from train2 import CK, dev, pack, validate
 
@@ -53,9 +55,11 @@ def main(a):
             row[B == b] += off.get(b, 0); off[b] = off.get(b, 0) + len(t); pix.setdefault(b, []).append(t)
         rows.append(row); Bs.append(B)
     Y, L = (np.concatenate([p[j] for p in P]).astype(np.int64) for j in (2, 3)); del P, z, T
+    if a.sym:                                               # val_ema is then strict: right text cut into other groups counts as wrong
+        assert not a.aux; Y, L = recode(Y, L); vY, vL = (torch.from_numpy(v) for v in recode(vY.numpy(), vL.numpy()))
     for b in list(pix): pix[b] = torch.cat(pix[b])
     row, B = np.concatenate(rows), np.concatenate(Bs); n = len(L); Y, L = torch.from_numpy(Y).to(dev), torch.from_numpy(L).to(dev)
-    net = Reader(**READERS[a.arch]).to(dev)
+    net = Reader(**READERS[a.arch], **(dict(ncls=NSYM) if a.sym else {})).to(dev)
     if a.init: net.load_state_dict(torch.load(CK / a.init))
     head = Refiner(net.d).to(dev) if a.aux else None
     ps = list(net.parameters()) + (list(head.parameters()) if head else [])
@@ -106,7 +110,7 @@ def main(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("name"); p.add_argument("--arch", default="small"); p.add_argument("--epochs", type=int, default=6)
     p.add_argument("--bs", type=int, default=256); p.add_argument("--lr", type=float, default=2e-3); p.add_argument("--prune", type=float, default=0.5)
-    p.add_argument("--real", type=int, default=3); p.add_argument("--rcpt", action="store_true"); p.add_argument("--photo", action="store_true")
+    p.add_argument("--real", type=int, default=3); p.add_argument("--rcpt", action="store_true"); p.add_argument("--photo", action="store_true"); p.add_argument("--sym", action="store_true")
     p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)
     p.add_argument("--auxfrom", type=int, default=600); p.add_argument("--auxevery", type=int, default=2)
     p.add_argument("--init", default=""); p.add_argument("--seed", type=int, default=0)

@@ -8,7 +8,7 @@ import torch
 from bench import text
 from bench_real import prep
 from data import CHARS, D, ROOT
-from model import MASK, READERS, Reader, Refiner, doubt
+from model import MASK, Refiner, doubt, load_reader
 from real import load
 from train import NVAL, augment
 
@@ -45,7 +45,7 @@ def score(net, head, mode, tau, stretch):
 
 F = ROOT / "results_val.json"; res = json.loads(F.read_text()) if F.exists() else {}
 for full in sys.argv[1:]:
-    n, _, arch = full.partition(":"); net = Reader(**READERS[arch or "small"]).cuda().eval(); net.load_state_dict(torch.load(ROOT / f"ckpt/{n}.pt"))
+    n, _, arch = full.partition(":"); net = load_reader(ROOT / f"ckpt/{n}.pt", arch or "small").cuda()
     runs = [("reader", None, "", 0, False), ("reader, stretched", None, "", 0, True)]; f = ROOT / f"ckpt/{n}.aux.pt"
     if f.exists():
         head = Refiner(net.d).cuda().eval(); head.load_state_dict(torch.load(f)); mode = "plain" if "plain" in n else "diffusion"

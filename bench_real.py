@@ -11,7 +11,7 @@ from rapidfuzz.distance import Levenshtein
 
 from bench import Sys, sess
 from data import ROOT
-from model import READERS, Reader, Refiner, nparams
+from model import load_reader, nparams
 from real import load
 
 WLIM = 960          # the reader is convolutional: long lines are read wider than in training instead of being squashed
@@ -25,7 +25,7 @@ def prep(a):
 
 
 def export(name, arch):
-    m = Reader(**READERS[arch]).eval(); m.load_state_dict(torch.load(ROOT / f"ckpt/{name}.pt", map_location="cpu"))
+    m = load_reader(ROOT / f"ckpt/{name}.pt", arch)
     torch.onnx.export(m, (torch.zeros(1, 1, 32, 256),), str(ROOT / f"onnx/{name}.onnx"), input_names=["x"], output_names=["h", "lg"],
                       dynamic_axes={"x": {3: "w"}, "h": {1: "t"}, "lg": {1: "t"}}, opset_version=17, dynamo=False)
     return nparams(m)

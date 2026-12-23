@@ -4,9 +4,9 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 
 ## Modelo
 - [ ] Refinador de difusión sobre el lector de many-ocr-03, contra su control sin difusión
-- [x] Líneas sintéticas de recibo: CORD sube de 46,4 % a 60,5 % en validación; falta medir en el examen
-- [ ] Difusión como maestra: solo al entrenar, gratis al leer (en marcha)
-- [ ] Símbolos compuestos: «,000» o «.00» como una sola clase
+- [x] Líneas sintéticas de recibo: CORD sube de 49,6 % a 62,5 % en el examen (many-ocr-04)
+- [x] Difusión como maestra: solo al entrenar, gratis al leer. No mejora a su control
+- [ ] Símbolos compuestos: «,000», «00» o «ll» como una sola clase (en marcha)
 - [ ] Lectura elástica: primero a 16 px de alto, y a 32 px solo lo dudoso
 - [ ] Cabeza de difusión preentrenada solo con texto
 - [ ] INT8

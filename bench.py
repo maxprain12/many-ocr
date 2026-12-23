@@ -8,6 +8,7 @@ from rapidfuzz.distance import Levenshtein
 
 from data import CHARS, D, NCLS, ROOT
 from model import MASK, READERS, Reader, Refiner, doubt, nparams
+from symbols import TOK
 from train import NVAL, augment
 
 OUT = ROOT / "onnx"
@@ -43,7 +44,7 @@ def soft(l):
 
 def text(a):
     k = np.r_[True, a[1:] != a[:-1]] & (a > 0)
-    return "".join(CHARS[i - 1] for i in a[k])
+    return "".join(TOK[i] for i in a[k])
 
 
 class Sys:

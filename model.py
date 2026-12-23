@@ -31,7 +31,7 @@ class DS(nn.Module):
 
 class Reader(nn.Module):
     """1x32xW image -> W/4 frames."""
-    def __init__(s, w=(24, 48, 96, 160), n=(1, 2, 3, 4)):
+    def __init__(s, w=(24, 48, 96, 160), n=(1, 2, 3, 4), ncls=NCLS):
         super().__init__()
         a, b, c, d = w
         L = [cbn(1, a, (3, 3), (2, 2)), nn.ReLU()]
@@ -41,7 +41,7 @@ class Reader(nn.Module):
         s.cnn = nn.Sequential(*L)
         s.squeeze = nn.Sequential(nn.Conv2d(d, d, (2, 1), bias=False), nn.BatchNorm2d(d), nn.ReLU())
         s.ctx = nn.Sequential(*[DS(d, d, k=(1, 9)) for _ in range(n[3])])
-        s.head = nn.Linear(d, NCLS)
+        s.head = nn.Linear(d, ncls)
         s.d = d + 4 * c                                     # size of the features handed to the refiner
 
     def forward(s, x):
@@ -100,6 +100,12 @@ def doubt(P):
 
 
 READERS = {"small": dict(), "small_long": dict(), "big": dict(w=(32, 64, 128, 208), n=(1, 2, 4, 6))}
+
+
+def load_reader(path, arch="small"):
+    """The number of classes comes from the checkpoint: plain characters, or characters and groups (symbols.py)."""
+    w = torch.load(path, map_location="cpu"); m = Reader(**READERS[arch], ncls=len(w["head.weight"])); m.load_state_dict(w)
+    return m.eval()
 
 
 def nparams(m):
