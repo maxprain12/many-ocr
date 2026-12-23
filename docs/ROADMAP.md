@@ -21,7 +21,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [ ] Páginas enteras con detector propio: se repite con tres semillas en validación; falta el examen
 - [x] Renglones pegados: que el lector ignore trozos de los vecinos. Mejora CORD en líneas recortadas; en páginas, con recorte ceñido, no se distingue del ruido
 - [x] Segunda mirada que vuelve a recortar desde la página. No mejora
-- [ ] Corrector reentrenado sobre los lectores que conocen a los vecinos (en marcha)
+- [x] Corrector reentrenado sobre los lectores que conocen a los vecinos. Mejora CORD en líneas; en páginas empata con many-ocr-08
+- [ ] Corrector sobre los lectores entrenados con fotos reales (en marcha)
 - [x] Decidir letra a letra entre los dos lectores: mejora en validación (many-ocr-07)
 - [x] Difusión que parte de la primera lectura, tapada por orden de duda. No gana a su control
 - [x] Una segunda mirada que aprovecha lo que ya calculó la primera. Sola supera al grande; votando, no
@@ -34,6 +35,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [ ] Comparar a igual tiempo, no a igual número de pasadas
 - [x] Destilar de un lector más grande. No gana a entrenar el pequeño más tiempo
 - [x] Pequeño con 10 pasadas: mejora con dos semillas (many-ocr-07)
+- [x] Fotos reales de recibos (CORU): CORD sube en validación
+- [x] Pérdida ciega a los espacios en esas fotos: CORD sube unos 3 puntos más en validación
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales

@@ -9,6 +9,8 @@ visible, and its gradient shapes those features. It is thrown away afterwards, s
   --sym            composite symbols (symbols.py): ",000", "00", "ll"... are one class each. Not with --aux
   --teacher T      distillation (H15): the frozen big reader ckpt/T.pt reads the same augmented line, and the student must also match its
                    probabilities frame by frame. Only at training time
+  --blind          space-blind loss (H44) on the --extra lines: their labels do not say reliably where the spaces are, so a space counts as
+                   "no letter" there. Those lines teach letters; where spaces go is learnt from the other sources
   --photo          stronger photometric noise on training lines: faint print, uneven light, contrast stretched as in inference
 Everything else (buckets, pruning, EMA, schedule, validation) is train2.py. NAME.aux.pt keeps the head for joint_eval.py."""
 import argparse, json, math, time
@@ -17,11 +19,13 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from data import D
+from data import D, STOI
 from model import MASK, READERS, Reader, Refiner, load_reader, nparams
 from symbols import NSYM, recode
 from train import NVAL, augment, make_state
 from train2 import CK, dev, pack, validate
+
+SP = STOI[" "]
 
 
 def stretch(x):
@@ -51,6 +55,8 @@ def main(a):
     P[0] = tuple(v[:n0] for v in P[0])
     if a.rcpt: r = np.load(D / f"{a.rcptfile}.npz"); P.append(tuple(r[k] for k in "XWYL"))
     if a.real: r = np.load(D / "real_train32.npz"); P += [tuple(r[k] for k in "XWYL")] * a.real
+    if getattr(a, "extra", ""):                                             # NAMExTIMES: one more source of lines (coru.py)
+        q, t = a.extra.rsplit("x", 1); r = np.load(D / f"{q}.npz"); P += [tuple(r[k] for k in "XWYL")] * int(t); nx = len(r["L"]) * int(t)
     pix, rows, Bs, off = {}, [], [], {}
     for p in P:                                             # bucket every source on its own: never two full copies in memory
         T, row, B = pack(p[0], p[1])
@@ -58,6 +64,10 @@ def main(a):
             row[B == b] += off.get(b, 0); off[b] = off.get(b, 0) + len(t); pix.setdefault(b, []).append(t)
         rows.append(row); Bs.append(B)
     Y, L = (np.concatenate([p[j] for p in P]).astype(np.int64) for j in (2, 3)); del P, z, T
+    if getattr(a, "blind", False):
+        assert a.extra and not a.aux and not a.sym
+        for i in range(len(L) - nx, len(L)): k = Y[i, :L[i]]; k = k[k != SP]; Y[i] = 0; Y[i, :len(k)] = k; L[i] = len(k)
+        assert L.min() > 0
     if a.sym:                                               # val_ema is then strict: right text cut into other groups counts as wrong
         assert not a.aux; Y, L = recode(Y, L); vY, vL = (torch.from_numpy(v) for v in recode(vY.numpy(), vL.numpy()))
     for b in list(pix): pix[b] = torch.cat(pix[b])
@@ -87,6 +97,9 @@ def main(a):
             x = aug(pix[b][torch.from_numpy(row[idx])].pin_memory().to(dev, non_blocking=True)); l = L[i]
             with torch.autocast("cuda", torch.float16): h, lg = net(x)
             lp = lg.float().log_softmax(-1).transpose(0, 1)
+            if getattr(a, "blind", False):
+                m = (i >= n - nx)[None]; v = lp.clone(); v[..., 0] = torch.where(m, torch.logaddexp(lp[..., 0], lp[..., SP]), lp[..., 0])
+                v[..., SP] = torch.where(m, torch.full_like(lp[..., SP], -30.), lp[..., SP]); lp = v
             per = F.ctc_loss(lp, Y[i], torch.full_like(l, lp.shape[0]), l, reduction="none", zero_infinity=True) / l
             loss = (per * wt[i]).mean(); last[i] = per.detach()
             if tea is not None:
@@ -123,5 +136,5 @@ if __name__ == "__main__":
     p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)
     p.add_argument("--auxfrom", type=int, default=600); p.add_argument("--auxevery", type=int, default=2)
     p.add_argument("--teacher", default=""); p.add_argument("--kdw", type=float, default=0.5)
-    p.add_argument("--init", default=""); p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--extra", default=""); p.add_argument("--init", default=""); p.add_argument("--blind", action="store_true"); p.add_argument("--seed", type=int, default=0)
     main(p.parse_args())

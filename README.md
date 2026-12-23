@@ -61,7 +61,9 @@ Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la c
 
 Enseñar al lector trozos de los renglones vecinos sube CORD 2,8 ± 0,6 puntos en líneas recortadas (validación); en páginas, con el recorte ceñido que usamos, la ventaja no se distingue del ruido. Volver a recortar el renglón desde la página cuando hay duda no mejora.
 
-**En marcha:** reentrenar el corrector sobre esos lectores.
+Entrenar con fotos reales de recibos (CORU), con una pérdida que ignora los espacios porque sus etiquetas no los traen bien, sube las líneas de CORD de 64,7 % a 70,7 % en el lector pequeño (validación, dos semillas) y baja SROIE casi un punto. Aún no está en ninguna versión publicada.
+
+**En marcha:** el corrector sobre esos lectores, y medirlo en páginas.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
@@ -129,5 +131,6 @@ El código es [MIT](LICENSE). Este repositorio no redistribuye datos ni modelos 
 
 - [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (ICDAR 2019, Huang et al.), CC BY 4.0.
 - [CORD v2](https://github.com/clovaai/cord) (Clova AI), CC BY 4.0.
+- [CORU / ReceiptSense](https://huggingface.co/datasets/abdoelsayed/CORU) ([Abdallah et al.](https://arxiv.org/abs/2406.04493)), CC BY 4.0: líneas de fotos de recibos, solo en experimentos posteriores a many-ocr-08.
 - Textos de [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), CC BY-SA, para generar líneas.
 - [OCRia-nano-1.5](https://huggingface.co/llamaindex/OCRia-nano-1) tiene licencia propia, que permite evaluarlo y publicar los resultados.

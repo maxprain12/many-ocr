@@ -2,6 +2,42 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · Fotos reales de recibos, y una pérdida que no mira los espacios
+
+**No hay versión nueva; el examen no se ha tocado.** Todo en validación, una pasada de entrenamiento más sobre los lectores que ya había.
+
+**Las fotos reales ayudan en CORD.** Hasta ahora lo único real que veía el lector eran escaneos de SROIE. Se añaden 9.951 líneas de fotos de recibos de CORU (`coru.py`). El control recibe el mismo número de líneas, pero repetidas de SROIE.
+
+**Pero enseñaban a comerse los espacios.** Con esas fotos el lector escribía «CASH50,000» o «SubtotalRp 36.000»: los fallos que eran solo de espacios subían del 2,5 % al 6,3 % de las líneas de CORD. La etiqueta de CORU es una lista de palabras y signos, y no dice dónde hay espacio en el papel.
+
+**Arreglo: pérdida ciega a los espacios** (`train3.py --blind`). Solo en las líneas de CORU, un espacio cuenta como «aquí no hay letra». Esas fotos enseñan letras; los espacios se aprenden de las demás líneas. Leer cuesta lo mismo.
+
+Líneas de CORD leídas exactas (%):
+
+| Lector | Control (SROIE repetido) | Con CORU | Con CORU, ciega a los espacios |
+|---|---|---|---|
+| Pequeño (dos semillas) | 64,7 | 68,0 | **70,7** |
+| Grande (una semilla) | 66,5 | 69,0 | **72,4** |
+
+Diferencia de la versión ciega, en puntos:
+
+| Comparación | SROIE | CORD | Sintético |
+|---|---|---|---|
+| Pequeño, contra CORU normal | −0,38 ± 0,23 | **+2,75 ± 0,54** | −0,13 ± 0,11 |
+| Pequeño, contra el control | −0,95 ± 0,34 | **+6,05 ± 0,81** | −0,71 ± 0,18 |
+| Grande, contra CORU normal | +0,30 ± 0,32 | **+3,47 ± 0,74** | +0,25 ± 0,17 |
+| Grande, contra el control | −0,80 ± 0,45 | **+5,92 ± 0,96** | −0,20 ± 0,23 |
+
+El precio es perder algo menos de un punto en SROIE frente a un control que repite SROIE. Los fallos solo de espacios bajan al 3,6-3,9 %, todavía algo por encima del control. El error típico no incluye la variación entre semillas, y el grande solo tiene una.
+
+**En páginas enteras** solo está medida la versión normal, sin corrector y con dos semillas del lector pequeño: F1 +1,40 ± 0,48 en CORD y +0,36 ± 0,19 en SROIE contra el control. Con un corrector que no se entrenó para estos lectores, la ventaja en CORD queda en +0,39 ± 0,53, dentro del ruido. Falta medir la versión ciega.
+
+**Corrector reentrenado sobre los lectores que conocen a los vecinos** (tres semillas del corrector, una pareja de lectores). En líneas de CORD gana 3,47 ± 0,72 puntos al corrector anterior sobre los lectores viejos. En páginas empata con many-ocr-08: con difusión, −0,04 ± 0,23 en SROIE y +0,32 ± 0,46 en CORD. La difusión tampoco gana aquí a su control: −0,26 ± 0,10 en páginas de SROIE y +0,20 ± 0,18 en CORD.
+
+**El lector grande también aprende a ignorar a los vecinos**: +2,33 ± 0,61 en CORD y +0,65 ± 0,32 en SROIE, dos semillas, líneas recortadas.
+
+**En marcha:** corrector nuevo sobre los lectores ciegos a los espacios, con tres semillas y su gemelo sin difusión, y medirlo en páginas.
+
 ## 23-12-2026 · Páginas enteras: el detector se repite y el lector aprende a ignorar a los vecinos
 
 **No hay versión nueva; el examen no se ha tocado.** Todo en validación (60 páginas de SROIE y 100 de CORD).
