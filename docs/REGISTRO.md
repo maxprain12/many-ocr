@@ -336,3 +336,22 @@ Puerta de duda que ignora los bordes entre letras, y reparación solo de la zona
 ## 22-12-2026 · many-ocr-01
 
 Lector CTC con refinador de difusión. En 1.000 líneas de validación arregla 13 y rompe 12.
+
+## 23-12, leer páginas enteras (validación, una semilla)
+
+many-ocr ya no necesita que otro programa le recorte los renglones: tiene un detector propio de 0,28 M de parámetros (`detect.py`).
+Se entrena 14 minutos con recibos de SROIE y párrafos sintéticos deformados como fotos. CORD no se usa para entrenar.
+
+Palabras exactas de la página, sin mirar el orden; un núcleo y ajustes de fábrica de cada rival:
+
+| Lector | SROIE F1 | CORD F1 | ms por página (mediana) |
+|---|---|---|---|
+| detector propio + many-ocr-08 | 90,1 | 85,2 | 130 |
+| PP-OCRv6 small | 84,7 | 87,2 | 2.540 |
+| PP-OCRv6 tiny | 74,1 | 82,2 | 414 |
+| Tesseract 5 | 75,6 | 50,5 | 175 |
+
+- **Cuidado con SROIE:** nuestro detector y nuestro lector entrenaron con otros recibos de ese juego; los rivales, no. La comparación limpia es CORD.
+- **CORD no etiqueta todo lo impreso**, así que la precisión castiga a todos por leer texto sin etiqueta.
+- **Lo que falló primero:** la veta de la madera parecía texto (7.734 cajas para 4.270 renglones). Con maderas, telas y texto ilegible como contraejemplos bajó a 4.984, y descartar los renglones de los que el propio lector duda subió la precisión en CORD de 67,0 a 85,3.
+- **Falta:** más semillas, un solo examen en test y el orden de lectura. Todavía no es una versión nueva.
