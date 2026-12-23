@@ -18,7 +18,7 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Difusión con el recibo entero: gana a su control en CORD, pero no a ver una sola línea
 - [x] Que el corrector no empeore las líneas que no son recibos: recupera 2,3 puntos en validación, a cambio de algo de SROIE
 - [x] Contexto con mando: regular cuánto influye el resto del recibo. Subirlo empeora CORD; idea abandonada
-- [ ] Páginas enteras con detector propio: se repite con tres semillas en validación; falta el examen
+- [x] Páginas enteras con detector propio: primer examen, F1 87,9 en SROIE y 82,6 en CORD, unos 0,2 s por página (many-ocr-09)
 - [x] Renglones pegados: que el lector ignore trozos de los vecinos. Mejora CORD en líneas recortadas; en páginas, con recorte ceñido, no se distingue del ruido
 - [x] Segunda mirada que vuelve a recortar desde la página. No mejora
 - [x] Corrector reentrenado sobre los lectores que conocen a los vecinos. Mejora CORD en líneas; en páginas empata con many-ocr-08
@@ -40,7 +40,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Fotos reales de recibos (CORU): CORD sube en validación
 - [x] Pérdida ciega a los espacios en esas fotos: CORD sube unos 3 puntos más en validación
 - [x] Comas de impresora térmica, con el rabito corto: CORD +1,35 ± 0,51 en líneas (validación); en páginas, dentro del ruido
-- [ ] Entrenar al lector con los recortes de nuestro propio detector (en marcha)
+- [x] Entrenar al lector con los recortes de nuestro propio detector: +0,59 ± 0,12 en páginas de CORD (800 recibos de validación)
+- [ ] Recorte que no corta el pie de la coma, con el lector entrenado para él (en marcha)
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales

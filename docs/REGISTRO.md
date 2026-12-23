@@ -2,6 +2,63 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · many-ocr-09: una validación ocho veces mayor y el primer examen de páginas
+
+**Versión nueva, elegida en validación y examinada una sola vez.** Es el lector entrenado con fotos reales de recibos (CORU), comas térmicas y los recortes que hace nuestro propio detector, con su corrector reentrenado.
+
+**Primero no llegó al listón.** Habíamos escrito que tenía que ganar a many-ocr-08 en páginas de CORD por dos errores típicos. Con las 100 páginas de validación quedó en +1,05 ± 0,57: 1,8 errores típicos. No se hizo el examen.
+
+**El problema era el tamaño de la validación.** Los 800 recibos del reparto de entrenamiento de CORD no los habíamos usado nunca, así que sirven de validación (`cordbig.py`). Con el candidato y el criterio escritos antes de leerlos:
+
+| F1 de palabras exactas, 800 recibos de CORD | Diferencia |
+|---|---|
+| Candidato contra many-ocr-08 | **+1,69 ± 0,23** |
+| Entrenar con nuestros recortes contra los de la etiqueta, mismos renglones, sin corrector | +0,59 ± 0,12 |
+| Corrector con difusión contra su gemelo sin difusión | +0,13 ± 0,08 |
+| Candidato contra PP-OCRv6 small | −2,47 ± 0,44 |
+
+En las 100 páginas de antes, los recortes propios no se distinguían de su control (+0,30 ± 0,38). La ventaja de la difusión sigue siendo de décimas y no llega a dos errores típicos.
+
+**Examen de líneas**
+
+| | SROIE | CORD | Sintéticas | ms por línea, recibos |
+|---|---|---|---|---|
+| many-ocr-09 | 86,3 % | 76,8 % | 85,4 % | 3,2 |
+| many-ocr-08 | 85,4 % | 72,1 % | 85,3 % | 3,2 |
+| Diferencia | +0,87 ± 0,39 | **+4,72 ± 0,92** | +0,1 | |
+
+OCRia-nano-1.5 sigue por delante en líneas de CORD: 85,8 %.
+
+**Primer examen de páginas enteras** (`page_exam.py`). Palabras exactas (F1), un núcleo, rivales con sus ajustes de fábrica:
+
+![Páginas enteras: acierto frente a tiempo](paginas.svg)
+
+| Lector | SROIE | CORD | ms por página (mediana) |
+|---|---|---|---|
+| **detector propio + many-ocr-09** | **87,9** | 82,6 | 208 |
+| detector propio + many-ocr-08 | 87,3 | 80,9 | **201** |
+| PP-OCRv6 small | 83,7 | **84,6** | 3.235 |
+| PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
+| Tesseract 5 | 70,1 | 45,7 | 232 |
+
+many-ocr-09 gana a la 08 por +0,57 ± 0,12 en SROIE y +1,72 ± 0,72 en CORD. A PP-OCRv6 small le gana en SROIE por 4,15 ± 0,29 y pierde en CORD por 1,95 ± 1,05, unas quince veces más rápido. La lectura limpia es CORD: con otros recibos de SROIE sí hemos entrenado. Los tiempos salen de una de cada ocho páginas, con el equipo libre.
+
+**Lo que hay que saber de estos datos** (`dup_look.py`). Ocho recibos del examen de SROIE son la misma imagen que uno de entrenamiento. Lo vimos antes de examinar y no cuentan en la tabla de páginas: quedan 353 de SROIE y 100 de CORD. En las tablas de líneas de todas las versiones sí siguen dentro, porque los renglones se recortaron antes de descubrirlo. También dos de las 60 páginas de validación de SROIE se repiten en entrenamiento.
+
+**Cortábamos el rabito de la coma.** Con 800 páginas se ve mejor el fallo de signos: 499 de 4.072 comas en cifras se leen como punto. Ceñimos la caja un 8 % por arriba y por abajo, y el rabito está justo abajo. Sin entrenar nada, solo cambiando el recorte (`edge_look.py`):
+
+| Recorte arriba / abajo | Comas leídas como punto | F1 |
+|---|---|---|
+| 8 % / 8 % (el actual) | 499 | 84,5 |
+| 8 % / 0 | 354 | 84,3 |
+| 12 % / 0 | 313 | 84,3 |
+| 16 % / 0 | 251 | 83,4 |
+| 12 % / 12 % | 948 | 81,7 |
+
+Las comas mejoran y el total no: el lector aprendió con recortes centrados y pierde en lo demás lo que gana ahí.
+
+**En marcha:** entrenarlo con el recorte que deja el pie entero (12 % arriba, nada abajo), contra el mismo entrenamiento con el recorte actual.
+
 ## 23-12-2026 · La coma mejora, la página no
 
 **No hay versión nueva; el examen no se ha tocado.** Todo en validación.

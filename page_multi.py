@@ -12,10 +12,11 @@ def job(c):
     from bench_real import prep
     from correct import Correct, soft
     from detect import Detect, cut
-    from page_eval import grey, grow, tally
+    from cordbig import grow                       # MARGIN may be TOP:BOTTOM
+    from page_eval import grey, tally
     from pages import pages
     from relook import SURE, vote, wider
-    det, small, big, how, m, conf = c.split(","); m, conf = float(m), float(conf); P = pages("val"); r1, r2 = sess(small), sess(big); d = None if det == "true" else Detect(sess(det))
+    det, small, big, how, m, conf = c.split(","); conf = float(conf); P = pages("val"); r1, r2 = sess(small), sess(big); d = None if det == "true" else Detect(sess(det))
     if how == "vote":
         def r(x):
             l = r1.run(None, {"x": x})[1][0]; _, f = soft(l); r.conf = f[2]; a = f[0]

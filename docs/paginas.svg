@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" font-family="Segoe UI, system-ui, sans-serif"><rect width="1000" height="470" fill="#fff"/><text x="20" y="32" font-size="20" font-weight="700" fill="#111">Páginas enteras: acierto frente a tiempo en un núcleo de CPU (i7-12700)</text>
+<text x="50" y="66" font-size="14" font-weight="600" fill="#111">SROIE: 353 recibos escaneados</text>
+<path d="M50 395.0H480" stroke="#e6e6e6"/><text x="42" y="399.0" font-size="12" text-anchor="end" fill="#555">40</text>
+<path d="M50 338.6H480" stroke="#e6e6e6"/><text x="42" y="342.6" font-size="12" text-anchor="end" fill="#555">50</text>
+<path d="M50 282.3H480" stroke="#e6e6e6"/><text x="42" y="286.3" font-size="12" text-anchor="end" fill="#555">60</text>
+<path d="M50 225.9H480" stroke="#e6e6e6"/><text x="42" y="229.9" font-size="12" text-anchor="end" fill="#555">70</text>
+<path d="M50 169.5H480" stroke="#e6e6e6"/><text x="42" y="173.5" font-size="12" text-anchor="end" fill="#555">80</text>
+<path d="M50 113.2H480" stroke="#e6e6e6"/><text x="42" y="117.2" font-size="12" text-anchor="end" fill="#555">90</text>
+<text x="50.0" y="413" font-size="12" text-anchor="middle" fill="#555">0,1</text>
+<text x="126.2" y="413" font-size="12" text-anchor="middle" fill="#555">0,2</text>
+<text x="226.9" y="413" font-size="12" text-anchor="middle" fill="#555">0,5</text>
+<text x="303.1" y="413" font-size="12" text-anchor="middle" fill="#555">1</text>
+<text x="379.3" y="413" font-size="12" text-anchor="middle" fill="#555">2</text>
+<text x="480.0" y="413" font-size="12" text-anchor="middle" fill="#555">5</text>
+<text x="265.0" y="433" font-size="12" text-anchor="middle" fill="#555">segundos por página, mediana (escala logarítmica)</text>
+<circle cx="130.5" cy="125.2" r="7" fill="#1f6f6b"/><text x="141.5" y="117.2" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-09 87,9</text>
+<circle cx="126.7" cy="128.5" r="5" fill="#1f6f6b"/><text x="137.7" y="144.5" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-08 87,3</text>
+<circle cx="432.1" cy="148.7" r="5" fill="#a8650f"/><text x="421.1" y="152.7" font-size="13" text-anchor="end" fill="#a8650f">PP-OCRv6 small 83,7</text>
+<circle cx="250.2" cy="195.3" r="5" fill="#a8650f"/><text x="261.2" y="199.3" font-size="13" text-anchor="start" fill="#a8650f">PP-OCRv6 tiny 75,4</text>
+<circle cx="142.5" cy="225.4" r="5" fill="#c0392b"/><text x="153.5" y="229.4" font-size="13" text-anchor="start" fill="#c0392b">Tesseract 5 70,1</text>
+<text x="540" y="66" font-size="14" font-weight="600" fill="#111">CORD: 100 fotos de recibos, nunca entrenado</text>
+<path d="M540 395.0H970" stroke="#e6e6e6"/><text x="532" y="399.0" font-size="12" text-anchor="end" fill="#555">40</text>
+<path d="M540 338.6H970" stroke="#e6e6e6"/><text x="532" y="342.6" font-size="12" text-anchor="end" fill="#555">50</text>
+<path d="M540 282.3H970" stroke="#e6e6e6"/><text x="532" y="286.3" font-size="12" text-anchor="end" fill="#555">60</text>
+<path d="M540 225.9H970" stroke="#e6e6e6"/><text x="532" y="229.9" font-size="12" text-anchor="end" fill="#555">70</text>
+<path d="M540 169.5H970" stroke="#e6e6e6"/><text x="532" y="173.5" font-size="12" text-anchor="end" fill="#555">80</text>
+<path d="M540 113.2H970" stroke="#e6e6e6"/><text x="532" y="117.2" font-size="12" text-anchor="end" fill="#555">90</text>
+<text x="540.0" y="413" font-size="12" text-anchor="middle" fill="#555">0,1</text>
+<text x="616.2" y="413" font-size="12" text-anchor="middle" fill="#555">0,2</text>
+<text x="716.9" y="413" font-size="12" text-anchor="middle" fill="#555">0,5</text>
+<text x="793.1" y="413" font-size="12" text-anchor="middle" fill="#555">1</text>
+<text x="869.3" y="413" font-size="12" text-anchor="middle" fill="#555">2</text>
+<text x="970.0" y="413" font-size="12" text-anchor="middle" fill="#555">5</text>
+<text x="755.0" y="433" font-size="12" text-anchor="middle" fill="#555">segundos por página, mediana (escala logarítmica)</text>
+<circle cx="620.5" cy="154.8" r="7" fill="#1f6f6b"/><text x="631.5" y="146.8" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-09 82,6</text>
+<circle cx="616.7" cy="164.5" r="5" fill="#1f6f6b"/><text x="627.7" y="180.5" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-08 80,9</text>
+<circle cx="922.1" cy="143.8" r="5" fill="#a8650f"/><text x="911.1" y="147.8" font-size="13" text-anchor="end" fill="#a8650f">PP-OCRv6 small 84,6</text>
+<circle cx="740.2" cy="177.2" r="5" fill="#a8650f"/><text x="751.2" y="181.2" font-size="13" text-anchor="start" fill="#a8650f">PP-OCRv6 tiny 78,6</text>
+<circle cx="632.5" cy="362.6" r="5" fill="#c0392b"/><text x="643.5" y="366.6" font-size="13" text-anchor="start" fill="#c0392b">Tesseract 5 45,7</text>
+<text x="20" y="456" font-size="12" fill="#444">F1 de palabras exactas, sin contar el orden. Rivales con sus ajustes de fábrica. Con otros recibos de SROIE sí hemos entrenado. El tiempo es de 58 páginas de los dos juegos.</text></svg>

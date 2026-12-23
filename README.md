@@ -12,7 +12,8 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
-| **many-ocr-08, corrige las letras dudosas** (3,35 M) | **85,4 %** | 72,1 % | 85,3 % | 3,2 |
+| **many-ocr-09, entrenado con fotos reales y nuestros recortes** (3,35 M) | **86,3 %** | 76,8 % | 85,4 % | 3,2 |
+| many-ocr-08, corrige las letras dudosas (3,35 M) | 85,4 % | 72,1 % | 85,3 % | 3,2 |
 | many-ocr-07, decide letra a letra (2,35 M) | 83,4 % | 69,8 % | 87,0 % | 2,8 |
 | many-ocr-06, el grande si hay duda (2,35 M) | 82,3 % | 68,3 % | 85,1 % | 3,1 |
 | many-ocr-05, dos miradas (0,72 M) | 81,4 % | 67,5 % | 83,2 % | 2,2 |
@@ -27,13 +28,15 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 **Cómo leerlo sin engañarse**
 
-- many-ocr-03 a 08 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
+- many-ocr-03 a 09 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
 - CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
 - La difusión todavía no aporta una mejora medible a ninguna versión publicada. El corrector de la 08 se entrenó con difusión y lee en una pasada; su gemelo sin difusión acierta lo mismo. Las versiones 03 a 07 no la incluyen.
 - La versión 05 son los pesos de la 04, que lee otra vez, más ancha, la línea en la que duda. La mejora se repite con dos entrenamientos en validación. A los rivales no les hemos aplicado el mismo truco.
 - La versión 06 deja la segunda mirada a un lector mayor.
 - La versión 07 alinea las dos lecturas y decide cada desacuerdo por separado, con un lector pequeño entrenado más tiempo. En el examen gana a la 06 por 1,1 ± 0,4 puntos en SROIE y 1,5 ± 0,8 en CORD. En SROIE supera a PP-OCRv5 por 1,7 ± 0,7 y tarda ocho veces menos; en CORD pierde contra OCRia por 16.
 - La versión 08 añade una red que corrige solo las letras dudosas. En el examen gana a la 07 por 2,0 ± 0,4 puntos en SROIE y 2,2 ± 0,7 en CORD, pero **pierde 1,7 en líneas generales**: solo ha visto recibos al entrenar. Para textos que no sean recibos es mejor la 07.
+- La versión 09 usa la misma red que la 08 con mejores datos: fotos reales de recibos (CORU), comas de impresora térmica y recortes de nuestro propio detector. En el examen de líneas gana a la 08 por 0,9 ± 0,4 puntos en SROIE y 4,7 ± 0,9 en CORD. OCRia sigue 9 puntos por delante en CORD.
+- Ocho recibos del examen de SROIE son la misma imagen que uno de entrenamiento. Están dentro de esta tabla, en todas las versiones, y fuera de la de páginas.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Esta tabla solo mide leer líneas ya recortadas. Las páginas enteras van aparte, más abajo.
 
@@ -47,35 +50,39 @@ Repetida con la máscara corregida, la difusión entre los dos lectores empata c
 
 Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empeora CORD. Esta idea se abandona.
 
-**Páginas enteras, resultado provisional.** many-ocr ya encuentra los renglones él mismo, con un detector propio de 0,28 M de parámetros. Son datos de validación y la media de tres entrenamientos del detector; falta el examen. Palabras exactas (F1), un núcleo, rivales con sus ajustes de fábrica:
+**Páginas enteras, en el examen.** many-ocr encuentra los renglones él mismo, con un detector propio de 0,28 M de parámetros. Palabras exactas (F1), un núcleo, rivales con sus ajustes de fábrica:
+
+![Páginas enteras: acierto frente a tiempo](docs/paginas.svg)
 
 | Lector | SROIE | CORD | ms por página (mediana) |
 |---|---|---|---|
-| detector propio + many-ocr-08 | 90,0 | 84,7 | 130 (*) |
-| PP-OCRv6 small | 84,7 | 87,2 | 2.540 |
-| PP-OCRv6 tiny | 74,1 | 82,2 | 414 |
-| Tesseract 5 | 75,6 | 50,5 | 175 |
+| **detector propio + many-ocr-09** | **87,9** | 82,6 | 208 |
+| detector propio + many-ocr-08 | 87,3 | 80,9 | **201** |
+| PP-OCRv6 small | 83,7 | **84,6** | 3.235 |
+| PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
+| Tesseract 5 | 70,1 | 45,7 | 232 |
 
-Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD.
-(*) Medido con la primera semilla del detector.
+Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí PP-OCRv6 small acierta 1,9 ± 1,0 puntos más y tarda unas quince veces más. Falta comparar con otros lectores de páginas, como LiteParse con OCRia. La tabla completa está en [results/pages.csv](results/pages.csv).
 
 Enseñar al lector trozos de los renglones vecinos sube CORD 2,8 ± 0,6 puntos en líneas recortadas (validación); en páginas, con el recorte ceñido que usamos, la ventaja no se distingue del ruido. Volver a recortar el renglón desde la página cuando hay duda no mejora.
 
-Entrenar con fotos reales de recibos (CORU), con una pérdida que ignora los espacios porque sus etiquetas no los traen bien, sube las líneas de CORD de 64,7 % a 70,7 % en el lector pequeño (validación, dos semillas) y baja SROIE casi un punto. Aún no está en ninguna versión publicada.
+Entrenar con fotos reales de recibos (CORU), con una pérdida que ignora los espacios porque sus etiquetas no los traen bien, sube las líneas de CORD de 64,7 % a 70,7 % en el lector pequeño (validación, dos semillas) y baja SROIE casi un punto. Está en many-ocr-09.
 
-Con el corrector reentrenado sobre esos lectores, las líneas de CORD suben unos 7 puntos en validación, pero las páginas enteras empatan con many-ocr-08. Por eso no hay versión nueva.
+Con el corrector reentrenado sobre esos lectores, las líneas de CORD suben unos 7 puntos en validación, pero en 100 páginas de validación empataban con many-ocr-08. Con 800 recibos de validación la mejora sí se ve: +1,7 ± 0,2.
 
 El fallo de signos más repetido es la coma de miles: el lector pequeño lee como punto el 26 %, porque la impresora térmica le dibuja un rabito muy corto.
 
-Entrenar con líneas que imitan esa coma (`thermal.py`) baja el fallo al 19 % y sube CORD 1,35 ± 0,51 puntos en líneas sobre su control (validación, dos semillas). En páginas enteras la ventaja no se distingue del ruido, así que sigue sin haber versión nueva.
+Entrenar con líneas que imitan esa coma (`thermal.py`) baja el fallo al 19 % y sube CORD 1,35 ± 0,51 puntos en líneas sobre su control (validación, dos semillas).
 
-**En marcha:** entrenar al lector con los recortes que hace nuestro detector (`pboxes.py`), contra los mismos renglones recortados por la etiqueta.
+Entrenar al lector con los recortes que hace nuestro detector (`pboxes.py`) suma 0,6 ± 0,1 puntos en páginas de CORD (validación) frente a los mismos renglones recortados por la etiqueta.
+
+**En marcha:** nuestro recorte se come el rabito de la coma. Dejar el pie del renglón entero baja las comas leídas como punto de 499 a 313 sin entrenar, pero el total no mejora; ahora entrenamos al lector con ese recorte.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
 ## Coste de entrenamiento
 
-Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento. many-ocr-06 suma un lector mayor: 977 segundos más. many-ocr-07 usa ese mismo lector mayor y un pequeño de 935 segundos: 1.912 en total. many-ocr-08 añade 129 segundos de corrector: 2.041, sin contar los recibos inventados que se generan antes.
+Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento. many-ocr-06 suma un lector mayor: 977 segundos más. many-ocr-07 usa ese mismo lector mayor y un pequeño de 935 segundos: 1.912 en total. many-ocr-08 añade 129 segundos de corrector: 2.041, sin contar los recibos inventados que se generan antes. many-ocr-09 parte de esos dos lectores y les da una pasada más, 232 y 348 segundos, además de su propio corrector. El detector de renglones son otros 14 minutos.
 
 ## Reproducirlo
 
@@ -102,6 +109,14 @@ python receipt_docs.py 11000                          # recibos inventados compl
 python slots.py synth && python slots.py sroie && python slots.py val
 python docnet.py train rd_diffline_s0 diffusion --scope line --steps 3000
 python bench_real.py test v8_long@v6_big~rd_diffline_s0:1   # many-ocr-08: corrige las letras dudosas
+
+# many-ocr-09. Antes: detector (detect.py), coru.py, thermal.py y pboxes.py build
+python nearby.py near pb_10 --init v8_long.pt --rcpt --epochs 1 --lr 5e-4 --extra corux4 --blind --also comma,pbox --seed 10
+python nearby.py near pb_b --arch big --init v6_big.pt --rcpt --epochs 1 --lr 5e-4 --extra corux4 --blind --also comma,pbox --seed 10
+#   con SLOT_SMALL=pb_10, SLOT_BIG=pb_b y SLOT_TAG=_pb: slots.py val, sroie y synth; mixdoc.py data
+python mixdoc.py train pb_diff_s0 diffusion --units line --seed 0
+python bench_real.py test pb_10@pb_b~pb_diff_s0:1     # líneas
+python page_exam.py ours det2,pb_10,pb_b,pb_diff_s0,-0.08,-0.2 det2,v8_long,v6_big,rd_diffline_s0,-0.08,-0.2   # páginas
 ```
 
 Otros experimentos, medidos solo en validación:
@@ -137,6 +152,6 @@ El código es [MIT](LICENSE). Este repositorio no redistribuye datos ni modelos 
 
 - [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (ICDAR 2019, Huang et al.), CC BY 4.0.
 - [CORD v2](https://github.com/clovaai/cord) (Clova AI), CC BY 4.0.
-- [CORU / ReceiptSense](https://huggingface.co/datasets/abdoelsayed/CORU) ([Abdallah et al.](https://arxiv.org/abs/2406.04493)), CC BY 4.0: líneas de fotos de recibos, solo en experimentos posteriores a many-ocr-08.
+- [CORU / ReceiptSense](https://huggingface.co/datasets/abdoelsayed/CORU) ([Abdallah et al.](https://arxiv.org/abs/2406.04493)), CC BY 4.0: líneas de fotos de recibos, se usan desde many-ocr-09.
 - Textos de [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), CC BY-SA, para generar líneas.
 - [OCRia-nano-1.5](https://huggingface.co/llamaindex/OCRia-nano-1) tiene licencia propia, que permite evaluarlo y publicar los resultados.

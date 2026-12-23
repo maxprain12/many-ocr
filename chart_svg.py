@@ -6,7 +6,7 @@ from pathlib import Path
 R = Path(__file__).resolve().parent
 COL = {"many-ocr": "#1f6f6b", "Tesseract": "#c0392b", "PP-OCR": "#a8650f", "OCRia": "#5b3fa8"}
 SETS = (("sroie", "SROIE: recibos escaneados"), ("cord", "CORD: fotos de recibos"), ("synthetic", "Líneas sintéticas"))
-SKIP = ("(x48)", "reader S", "reader B", "many-ocr-02", "many-ocr-03 reader", "many-ocr-06", "no diffusion")    # in the table, not in the chart
+SKIP = ("(x48)", "reader S", "reader B", "many-ocr-02", "many-ocr-03 reader", "many-ocr-06", "many-ocr-08", "no diffusion")    # in the table, not in the chart
 SHORT = (" reader", " latin mobile", " latin", " spa+eng")
 PW, PH, X0, Y0, LO, HI, MS = 400, 330, 50, 76, 40, 95, (1, 40)
 
@@ -37,7 +37,7 @@ def main():
             for dy in (4, -10, 18, -24, 32, -38, 46, -52, 60):            # nearest free place; next to the dot first
                 for x1 in (x + 10, x - 10 - tw) + ((x - tw / 2,) if dy != 4 else ()):
                     b = (x1, y + dy - 10, x1 + tw, y + dy + 3)
-                    hit = sum(b[0] < u[2] and u[0] < b[2] and b[1] < u[3] and u[1] < b[3] for u in boxes) + sum(b[0] - 6 < u < b[2] + 6 and b[1] - 6 < v < b[3] + 6 for u, v in dots)
+                    hit = 3 * sum(b[0] < u[2] and u[0] < b[2] and b[1] < u[3] and u[1] < b[3] for u in boxes) + sum(b[0] - 6 < u < b[2] + 6 and b[1] - 6 < v < b[3] + 6 for u, v in dots)
                     cand.append((hit + 5 * (b[0] < x0 - 4 or b[2] > x0 + w + 14), abs(dy - 4), len(cand), x1, y + dy, b))
             _, far, _, x1, ty, b = min(cand); boxes.append(b)
             if far > 20: o.append(f'<path d="M{x:.1f} {y:.1f}L{min(max(x, b[0]), b[2]):.1f} {(b[1] if ty > y else b[3]):.1f}" stroke="{c}" stroke-width=".8"/>')

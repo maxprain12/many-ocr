@@ -2,14 +2,15 @@
   python pboxes.py build       data/pbox.npz (cuts of det2, margin -0.08) and data/pbox_ctrl.npz (THE SAME lines of the same pages, cut by the label)
   python pboxes.py sample      pbox_sample.png: left the detector's cut, right the control
 SROIE train pages 0-565 only (the validation pages are the last 60): each page once as scanned and twice bent into a photograph. No CORD."""
-import random, sys
+import os, random, sys
 from multiprocessing import Pool
 
 import numpy as np
 
 from data import D, H, LMAX, ROOT, STOI, WMAX
 
-PAGES, SHOTS, M = 566, 3, -.08
+PAGES, SHOTS = 566, 3
+M, NAME = os.environ.get("PBOX_M", "-0.08"), os.environ.get("PBOX_NAME", "pbox")        # M = both sides or TOP:BOTTOM (cordbig.grow)
 
 
 def bend(r, n, im, Q):
@@ -52,7 +53,7 @@ def job(a):
     import pyarrow.parquet as pq
     from bench import sess
     from detect import Detect, cut, sroie_pages
-    from page_eval import grow
+    from cordbig import grow
     lo, hi = a; d = Detect(sess("det2")); O, cnt = [], [0, 0]; T = []
     i = -1
     for b in pq.ParquetFile(D / "real/sroie/train.parquet").iter_batches(16, columns=["words"]):
@@ -95,5 +96,5 @@ if __name__ == "__main__":
                 K.append(b + j); Y.append([STOI[v] for v in y])
     A = np.zeros((len(K), LMAX), np.uint8)
     for i, y in enumerate(Y): A[i, :len(y)] = y
-    for i, n in enumerate(("pbox", "pbox_ctrl")): np.savez(D / f"{n}.npz", X=np.stack([O[k][i][0] for k in K]), W=np.array([O[k][i][1] for k in K], np.int16), Y=A, L=np.array([len(y) for y in Y], np.uint8))
+    for i, n in enumerate((NAME, "pbox_ctrl") if NAME == "pbox" else (NAME,)): np.savez(D / f"{n}.npz", X=np.stack([O[k][i][0] for k in K]), W=np.array([O[k][i][1] for k in K], np.int16), Y=A, L=np.array([len(y) for y in Y], np.uint8))
     print("PBOXDONE", len(K), c)
