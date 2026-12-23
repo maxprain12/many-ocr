@@ -36,7 +36,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 - La versión 07 alinea las dos lecturas y decide cada desacuerdo por separado, con un lector pequeño entrenado más tiempo. En el examen gana a la 06 por 1,1 ± 0,4 puntos en SROIE y 1,5 ± 0,8 en CORD. En SROIE supera a PP-OCRv5 por 1,7 ± 0,7 y tarda ocho veces menos; en CORD pierde contra OCRia por 16.
 - La versión 08 añade una red que corrige solo las letras dudosas. En el examen gana a la 07 por 2,0 ± 0,4 puntos en SROIE y 2,2 ± 0,7 en CORD, pero **pierde 1,7 en líneas generales**: solo ha visto recibos al entrenar. Para textos que no sean recibos es mejor la 07.
 - La versión 09 usa la misma red que la 08 con mejores datos: fotos reales de recibos (CORU), comas de impresora térmica y recortes de nuestro propio detector. En el examen de líneas gana a la 08 por 0,9 ± 0,4 puntos en SROIE y 4,7 ± 0,9 en CORD. OCRia sigue 9 puntos por delante en CORD.
-- Ocho recibos del examen de SROIE son la misma imagen que uno de entrenamiento. Están dentro de esta tabla, en todas las versiones, y fuera de la de páginas.
+- Ocho recibos del examen de SROIE son la misma imagen que uno de entrenamiento. Están dentro de esta tabla, en todas las versiones, y fuera de la de páginas. Sin ellos, many-ocr-09 pasa de 86,3 % a 86,4 % y el orden no cambia.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Esta tabla solo mide leer líneas ya recortadas. Las páginas enteras van aparte, más abajo.
 
@@ -56,13 +56,16 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 
 | Lector | SROIE | CORD | ms por página (mediana) |
 |---|---|---|---|
-| **detector propio + many-ocr-09** | **87,9** | 82,6 | 208 |
+| **detector propio + many-ocr-10** | **88,5** | **84,9** | 417 |
+| detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
 | detector propio + many-ocr-08 | 87,3 | 80,9 | **201** |
-| PP-OCRv6 small | 83,7 | **84,6** | 3.235 |
+| PP-OCRv6 small | 83,7 | 84,6 | 3.235 |
 | PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
 | Tesseract 5 | 70,1 | 45,7 | 232 |
 
-Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí PP-OCRv6 small acierta 1,9 ± 1,0 puntos más y tarda unas quince veces más. Falta comparar con otros lectores de páginas, como LiteParse con OCRia. La tabla completa está en [results/pages.csv](results/pages.csv).
+Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí many-ocr-10 empata con PP-OCRv6 small (+0,3 ± 1,0) y tarda casi ocho veces menos. PP-OCR va con sus ajustes de fábrica; nuestro corte de duda se eligió con recibos de validación de CORD. Falta comparar con otros lectores de páginas, como LiteParse con OCRia. La tabla completa está en [results/pages.csv](results/pages.csv).
+
+**many-ocr-10** mira cada renglón con dos recortes. Si las lecturas discrepan, pide dos más, se queda con el texto que menos dista de todos y calla lo muy discutido. Es solo para páginas: en líneas sueltas no mejora con claridad. El mismo jurado sin difusión da lo mismo.
 
 Enseñar al lector trozos de los renglones vecinos sube CORD 2,8 ± 0,6 puntos en líneas recortadas (validación); en páginas, con el recorte ceñido que usamos, la ventaja no se distingue del ruido. Volver a recortar el renglón desde la página cuando hay duda no mejora.
 
@@ -76,13 +79,15 @@ Entrenar con líneas que imitan esa coma (`thermal.py`) baja el fallo al 19 % y 
 
 Entrenar al lector con los recortes que hace nuestro detector (`pboxes.py`) suma 0,6 ± 0,1 puntos en páginas de CORD (validación) frente a los mismos renglones recortados por la etiqueta.
 
-**En marcha:** nuestro recorte se come el rabito de la coma. Dejar el pie del renglón entero baja las comas leídas como punto de 499 a 313 sin entrenar, pero el total no mejora; ahora entrenamos al lector con ese recorte.
+Nuestro recorte se come el rabito de la coma. Entrenar al lector con el pie del renglón entero baja las comas leídas como punto de 499 a 331, pero el total empata (+0,2 ± 0,2). Lo que sí funciona es juntar los dos recortes: es many-ocr-10.
+
+**En marcha:** qué recorte conviene sumar a ese jurado, contra añadir otro lector igual con distinta semilla.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
 ## Coste de entrenamiento
 
-Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento. many-ocr-06 suma un lector mayor: 977 segundos más. many-ocr-07 usa ese mismo lector mayor y un pequeño de 935 segundos: 1.912 en total. many-ocr-08 añade 129 segundos de corrector: 2.041, sin contar los recibos inventados que se generan antes. many-ocr-09 parte de esos dos lectores y les da una pasada más, 232 y 348 segundos, además de su propio corrector. El detector de renglones son otros 14 minutos.
+Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento. many-ocr-06 suma un lector mayor: 977 segundos más. many-ocr-07 usa ese mismo lector mayor y un pequeño de 935 segundos: 1.912 en total. many-ocr-08 añade 129 segundos de corrector: 2.041, sin contar los recibos inventados que se generan antes. many-ocr-09 parte de esos dos lectores y les da una pasada más, 232 y 348 segundos, además de su propio corrector. El detector de renglones son otros 14 minutos. many-ocr-10 suma tres lectores pequeños, uno grande y otro corrector: unos 20 minutos más.
 
 ## Reproducirlo
 
@@ -117,6 +122,12 @@ python nearby.py near pb_b --arch big --init v6_big.pt --rcpt --epochs 1 --lr 5e
 python mixdoc.py train pb_diff_s0 diffusion --units line --seed 0
 python bench_real.py test pb_10@pb_b~pb_diff_s0:1     # líneas
 python page_exam.py ours det2,pb_10,pb_b,pb_diff_s0,-0.08,-0.2 det2,v8_long,v6_big,rd_diffline_s0,-0.08,-0.2   # páginas
+
+# many-ocr-10: lo mismo con el recorte que deja el pie del renglón (PBOX_NAME=foot, PBOX_M=-0.12:0 en pboxes.py build)
+#   pf_10, pf_11 y pf_b como pb_*, con --also comma,foot; pb_11 y pf_11 llevan --seed 11; pf_diff_s0 sobre pf_10 y pf_b
+python team.py big results_team_big.json team plain solo     # validación, con su control
+python team.py show results_team_big.json team-solo team-plain
+python team.py test results_team_exam.json team solo         # examen de páginas
 ```
 
 Otros experimentos, medidos solo en validación:

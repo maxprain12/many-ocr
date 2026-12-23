@@ -1,5 +1,5 @@
 """800 more CORD receipts for VALIDATION: the official train split. many-ocr has never trained on CORD, so these pages are as new to it as the test ones.
-  cordbig.py ours OUT CONFIG...    (.venv)       CONFIG as in page_multi.py: DET , SMALL , BIG , vote|CORRECTOR , MARGIN , CONF       (MARGIN may be TOP:BOTTOM)
+  cordbig.py ours OUT CONFIG...    (.venv)       CONFIG as in page_multi.py: DET , SMALL , BIG , vote|CORRECTOR , MARGIN , CONF       (MARGIN may be TOP:BOTTOM, or SMALL/BIG: each reader its own cut)
   cordbig.py rivals                (.venv-ref)   PP-OCRv6 small and tiny, Tesseract 5: text only
   cordbig.py show OUT A1+A2 B1+B2 [A B ...]      F1, and A - B with the bootstrap over receipts, seeds averaged
 Every line of ours keeps its text, confidence and box, so later questions need no new reading. Several processes at once: NO times here."""
@@ -56,9 +56,9 @@ def ours(a):
     def reader(small, big, how):
         r1, r2 = get(small), get(big)
         if how != "vote": return Correct(r1, r2, get(how), 1)
-        def r(x):
+        def r(x, x2=None):
             l = r1.run(None, {"x": x})[1][0]; _, f = soft(l); r.conf = f[2]; a = f[0]
-            if f[2] < SURE: _, g = soft(r2.run(None, {"x": wider(x)})[1][0]); r.conf = max(f[2], g[2]); q = lambda v: (v[0], v[1], (v[0] > 0) | (v[1] < np.log(.98)), v[2]); a = vote(q(f), q(g))
+            if f[2] < SURE: _, g = soft(r2.run(None, {"x": wider(x if x2 is None else x2)})[1][0]); r.conf = max(f[2], g[2]); q = lambda v: (v[0], v[1], (v[0] > 0) | (v[1] < np.log(.98)), v[2]); a = vote(q(f), q(g))
             return text(a).strip()
         return r
     R = [(c, reader(*c.split(",")[1:4]), c.split(",")[4]) for c in C]; D = {d: Detect(get(d)) for d in {c.split(",")[0] for c in C}}; out = []
@@ -66,8 +66,10 @@ def ours(a):
         g = grey(im); B = {d: f(g) for d, f in D.items()}; o = {}; X = {}
         for c, r, m in R:
             d = c.split(",")[0]; o[c] = []
-            if (d, m) not in X: X[d, m] = [(k, prep(x)) for k, x in ((k, cut(g, grow(b, m))) for k, b in enumerate(B[d])) if x is not None and x.shape[0] >= 6]
-            for k, x in X[d, m]: t = r(x); o[c].append((t, round(float(r.conf), 4), k))
+            for v in m.split("/"):
+                if (d, v) not in X: X[d, v] = {k: prep(x) for k, x in ((k, cut(g, grow(b, v))) for k, b in enumerate(B[d])) if x is not None and x.shape[0] >= 6}
+            m, _, m2 = m.partition("/")
+            for k, x in X[d, m].items(): t = r(x, X[d, m2].get(k)) if m2 else r(x); o[c].append((t, round(float(r.conf), 4), k))
         out.append(dict(words=w, quads=q, boxes={d: [np.asarray(b, float).round(1).tolist() for b in v] for d, v in B.items()}, read=o))
     return out
 

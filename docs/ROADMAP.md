@@ -41,7 +41,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Pérdida ciega a los espacios en esas fotos: CORD sube unos 3 puntos más en validación
 - [x] Comas de impresora térmica, con el rabito corto: CORD +1,35 ± 0,51 en líneas (validación); en páginas, dentro del ruido
 - [x] Entrenar al lector con los recortes de nuestro propio detector: +0,59 ± 0,12 en páginas de CORD (800 recibos de validación)
-- [ ] Recorte que no corta el pie de la coma, con el lector entrenado para él (en marcha)
+- [x] Recorte que no corta el pie de la coma, con el lector entrenado para él: menos comas mal leídas, mismo total
+- [x] Jurado: dos recortes, dos lecturas más si discrepan, y la discrepancia como duda. CORD sube de 82,6 a 84,9 en el examen de páginas (many-ocr-10)
+- [ ] Qué miembro sumar al jurado: el recorte contrario u otra semilla (en marcha)
+- [ ] Aligerar el jurado sin perder acierto
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales

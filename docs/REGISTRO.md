@@ -2,6 +2,52 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · many-ocr-10: un jurado de lectores que sabe cuándo discrepa
+
+**Versión nueva para páginas enteras, elegida en validación y examinada una sola vez.** Mira cada renglón con dos recortes distintos. Si las dos lecturas coinciden, esa es la respuesta. Si no, pide dos lecturas más y se queda con el texto que menos dista de todos. Cuánto discrepan sirve además de medida de duda: lo muy discutido no se escribe (`team.py`).
+
+**De dónde sale.** El recorte que deja entero el pie de la coma, con el lector entrenado para él, no ganó al actual en 800 recibos de validación de CORD: +0,18 ± 0,21 de F1. Baja las comas leídas como punto de 499 a 331, pero pierde en otras cosas. Dar un recorte a cada lector de la pareja tampoco ayuda: −0,10 ± 0,14. Dos lectores que fallan en cosas distintas sí sirven para otra cosa: saber cuándo no fiarse.
+
+**Qué aporta cada parte** (F1, 800 recibos de CORD, validación). El corte de duda se elige en una mitad de los recibos y se puntúa en la otra; aquí many-ocr-09 también lleva su mejor corte:
+
+| | Contra many-ocr-09 |
+|---|---|
+| Cuatro lecturas, votando, sin usar la discrepancia | +0,77 ± 0,16 |
+| Las mismas, con la discrepancia como duda | **+1,61 ± 0,19** |
+| Control: cuatro lecturas con un solo recorte, con discrepancia | +1,07 ± 0,16 |
+| Dos recortes contra un solo recorte, a cuatro lecturas | +0,54 ± 0,16 |
+
+Llamar a las cuatro solo cuando las dos primeras discrepan, en el 30 % de los renglones, deja casi todo: F1 86,35 frente a 86,45.
+
+**Ya montado, en validación**
+
+| F1 de páginas | many-ocr-10 | many-ocr-09 | Diferencia |
+|---|---|---|---|
+| CORD, 800 recibos | 86,4 | 84,5 | **+1,88 ± 0,20** |
+| CORD, los 100 de siempre | 87,9 | 86,5 | +1,38 ± 0,43 |
+| SROIE, 60 recibos | 91,1 | 90,8 | +0,32 ± 0,20 |
+
+**La difusión no pone nada aquí.** El mismo jurado con correctores sin difusión da lo mismo: −0,05 ± 0,11 en los 800 recibos.
+
+**Examen de páginas.** Palabras exactas (F1), un núcleo, rivales con sus ajustes de fábrica:
+
+| Lector | SROIE | CORD | ms por página (mediana) |
+|---|---|---|---|
+| **detector propio + many-ocr-10** | **88,5** | **84,9** | 417 |
+| detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
+| detector propio + many-ocr-08 | 87,3 | 80,9 | **201** |
+| PP-OCRv6 small | 83,7 | 84,6 | 3.235 |
+| PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
+| Tesseract 5 | 70,1 | 45,7 | 232 |
+
+Contra many-ocr-09: +0,61 ± 0,09 en SROIE y +2,28 ± 0,53 en CORD. Contra PP-OCRv6 small: +4,76 ± 0,29 en SROIE y +0,31 ± 0,97 en CORD, que es un **empate**, con casi ocho veces menos tiempo. Ninguno de los rivales medidos en páginas acierta más y tarda menos a la vez.
+
+**Lo que esto no dice.** Nuestro corte de duda se ajustó con recibos de CORD de validación; PP-OCR va con el suyo de fábrica. Faltan rivales de páginas, sobre todo OCRia, que en líneas sueltas de CORD sigue nueve puntos por delante de many-ocr-09. Usa cuatro lectores pequeños, dos grandes y dos correctores: 8,4 millones de parámetros en total, contando el detector. Es un solo entrenamiento de cada pieza.
+
+**En líneas sueltas no hay versión nueva.** Sin página no hay dos recortes, y el jurado gana solo +0,40 ± 0,25 en SROIE y +0,76 ± 0,55 en CORD (validación): menos de dos errores típicos, así que no se examinó.
+
+**Los recibos repetidos no nos favorecían.** Quitamos del examen de líneas los ocho recibos de SROIE que también están en entrenamiento y volvimos a puntuar las lecturas guardadas (`rescore.py`). many-ocr-09 pasa de 86,27 % a 86,40 %; los rivales suben parecido. Eran recibos difíciles para todos, y el orden no cambia.
+
 ## 23-12-2026 · many-ocr-09: una validación ocho veces mayor y el primer examen de páginas
 
 **Versión nueva, elegida en validación y examinada una sola vez.** Es el lector entrenado con fotos reales de recibos (CORU), comas térmicas y los recortes que hace nuestro propio detector, con su corrector reentrenado.

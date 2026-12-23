@@ -45,9 +45,9 @@ def pool(h, p, s, e):
 class Correct:
     def __init__(s, small, big, net, K=1): s.r, s.r2, s.net, s.K, s.calls, s.fixes = small, big, net, K, 0, 0
 
-    def __call__(s, x):
+    def __call__(s, x, x2=None):                          # x2: another cut of the same line for the second look
         h1, l1 = s.r.run(None, {"x": x}); h1 = h1[0]; p1, f = soft(l1[0]); g = None; s.conf = f[2]
-        if f[2] < SURE: s.calls += 1; h2, l2 = s.r2.run(None, {"x": wider(x)}); h2 = h2[0]; p2, g = soft(l2[0]); s.conf = max(f[2], g[2])
+        if f[2] < SURE: s.calls += 1; h2, l2 = s.r2.run(None, {"x": wider(x if x2 is None else x2)}); h2 = h2[0]; p2, g = soft(l2[0]); s.conf = max(f[2], g[2])
         S = line(f, g); w = [q[2] for q in S]; D = [i for i, q in enumerate(S) if q[3]]
         if D:
             s.fixes += 1; T = len(S) + 1; d1 = h1.shape[1]; inp = s.net.get_inputs(); df = inp[3].shape[2]

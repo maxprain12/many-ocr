@@ -13,8 +13,9 @@
 <text x="379.3" y="413" font-size="12" text-anchor="middle" fill="#555">2</text>
 <text x="480.0" y="413" font-size="12" text-anchor="middle" fill="#555">5</text>
 <text x="265.0" y="433" font-size="12" text-anchor="middle" fill="#555">segundos por página, mediana (escala logarítmica)</text>
-<circle cx="130.5" cy="125.2" r="7" fill="#1f6f6b"/><text x="141.5" y="117.2" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-09 87,9</text>
-<circle cx="126.7" cy="128.5" r="5" fill="#1f6f6b"/><text x="137.7" y="144.5" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-08 87,3</text>
+<circle cx="207.0" cy="121.8" r="7" fill="#1f6f6b"/><text x="218.0" y="113.8" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-10 88,5</text>
+<circle cx="130.5" cy="125.2" r="5" fill="#1f6f6b"/><text x="141.5" y="145.2" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-09 87,9</text>
+<circle cx="126.7" cy="128.5" r="5" fill="#1f6f6b"/><text x="137.7" y="160.5" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-08 87,3</text>
 <circle cx="432.1" cy="148.7" r="5" fill="#a8650f"/><text x="421.1" y="152.7" font-size="13" text-anchor="end" fill="#a8650f">PP-OCRv6 small 83,7</text>
 <circle cx="250.2" cy="195.3" r="5" fill="#a8650f"/><text x="261.2" y="199.3" font-size="13" text-anchor="start" fill="#a8650f">PP-OCRv6 tiny 75,4</text>
 <circle cx="142.5" cy="225.4" r="5" fill="#c0392b"/><text x="153.5" y="229.4" font-size="13" text-anchor="start" fill="#c0392b">Tesseract 5 70,1</text>
@@ -32,8 +33,9 @@
 <text x="869.3" y="413" font-size="12" text-anchor="middle" fill="#555">2</text>
 <text x="970.0" y="413" font-size="12" text-anchor="middle" fill="#555">5</text>
 <text x="755.0" y="433" font-size="12" text-anchor="middle" fill="#555">segundos por página, mediana (escala logarítmica)</text>
-<circle cx="620.5" cy="154.8" r="7" fill="#1f6f6b"/><text x="631.5" y="146.8" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-09 82,6</text>
-<circle cx="616.7" cy="164.5" r="5" fill="#1f6f6b"/><text x="627.7" y="180.5" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-08 80,9</text>
+<circle cx="697.0" cy="142.0" r="7" fill="#1f6f6b"/><text x="708.0" y="134.0" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-10 84,9</text>
+<circle cx="620.5" cy="154.8" r="5" fill="#1f6f6b"/><text x="631.5" y="174.8" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-09 82,6</text>
+<circle cx="616.7" cy="164.5" r="5" fill="#1f6f6b"/><text x="627.7" y="196.5" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-08 80,9</text>
 <circle cx="922.1" cy="143.8" r="5" fill="#a8650f"/><text x="911.1" y="147.8" font-size="13" text-anchor="end" fill="#a8650f">PP-OCRv6 small 84,6</text>
 <circle cx="740.2" cy="177.2" r="5" fill="#a8650f"/><text x="751.2" y="181.2" font-size="13" text-anchor="start" fill="#a8650f">PP-OCRv6 tiny 78,6</text>
 <circle cx="632.5" cy="362.6" r="5" fill="#c0392b"/><text x="643.5" y="366.6" font-size="13" text-anchor="start" fill="#c0392b">Tesseract 5 45,7</text>
