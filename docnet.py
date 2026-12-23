@@ -157,7 +157,7 @@ def compare(names):
     for q in S: row(f"{q} [{len(R[q])}] vs vote", get(q), vote)
     for q in S:
         for p in S:
-            if p.split(" ")[0] != q.split(" ")[0] and ("diff" in q or ("line" not in q and "line" in p)) and "diff" not in p.replace("line", "" if "diff" in q else "line"): row(f"{q} vs {p}", get(q), get(p))
+            if p.split(" ")[0] != q.split(" ")[0] and (("diff" in q and "diff" not in p) or ("line" not in q and "line" in p and ("diff" in q) == ("diff" in p) and p[-1] == q[-1])): row(f"{q} vs {p}", get(q), get(p))
     print("COMPAREDONE")
 
 
