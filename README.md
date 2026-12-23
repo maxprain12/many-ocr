@@ -67,7 +67,9 @@ Con el corrector reentrenado sobre esos lectores, las líneas de CORD suben unos
 
 El fallo de signos más repetido es la coma de miles: el lector pequeño lee como punto el 26 %, porque la impresora térmica le dibuja un rabito muy corto.
 
-**En marcha:** entrenar con líneas que imitan esa coma (`thermal.py`), contra las mismas líneas con la coma normal.
+Entrenar con líneas que imitan esa coma (`thermal.py`) baja el fallo al 19 % y sube CORD 1,35 ± 0,51 puntos en líneas sobre su control (validación, dos semillas). En páginas enteras la ventaja no se distingue del ruido, así que sigue sin haber versión nueva.
+
+**En marcha:** entrenar al lector con los recortes que hace nuestro detector (`pboxes.py`), contra los mismos renglones recortados por la etiqueta.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 

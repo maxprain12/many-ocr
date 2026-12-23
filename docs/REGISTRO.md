@@ -2,6 +2,38 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · La coma mejora, la página no
+
+**No hay versión nueva; el examen no se ha tocado.** Todo en validación.
+
+**Entrenar con comas de rabito corto funciona en líneas.** El control son las mismas 40.000 líneas, con el mismo desgaste y la coma normal de cada tipografía. Diferencia a favor de la coma térmica:
+
+| Lector | Sintéticas | SROIE | CORD |
+|---|---|---|---|
+| Pequeño, dos semillas | +0,05 ± 0,15 | +0,12 ± 0,29 | **+1,35 ± 0,51** |
+| Grande, una semilla | −0,11 ± 0,21 | +0,80 ± 0,41 | +1,10 ± 0,69 |
+
+Las comas de miles leídas como punto bajan del 26 % (sin líneas añadidas) al 24 % con el control y al 19 % con la coma térmica, en el lector pequeño. Los puntos leídos como coma no aumentan: 2 de unos 165 en todos los casos. Es una mejora parcial: sigue fallando casi una de cada cinco. Además, la idea salió de mirar fallos de esta misma validación, así que la cifra puede ser optimista.
+
+**En páginas no se distingue del ruido.** F1 de palabras exactas:
+
+| Comparación | SROIE | CORD |
+|---|---|---|
+| Coma térmica contra su control, sin corrector | −0,10 ± 0,19 | +0,30 ± 0,41 |
+| Con corrector de difusión, contra many-ocr-08 | −0,05 ± 0,26 | +0,41 ± 0,55 |
+| Con corrector sin difusión, contra many-ocr-08 | +0,04 ± 0,25 | +0,39 ± 0,56 |
+| Difusión contra su gemelo sin difusión | −0,08 ± 0,08 | +0,02 ± 0,16 |
+
+Habíamos fijado de antemano que la versión nueva tenía que ganar a many-ocr-08 en páginas de CORD por dos errores típicos. No llega. Con el corrector encima, las líneas de CORD tampoco mejoran con claridad: +0,62 ± 0,67 con difusión y +0,14 ± 0,67 sin ella.
+
+**En páginas de CORD no perdemos más palabras que PP-OCRv6 small: escribimos más de la cuenta** (`extra_look.py`). De 2.236 palabras etiquetadas, many-ocr-08 pierde 332 y PP-OCRv6 small también 332. Pero nosotros escribimos 327 que no están en la etiqueta, y ellos 227. La diferencia se reparte sobre todo en signos o mayúsculas mal puestos (100 contra 52), trozos de una o dos letras (57 contra 14) y signos sueltos (29 contra 9).
+
+**Exigir más certeza a los trozos cortos no lo arregla** (`short_cut.py`). Con el corte elegido en la mitad de las páginas y medido en la otra mitad, no gana a un corte único: −0,01 ± 0,11 en CORD con many-ocr-08 y +0,08 ± 0,20 con el lector nuevo.
+
+**Nuestras cajas no son como las de las etiquetas** (`box_gap.py`). Miden la altura del renglón y además, de mediana, un 11 % por arriba y un 10 % por abajo en CORD, un 14 % y un 19 % en SROIE, y entre un 11 % y un 20 % por cada lado. El lector se ha entrenado siempre con recortes ideales.
+
+**En marcha:** entrenarlo con los recortes que recibe de verdad (`pboxes.py`). Nuestro detector pasa por 566 recibos de entrenamiento de SROIE, una vez tal cual y dos deformados como fotos. El control son los mismos renglones de las mismas páginas, recortados por la etiqueta.
+
 ## 23-12-2026 · Una coma con el rabito corto
 
 **No hay versión nueva; el examen no se ha tocado.** Todo en validación.

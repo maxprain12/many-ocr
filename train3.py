@@ -55,7 +55,7 @@ def main(a):
     P[0] = tuple(v[:n0] for v in P[0])
     if a.rcpt: r = np.load(D / f"{a.rcptfile}.npz"); P.append(tuple(r[k] for k in "XWYL"))
     if a.real: r = np.load(D / "real_train32.npz"); P += [tuple(r[k] for k in "XWYL")] * a.real
-    if getattr(a, "also", ""): r = np.load(D / f"{a.also}.npz"); P.append(tuple(r[k] for k in "XWYL"))      # thermal.py: read normally, spaces included
+    for q in filter(None, getattr(a, "also", "").split(",")): r = np.load(D / f"{q}.npz"); P.append(tuple(r[k] for k in "XWYL"))      # thermal.py, pboxes.py: read normally, spaces included
     if getattr(a, "extra", ""):                                             # NAMExTIMES: one more source of lines (coru.py)
         q, t = a.extra.rsplit("x", 1); r = np.load(D / f"{q}.npz"); P += [tuple(r[k] for k in "XWYL")] * int(t); nx = len(r["L"]) * int(t)
     pix, rows, Bs, off = {}, [], [], {}
