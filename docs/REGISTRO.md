@@ -2,6 +2,30 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · many-ocr-05: mirar dos veces
+
+**Cambio:** los mismos pesos de many-ocr-04, sin entrenar nada. Si la primera lectura no es segura, el lector vuelve a mirar la línea un 25 % más ancha y con el contraste estirado, y se queda con la lectura más segura (`relook.py`).
+
+| Examen, un núcleo | many-ocr-04 | many-ocr-05 | Mejora |
+|---|---|---|---|
+| CORD, nunca entrenado | 62,5 % | **67,5 %** | +5,0 ± 0,8 |
+| SROIE | 80,4 % | **81,4 %** | +1,0 ± 0,4 |
+| Sintéticas | 82,4 % | **83,2 %** | +0,9 |
+| ms por línea, recibos | 1,23 | 2,16 | |
+
+- **No es suerte de una semilla.** En validación, la media de dos entrenamientos sube 4,3 ± 0,7 puntos en CORD, 1,2 ± 0,4 en SROIE y 1,5 ± 0,2 en sintéticas.
+- En el examen de CORD arregla 88 líneas y rompe 23; en SROIE, 76 y 46. La segunda mirada se usa en la mitad de las líneas de recibo.
+- En CORD queda a la altura de PP-OCRv6 small (66,4 %, dentro del margen de error) y en SROIE a la de PP-OCRv5 latin (81,7 %), que tardan más de 22 ms. **OCRia-nano-1.5 sigue 18 puntos por delante en CORD** (85,8 %) y tarda 3,4 ms.
+- **Lo que empeora:** en SROIE hay más líneas perfectas, pero el error por carácter sube de 8,7 % a 9,2 %. Cuando se equivoca, se equivoca más.
+- La misma relectura podría ayudar a otros sistemas; a los rivales no se la hemos aplicado.
+- **No es difusión.** El tamaño y el umbral se eligieron en validación entre unas 50 combinaciones. Mirar más estrecho empeora, y una tercera o cuarta mirada apenas añade.
+
+**Símbolos compuestos: no mejoran.** Leer «,000», «00» o «ll» como una sola clase, con dos semillas por bando y comparando línea a línea en validación: sintéticas −1,3 ± 0,2 puntos (pierde), CORD +1,0 ± 0,9 y SROIE +0,3 ± 0,5 (ruido). El problema ya estaba resuelto: tras añadir líneas de recibo, los ceros perdidos son el único fallo en solo el 0,3 % de las líneas de CORD.
+
+**Qué falla ahora en CORD** (validación, many-ocr-04): el 23 % de las líneas sale con varios errores, el 8 % falla solo en la puntuación, a menudo coma por punto, y el 6 % en una sola letra («Eree» por «Free», «12.000» por «72.000»).
+
+**En marcha: tipografías inventadas** (`morph.py`). Cada línea se imprime con una letra que no existe, a medio camino entre dos fuentes reales y con otro grosor. Mismos textos, tamaños y desgaste que las líneas de recibo actuales, para que la única diferencia sea la forma de las letras. Dos semillas contra las dos de many-ocr-04. También se entrena un lector más grande, para saber si gastar ahí los milisegundos rinde más que mirar dos veces.
+
 ## 23-12-2026 · many-ocr-04 (solo lector)
 
 **Cambio:** el mismo lector de 0,72 M, entrenado además con 90.000 líneas sintéticas de recibo. 6 pasadas en 631 s.
@@ -20,7 +44,7 @@ Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arr
 - **El ruido de foto sobraba.** Sin él, CORD queda igual (59,8 % frente a 60,5 %, dentro del ruido) y las sintéticas suben de 85,1 % a 86,3 %. La mejora viene de las líneas, no del ruido; many-ocr-04 no lo usa.
 - Es una sola semilla por modelo.
 
-**En marcha: símbolos compuestos** (`symbols.py`, `train3.py --sym`). El lector necesita un hueco vacío entre dos letras iguales, y por eso se come ceros en «000». Ahora «,000», «00» o «ll» son una sola clase: las líneas de recibo con dos símbolos iguales seguidos pasan del 60 % al 3 %. Se entrena con dos semillas, contra many-ocr-04 con otras dos.
+**Símbolos compuestos** (`symbols.py`, `train3.py --sym`; resultado, en la entrada de many-ocr-05). El lector necesita un hueco vacío entre dos letras iguales, y por eso se come ceros en «000». Con «,000», «00» o «ll» como una sola clase, las líneas de recibo con dos símbolos iguales seguidos pasan del 60 % al 3 %.
 
 ## 23-12-2026 · Líneas sintéticas de recibo (validación de many-ocr-04)
 

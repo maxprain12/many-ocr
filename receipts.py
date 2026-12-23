@@ -50,17 +50,20 @@ def parts(r, docs):
     return [f"{r.randint(1, 31):02d}{r.choice('/-.')}{r.randint(1, 12):02d}{r.choice('/-.')}{r.choice([r.randint(10, 30), r.randint(2010, 2030)])}", f"{r.randrange(24):02d}:{r.randrange(60):02d}"]
 
 
-def render(r, cols, font):
-    size = r.randint(18, 38); f = ImageFont.truetype(font, size); em = f.getlength("0"); tr = r.choice([0, 0, 0, r.uniform(0, .25), r.uniform(0, .7)]) * em
+def render(r, cols, font, morph=None):
+    size = r.randint(18, 38); f = morph(size) if morph else ImageFont.truetype(font, size); em = f.getlength("0"); tr = r.choice([0, 0, 0, r.uniform(0, .25), r.uniform(0, .7)]) * em
     gap = em * r.choice([.5, .8, 1, 1, 1.5, 2, 3, 5, 8, 12])
     def width(c): return sum(f.getlength(x) + tr for x in c) if tr else f.getlength(c)
     ws = [width(c) for c in cols]; y0, y1 = f.getbbox("Ag0")[1], f.getbbox("Agj,")[3]
     if len(cols) > 1: gap = max(em * .5, min(gap, ((WMAX - 40) * (y1 - y0 + 6) / H - sum(ws)) / (len(cols) - 1)))
     im = Image.new("L", (int(sum(ws) + gap * (len(cols) - 1)) + 14, y1 - y0 + 12), 255); d = ImageDraw.Draw(im); x = 6
     for c, w in zip(cols, ws):
-        if tr:
+        if tr or morph:
             q = x
-            for ch in c: d.text((q, 6 - y0), ch, font=f, fill=0); q += f.getlength(ch) + tr
+            for ch in c:
+                if morph: f.paint(im, q, 6 - y0, ch)
+                else: d.text((q, 6 - y0), ch, font=f, fill=0)
+                q += f.getlength(ch) + tr
         else: d.text((x, 6 - y0), c, font=f, fill=0)
         x += w + gap
     a = np.asarray(im)
@@ -76,13 +79,17 @@ def render(r, cols, font):
 
 
 def _job(a):
-    seed, n, docs, fs = a; r = random.Random(seed); mono = [f for f in fs if any(m in Path(f).name.lower() for m in MONO)]
+    seed, n, docs, fs, *pm = a; r = random.Random(seed); r2 = random.Random(seed + 1); mono = [f for f in fs if any(m in Path(f).name.lower() for m in MONO)]
     X = np.full((n, H, WMAX), 255, np.uint8); W = np.zeros(n, np.int16); Y = np.zeros((n, LMAX), np.uint8); L = np.zeros(n, np.uint8)
     for i in range(n):
         while True:
             c = [x.strip() for x in parts(r, docs)]; t = " ".join(c)
             if 0 < len(t) <= 30 and all(ch in STOI for ch in t): break
-        im = render(r, c, r.choice(mono if mono and r.random() < .5 else fs))
+        font, mo = r.choice(mono if mono and r.random() < .5 else fs), None
+        if pm and r2.random() < pm[0]:                      # morph.py: the second parent comes from its own dice, so texts do not change
+            from morph import Morph
+            other = r2.choice(mono if mono and r2.random() < .5 else fs); mo = lambda size: Morph(r2, font, other, size)
+        im = render(r, c, font, mo)
         X[i, :, :im.shape[1]] = im; W[i] = im.shape[1]; Y[i, :len(t)] = [STOI[ch] for ch in t]; L[i] = len(t)
     return X, W, Y, L
 

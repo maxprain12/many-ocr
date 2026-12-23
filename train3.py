@@ -5,6 +5,7 @@ only while training: a masked-diffusion head must restore hidden frame labels fr
 visible, and its gradient shapes those features. It is thrown away afterwards, so reading costs exactly the same as before.
   --aux plain      the control: same head, same loss, but the state is always fully masked, so there is no diffusion
   --rcpt           adds the synthetic receipt lines of receipts.py
+  --rcptfile F     which receipt lines: rcpt, or rcpt_morph (morph.py: same texts, invented typefaces)
   --sym            composite symbols (symbols.py): ",000", "00", "ll"... are one class each. Not with --aux
   --photo          stronger photometric noise on training lines: faint print, uneven light, contrast stretched as in inference
 Everything else (buckets, pruning, EMA, schedule, validation) is train2.py. NAME.aux.pt keeps the head for joint_eval.py."""
@@ -46,7 +47,7 @@ def main(a):
     z = np.load(D / "train.npz"); P = [tuple(z[k] for k in "XWYL")]; n0 = len(P[0][1]) - NVAL
     vX, vY, vL = (torch.from_numpy(P[0][j][n0:].astype(t)) for j, t in ((0, np.uint8), (2, np.int64), (3, np.int64)))
     P[0] = tuple(v[:n0] for v in P[0])
-    if a.rcpt: r = np.load(D / "rcpt.npz"); P.append(tuple(r[k] for k in "XWYL"))
+    if a.rcpt: r = np.load(D / f"{a.rcptfile}.npz"); P.append(tuple(r[k] for k in "XWYL"))
     if a.real: r = np.load(D / "real_train32.npz"); P += [tuple(r[k] for k in "XWYL")] * a.real
     pix, rows, Bs, off = {}, [], [], {}
     for p in P:                                             # bucket every source on its own: never two full copies in memory
@@ -108,7 +109,7 @@ def main(a):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(); p.add_argument("name"); p.add_argument("--arch", default="small"); p.add_argument("--epochs", type=int, default=6)
+    p = argparse.ArgumentParser(); p.add_argument("name"); p.add_argument("--arch", default="small"); p.add_argument("--rcptfile", default="rcpt"); p.add_argument("--epochs", type=int, default=6)
     p.add_argument("--bs", type=int, default=256); p.add_argument("--lr", type=float, default=2e-3); p.add_argument("--prune", type=float, default=0.5)
     p.add_argument("--real", type=int, default=3); p.add_argument("--rcpt", action="store_true"); p.add_argument("--photo", action="store_true"); p.add_argument("--sym", action="store_true")
     p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)

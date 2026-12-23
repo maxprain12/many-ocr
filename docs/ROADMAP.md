@@ -6,13 +6,17 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [ ] Refinador de difusión sobre el lector de many-ocr-03, contra su control sin difusión
 - [x] Líneas sintéticas de recibo: CORD sube de 49,6 % a 62,5 % en el examen (many-ocr-04)
 - [x] Difusión como maestra: solo al entrenar, gratis al leer. No mejora a su control
-- [ ] Símbolos compuestos: «,000», «00» o «ll» como una sola clase (en marcha)
+- [x] Símbolos compuestos: «,000», «00» o «ll» como una sola clase. No mejoran
+- [x] Segunda mirada, más ancha, solo si duda: CORD sube de 62,5 % a 67,5 % (many-ocr-05)
+- [ ] Difusión entre dos miradas: tapar solo donde las dos lecturas no coinciden
 - [ ] Lectura elástica: primero a 16 px de alto, y a 32 px solo lo dudoso
 - [ ] Cabeza de difusión preentrenada solo con texto
 - [ ] INT8
 - [ ] Repetir con varias semillas
 
 ## Entrenamiento
+- [ ] Tipografías inventadas mezclando dos fuentes (en marcha)
+- [ ] Lector más grande con líneas de recibo (en marcha)
 - [ ] Comparar a igual tiempo, no a igual número de pasadas
 - [ ] Destilar de un lector más grande
 - [ ] Generador que fabrica más líneas del tipo que más falla

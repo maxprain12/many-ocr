@@ -21,6 +21,8 @@ many-ocr-03 reader,sroie,80.6,8.82,1.23
 many-ocr-03 reader,cord,49.61,20.99,1.23
 many-ocr-04 reader,sroie,80.37,8.72,1.23
 many-ocr-04 reader,cord,62.46,17.07,1.23
+many-ocr-05,sroie,81.37,9.18,2.16
+many-ocr-05,cord,67.49,13.09,2.16
 OCRia-nano-1.5 latin,sroie,80.47,9.47,3.39
 OCRia-nano-1.5 latin,cord,85.84,2.56,3.39
 Tesseract 5 spa+eng,synthetic,73.02,8.1,4.27
@@ -34,3 +36,4 @@ many-ocr reader B,synthetic,85.75,1.95,3.07
 many-ocr-02,synthetic,83.65,2.23,1.85
 many-ocr-03 reader,synthetic,82.62,2.4,1.49
 many-ocr-04 reader,synthetic,82.38,2.46,1.51
+many-ocr-05,synthetic,83.23,2.22,2.39

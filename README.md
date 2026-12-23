@@ -12,7 +12,8 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
-| **many-ocr-04, solo lector** (0,72 M) | 80,4 % | 62,5 % | 82,4 % | **1,2** |
+| **many-ocr-05, dos miradas** (0,72 M) | 81,4 % | 67,5 % | 83,2 % | 2,2 |
+| many-ocr-04, solo lector (0,72 M) | 80,4 % | 62,5 % | 82,4 % | **1,2** |
 | many-ocr-03, solo lector | 80,6 % | 49,6 % | 82,6 % | 1,2 |
 | many-ocr-02 (lector + difusión) | 51,0 % | 38,9 % | 83,7 % | 1,8 |
 | OCRia-nano-1.5, lector latino | 80,5 % | **85,8 %** | 87,0 % | 3,4 |
@@ -23,19 +24,20 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 **Cómo leerlo sin engañarse**
 
-- many-ocr-03 y 04 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
+- many-ocr-03, 04 y 05 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
 - CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
-- La difusión todavía no aporta una mejora medible frente a su control sin difusión. Tampoco como «maestra», usada solo al entrenar. Las versiones 03 y 04 no la incluyen.
-- Es un único entrenamiento por modelo. Diferencias de un punto pueden ser ruido.
+- La difusión todavía no aporta una mejora medible frente a su control sin difusión. Tampoco como «maestra», usada solo al entrenar. Las versiones 03, 04 y 05 no la incluyen.
+- La versión 05 son los pesos de la 04, que lee otra vez, más ancha, la línea en la que duda. La mejora se repite con dos entrenamientos en validación. A los rivales no les hemos aplicado el mismo truco.
+- Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
 
-**En marcha:** símbolos compuestos, con «,000», «00» o «ll» como una sola clase, para que el lector deje de comerse caracteres repetidos.
+**En marcha:** tipografías inventadas, a medio camino entre dos fuentes reales, para que el lector conozca más formas de letra.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
 ## Coste de entrenamiento
 
-Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598.
+Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento.
 
 ## Reproducirlo
 
@@ -53,6 +55,7 @@ mkdir onnx
 python receipts.py 90000                              # líneas sintéticas de recibo
 python train3.py v4_nophoto --rcpt                    # many-ocr-04
 python bench_real.py test v3_real v4_nophoto          # acierto y latencia en un núcleo
+python bench_real.py test v4_nophoto@look             # many-ocr-05: segunda mirada si duda
 ```
 
 Otros experimentos, medidos solo en validación:
@@ -62,6 +65,11 @@ python train3.py v4_base --rcpt --photo               # con ruido de foto
 python train3.py v4_diffusion --rcpt --photo --aux diffusion
 python train3.py v4_plain --rcpt --photo --aux plain  # control sin difusión
 python train3.py v5_sym --rcpt --sym                  # símbolos compuestos
+python morph.py 90000                                 # recibos con tipografías inventadas
+python train3.py v6_morph --rcpt --rcptfile rcpt_morph
+python train3.py v4_nophoto_s1 --rcpt --seed 1        # segunda semilla
+python reread_seq.py v4_nophoto v4_nophoto_s1         # elige la segunda mirada
+python paired.py v4_nophoto v5_sym                    # comparación línea a línea
 python joint_eval.py v3_real v4_base v4_diffusion v4_plain v4_nophoto v5_sym
 ```
 

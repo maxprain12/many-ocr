@@ -1,5 +1,5 @@
 """Our models on REAL receipt lines: python bench_real.py val|test NAME[:arch] ...   (NAME = ckpt/NAME.pt, a plain reader)
-"NAME+REFINER" adds a refiner with the gate chosen in bench.py. One pinned core, batch 1; resizing to 32 px is charged to us.
+"NAME@look" looks again at doubtful lines (relook.py). "NAME+REFINER" adds a refiner with the gate chosen in bench.py. One pinned core, batch 1; resizing to 32 px is charged to us.
 SROIE is scored ignoring case (its labels are all capitals), CORD exactly."""
 import ctypes, json, sys, time
 
@@ -13,6 +13,7 @@ from bench import Sys, sess
 from data import ROOT
 from model import load_reader, nparams
 from real import load
+from relook import Relook
 
 WLIM = 960          # the reader is convolutional: long lines are read wider than in training instead of being squashed
 
@@ -37,18 +38,18 @@ def main(split, names):
     X, T, S = load(f"real_{split}"); f = ROOT / f"results_real_{split}.json"
     res = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     for full in names:
-        base, _, ref = full.partition("+"); name, _, arch = base.partition(":"); arch = arch or "small"
-        p = export(name, arch); sy = Sys(sess(name))
+        base, _, ref = full.partition("+"); base, _, look = base.partition("@"); name, _, arch = base.partition(":"); arch = arch or "small"
+        p = export(name, arch); sy = Relook(sess(name)) if look else Sys(sess(name))
         if ref: sy = Sys(sess(name), sess(ref), "plain" if ref.startswith("plain") else "diffusion", 0.2 if ref.startswith("plain") else 0.5, 1, True)
-        [sy(prep(a)) for a in X[:50]]
+        [sy(prep(a)) for a in X[:50]]; sy.calls = 0
         out, t = [], []
         for a in X:
             q = time.perf_counter(); out.append(sy(prep(a))); t.append(1000 * (time.perf_counter() - q))
-        r = dict(ms_mean=float(np.mean(t)), ms_p90=float(np.quantile(t, .9)), params=p)
+        r = dict(ms_mean=float(np.mean(t)), ms_p90=float(np.quantile(t, .9)), params=p, extra_reads=sy.calls / len(X))
         for s in ("sroie", "cord"):
             i = np.flatnonzero(S == s); u = (lambda v: v.upper()) if s == "sroie" else (lambda v: v)
-            ed = np.array([Levenshtein.distance(u(out[j].strip()), u(T[j])) for j in i])
-            r[s] = dict(line_acc=100 * float((ed == 0).mean()), cer=100 * float(ed.sum()) / sum(len(T[j]) for j in i), n=len(i))
+            tm = np.array(t)[i]; ed = np.array([Levenshtein.distance(u(out[j].strip()), u(T[j])) for j in i])
+            r[s] = dict(line_acc=100 * float((ed == 0).mean()), cer=100 * float(ed.sum()) / sum(len(T[j]) for j in i), n=len(i), ms_mean=float(tm.mean()))
         res[full] = dict(r, out=out); print(full, r, flush=True)
         f.write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
     print("DONE", flush=True)
