@@ -15,15 +15,17 @@
 <text x="326" y="424" text-anchor="middle">20</text>
 <text x="390" y="424" text-anchor="middle">40</text>
 <text x="220" y="444" text-anchor="middle">ms por línea (escala logarítmica)</text>
-<path fill="none" stroke="#bbb" stroke-dasharray="4 4" d="M69.1 163.8L121.0 157.8L143.9 145.6"/>
-<circle cx="143.9" cy="145.6" r="7" fill="#1f6f6b"/><text x="153.9" y="149.6" fill="#1f6f6b" font-weight="700">many-ocr-07 83.4</text>
+<path fill="none" stroke="#bbb" stroke-dasharray="4 4" d="M69.1 163.8L121.0 157.8L143.9 145.6L156.3 133.6"/>
+<circle cx="156.3" cy="133.6" r="7" fill="#1f6f6b"/><text x="166.3" y="137.6" fill="#1f6f6b" font-weight="700">many-ocr-08 85.4</text>
 <circle cx="157.5" cy="264.6" r="5" fill="#c0392b"/><text x="167.5" y="268.6" fill="#c0392b">Tesseract 5 63.6</text>
 <circle cx="200.7" cy="217.2" r="5" fill="#a8650f"/><text x="210.7" y="221.2" fill="#a8650f">PP-OCRv6 tiny 71.5</text>
 <circle cx="344.2" cy="159.4" r="5" fill="#a8650f"/><text x="203.1" y="177.4" fill="#a8650f">PP-OCRv6 small 81.1</text>
-<circle cx="338.6" cy="156.0" r="5" fill="#a8650f"/><text x="293.8" y="146.0" fill="#a8650f">PP-OCRv5 81.7</text>
+<circle cx="338.6" cy="156.0" r="5" fill="#a8650f"/><text x="238.9" y="160.0" fill="#a8650f">PP-OCRv5 81.7</text>
 <circle cx="69.1" cy="163.8" r="5" fill="#1f6f6b"/><text x="79.1" y="181.8" fill="#1f6f6b">many-ocr-04 80.4</text>
-<path d="M121.0 157.8L131.0 136.8" stroke="#1f6f6b" stroke-width=".8"/>
-<circle cx="121.0" cy="157.8" r="5" fill="#1f6f6b"/><text x="131.0" y="133.8" fill="#1f6f6b">many-ocr-05 81.4</text>
+<path d="M121.0 157.8L131.0 122.8" stroke="#1f6f6b" stroke-width=".8"/>
+<circle cx="121.0" cy="157.8" r="5" fill="#1f6f6b"/><text x="131.0" y="119.8" fill="#1f6f6b">many-ocr-05 81.4</text>
+<path d="M143.9 145.6L153.9 96.6" stroke="#1f6f6b" stroke-width=".8"/>
+<circle cx="143.9" cy="145.6" r="5" fill="#1f6f6b"/><text x="153.9" y="93.6" fill="#1f6f6b">many-ocr-07 83.4</text>
 <path d="M162.5 163.2L172.5 185.2" stroke="#5b3fa8" stroke-width=".8"/>
 <circle cx="162.5" cy="163.2" r="5" fill="#5b3fa8"/><text x="172.5" y="195.2" fill="#5b3fa8">OCRia-nano-1.5 80.5</text>
 <text x="450" y="62" font-size="14" font-weight="600" fill="#111">CORD: fotos de recibos</text>
@@ -40,15 +42,16 @@
 <text x="726" y="424" text-anchor="middle">20</text>
 <text x="790" y="424" text-anchor="middle">40</text>
 <text x="620" y="444" text-anchor="middle">ms por línea (escala logarítmica)</text>
-<path fill="none" stroke="#bbb" stroke-dasharray="4 4" d="M469.1 271.2L521.0 241.1L543.9 227.1L562.5 131.0"/>
-<circle cx="543.9" cy="227.1" r="7" fill="#1f6f6b"/><text x="553.9" y="231.1" fill="#1f6f6b" font-weight="700">many-ocr-07 69.8</text>
+<path fill="none" stroke="#bbb" stroke-dasharray="4 4" d="M469.1 271.2L521.0 241.1L543.9 227.1L556.3 213.6L562.5 131.0"/>
+<circle cx="556.3" cy="213.6" r="7" fill="#1f6f6b"/><text x="566.3" y="217.6" fill="#1f6f6b" font-weight="700">many-ocr-08 72.1</text>
 <circle cx="557.5" cy="332.1" r="5" fill="#c0392b"/><text x="567.5" y="336.1" fill="#c0392b">Tesseract 5 52.3</text>
 <circle cx="600.7" cy="282.8" r="5" fill="#a8650f"/><text x="610.7" y="286.8" fill="#a8650f">PP-OCRv6 tiny 60.5</text>
-<path d="M744.2 247.5L734.2 212.5" stroke="#a8650f" stroke-width=".8"/>
-<circle cx="744.2" cy="247.5" r="5" fill="#a8650f"/><text x="603.1" y="209.5" fill="#a8650f">PP-OCRv6 small 66.4</text>
+<circle cx="744.2" cy="247.5" r="5" fill="#a8650f"/><text x="603.1" y="237.5" fill="#a8650f">PP-OCRv6 small 66.4</text>
 <circle cx="738.6" cy="258.7" r="5" fill="#a8650f"/><text x="638.9" y="262.7" fill="#a8650f">PP-OCRv5 64.5</text>
 <circle cx="469.1" cy="271.2" r="5" fill="#1f6f6b"/><text x="479.1" y="275.2" fill="#1f6f6b">many-ocr-04 62.5</text>
-<circle cx="521.0" cy="241.1" r="5" fill="#1f6f6b"/><text x="531.0" y="245.1" fill="#1f6f6b">many-ocr-05 67.5</text>
+<circle cx="521.0" cy="241.1" r="5" fill="#1f6f6b"/><text x="465.8" y="259.1" fill="#1f6f6b">many-ocr-05 67.5</text>
+<path d="M543.9 227.1L553.9 206.1" stroke="#1f6f6b" stroke-width=".8"/>
+<circle cx="543.9" cy="227.1" r="5" fill="#1f6f6b"/><text x="553.9" y="203.1" fill="#1f6f6b">many-ocr-07 69.8</text>
 <circle cx="562.5" cy="131.0" r="5" fill="#5b3fa8"/><text x="572.5" y="135.0" fill="#5b3fa8">OCRia-nano-1.5 85.8</text>
 <text x="850" y="62" font-size="14" font-weight="600" fill="#111">Líneas sintéticas</text>
 <path d="M850 406h340" stroke="#e8e8e8"/><text x="842" y="410" text-anchor="end">40</text>
@@ -65,14 +68,15 @@
 <text x="1190" y="424" text-anchor="middle">40</text>
 <text x="1020" y="444" text-anchor="middle">ms por línea (escala logarítmica)</text>
 <path fill="none" stroke="#bbb" stroke-dasharray="4 4" d="M888.0 151.7L930.3 146.6L951.9 123.9L1153.2 121.6"/>
-<circle cx="951.9" cy="123.9" r="7" fill="#1f6f6b"/><text x="961.9" y="113.9" fill="#1f6f6b" font-weight="700">many-ocr-07 87.0</text>
+<circle cx="962.8" cy="134.3" r="7" fill="#1f6f6b"/><text x="972.8" y="152.3" fill="#1f6f6b" font-weight="700">many-ocr-08 85.3</text>
 <circle cx="983.8" cy="207.9" r="5" fill="#c0392b"/><text x="993.8" y="211.9" fill="#c0392b">Tesseract 5 73.0</text>
 <circle cx="1011.4" cy="228.1" r="5" fill="#a8650f"/><text x="1021.4" y="232.1" fill="#a8650f">PP-OCRv6 tiny 69.7</text>
-<path d="M1153.2 121.6L1143.2 100.6" stroke="#a8650f" stroke-width=".8"/>
-<circle cx="1153.2" cy="121.6" r="5" fill="#a8650f"/><text x="1012.1" y="97.6" fill="#a8650f">PP-OCRv6 small 87.4</text>
+<circle cx="1153.2" cy="121.6" r="5" fill="#a8650f"/><text x="1012.1" y="111.6" fill="#a8650f">PP-OCRv6 small 87.4</text>
 <circle cx="1146.1" cy="130.2" r="5" fill="#a8650f"/><text x="1046.4" y="134.2" fill="#a8650f">PP-OCRv5 86.0</text>
-<path d="M995.0 123.9L985.0 102.9" stroke="#5b3fa8" stroke-width=".8"/>
-<circle cx="995.0" cy="123.9" r="5" fill="#5b3fa8"/><text x="853.9" y="99.9" fill="#5b3fa8">OCRia-nano-1.5 87.0</text>
+<circle cx="995.0" cy="123.9" r="5" fill="#5b3fa8"/><text x="853.9" y="113.9" fill="#5b3fa8">OCRia-nano-1.5 87.0</text>
 <circle cx="888.0" cy="151.7" r="5" fill="#1f6f6b"/><text x="898.0" y="169.7" fill="#1f6f6b">many-ocr-04 82.4</text>
-<circle cx="930.3" cy="146.6" r="5" fill="#1f6f6b"/><text x="940.3" y="150.6" fill="#1f6f6b">many-ocr-05 83.2</text>
+<path d="M930.3 146.6L940.3 182.6" stroke="#1f6f6b" stroke-width=".8"/>
+<circle cx="930.3" cy="146.6" r="5" fill="#1f6f6b"/><text x="940.3" y="192.6" fill="#1f6f6b">many-ocr-05 83.2</text>
+<path d="M951.9 123.9L951.9 102.9" stroke="#1f6f6b" stroke-width=".8"/>
+<circle cx="951.9" cy="123.9" r="5" fill="#1f6f6b"/><text x="896.7" y="99.9" fill="#1f6f6b">many-ocr-07 87.0</text>
 <text x="20" y="466">Líneas leídas sin ningún error (%). SROIE sin distinguir mayúsculas. Discontinua: frontera de Pareto entre los sistemas dibujados; el resto está en results/lines.csv.</text></svg>

@@ -14,7 +14,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [ ] Lectura elástica: primero a 16 px de alto, y a 32 px solo lo dudoso
 - [x] Difusión entre los dos lectores, repetida con la máscara corregida: empata con su control
 - [x] Difusión como juez entre las dos lecturas: empata con su control
-- [ ] Difusión con el recibo entero: corrige solo las letras dudosas viendo todas las líneas (en marcha)
+- [x] Corrector de letras dudosas, línea a línea: SROIE sube de 83,4 % a 85,4 % y CORD de 69,8 % a 72,1 % en el examen (many-ocr-08)
+- [x] Difusión con el recibo entero: gana a su control en CORD, pero no a ver una sola línea
+- [ ] Que el corrector no empeore las líneas que no son recibos (en marcha)
+- [ ] Contexto con mando: regular cuánto influye el resto del recibo (en marcha)
 - [x] Decidir letra a letra entre los dos lectores: mejora en validación (many-ocr-07)
 - [x] Difusión que parte de la primera lectura, tapada por orden de duda. No gana a su control
 - [x] Una segunda mirada que aprovecha lo que ya calculó la primera. Sola supera al grande; votando, no

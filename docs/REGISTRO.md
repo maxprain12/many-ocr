@@ -2,6 +2,50 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · many-ocr-08: un corrector de letras dudosas
+
+**Qué cambia.** Después de los dos lectores de many-ocr-07, una red de 1 millón de parámetros corrige solo las letras dudosas (los lectores chocan, o la probabilidad baja de 0,9). Ve la línea entera, los rasgos de la imagen y las dos lecturas. Entrena en 129 segundos y añade unos 0,4 ms por línea en recibos.
+
+**En el examen**, contra many-ocr-07, línea a línea:
+
+| Examen | many-ocr-07 | many-ocr-08 | Diferencia |
+|---|---|---|---|
+| SROIE, recibos escaneados | 83,4 % | **85,4 %** | +2,0 ± 0,4 |
+| CORD, fotos de recibos | 69,8 % | **72,1 %** | +2,2 ± 0,7 |
+| Líneas sintéticas generales | **87,0 %** | 85,3 % | −1,7 |
+| ms por línea, recibos | **2,8** | 3,2 | +0,4 |
+
+- **Empeora las líneas que no son recibos.** El corrector solo ha visto recibos al entrenar. En validación el fallo es igual de claro: 90,3 % antes y 87,7 % después. Quien no lea recibos debe seguir con many-ocr-07.
+- En CORD, OCRia-nano-1.5 sigue muy por delante: 85,8 %.
+
+**La mejora no es de la difusión.** El corrector elegido se entrenó con difusión, pero lee en una sola pasada. Su gemelo sin difusión acierta lo mismo. Ocho pasadas tampoco se separan del ruido y cuestan 1,1 ms más. Validación, dos semillas, viendo una sola línea:
+
+| Difusión contra su control | SROIE | CORD |
+|---|---|---|
+| 1 pasada | +0,17 ± 0,20 | +0,13 ± 0,29 |
+| 8 pasadas | +0,12 ± 0,19 | +0,47 ± 0,31 |
+
+**El recibo entero no ayuda, y en CORD puede estorbar** (`docnet.py`). Mismas condiciones, dos semillas:
+
+| Líneas exactas en validación | SROIE | CORD |
+|---|---|---|
+| many-ocr-07, sin corrector | 86,7 % | 67,3 % |
+| Difusión, una línea, 8 pasadas | 88,9 % | **70,5 %** |
+| Sin difusión, una línea | 88,7 % | 70,1 % |
+| Difusión, recibo entero, 8 pasadas | **89,1 %** | 69,5 % |
+| Sin difusión, recibo entero | 89,0 % | 68,2 % |
+| Letra a letra, recibo entero | 88,8 % | 67,4 % |
+
+- Con el recibo entero, la difusión sí gana en CORD a la misma red sin difusión (+1,4 ± 0,5) y a la que escribe letra a letra (+2,1 ± 0,5). En SROIE empatan.
+- Pero ninguna versión con el recibo entero supera en CORD a las que ven una sola línea. Sin difusión, pierde por 1,9 ± 0,7. La difusión aguanta mejor un contexto que confunde; todavía no saca provecho de él.
+- Ordenar las líneas de CORD por su altura en la foto tampoco lo arregla: entre −0,25 y +0,1 puntos, dos semillas.
+- El ± agrupa por recibo y no incluye la variación entre semillas.
+
+**En marcha** (`mixdoc.py`), tres semillas por versión:
+
+- *Curar las líneas generales:* 40.000 líneas que no son de recibo entran en el entrenamiento del corrector.
+- *Contexto con mando:* una misma red aprende a leer la línea sola y dentro del recibo. Al leer se mezclan las dos respuestas con un mando, como la guía de los generadores de imágenes. Con el mando a cero ignora el recibo. Si subirlo no mejora, el recibo no aporta.
+
 ## 23-12-2026 · Difusión con el recibo entero: el techo, antes de entrenar
 
 **No hay versión nueva; el examen no se ha tocado.** Todo en validación.

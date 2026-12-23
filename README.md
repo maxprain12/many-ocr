@@ -12,7 +12,8 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
-| **many-ocr-07, decide letra a letra** (2,35 M) | **83,4 %** | 69,8 % | 87,0 % | 2,8 |
+| **many-ocr-08, corrige las letras dudosas** (3,35 M) | **85,4 %** | 72,1 % | 85,3 % | 3,2 |
+| many-ocr-07, decide letra a letra (2,35 M) | 83,4 % | 69,8 % | 87,0 % | 2,8 |
 | many-ocr-06, el grande si hay duda (2,35 M) | 82,3 % | 68,3 % | 85,1 % | 3,1 |
 | many-ocr-05, dos miradas (0,72 M) | 81,4 % | 67,5 % | 83,2 % | 2,2 |
 | many-ocr-04, solo lector (0,72 M) | 80,4 % | 62,5 % | 82,4 % | **1,2** |
@@ -26,12 +27,13 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 **Cómo leerlo sin engañarse**
 
-- many-ocr-03 a 07 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
+- many-ocr-03 a 08 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
 - CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
-- La difusión todavía no aporta una mejora medible frente a su control sin difusión. Tampoco como «maestra», usada solo al entrenar, ni entre dos miradas del mismo lector, ni como memoria de la primera lectura. La prueba entre dos lectores distintos tenía un error y se está repitiendo. Las versiones 03 a 07 no la incluyen.
+- La difusión todavía no aporta una mejora medible a ninguna versión publicada. El corrector de la 08 se entrenó con difusión y lee en una pasada; su gemelo sin difusión acierta lo mismo. Las versiones 03 a 07 no la incluyen.
 - La versión 05 son los pesos de la 04, que lee otra vez, más ancha, la línea en la que duda. La mejora se repite con dos entrenamientos en validación. A los rivales no les hemos aplicado el mismo truco.
 - La versión 06 deja la segunda mirada a un lector mayor.
 - La versión 07 alinea las dos lecturas y decide cada desacuerdo por separado, con un lector pequeño entrenado más tiempo. En el examen gana a la 06 por 1,1 ± 0,4 puntos en SROIE y 1,5 ± 0,8 en CORD. En SROIE supera a PP-OCRv5 por 1,7 ± 0,7 y tarda ocho veces menos; en CORD pierde contra OCRia por 16.
+- La versión 08 añade una red que corrige solo las letras dudosas. En el examen gana a la 07 por 2,0 ± 0,4 puntos en SROIE y 2,2 ± 0,7 en CORD, pero **pierde 1,7 en líneas generales**: solo ha visto recibos al entrenar. Para textos que no sean recibos es mejor la 07.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
 
@@ -41,13 +43,15 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 Repetida con la máscara corregida, la difusión entre los dos lectores empata con su control, también como juez.
 
-**En marcha:** difusión con el recibo entero. Corrige solo las letras dudosas viendo todas las líneas a la vez, contra la misma red sin difusión y contra una que escribe letra a letra.
+**El recibo entero no ayuda por ahora:** corregir viendo todas las líneas no supera a ver una sola. Con todo el recibo, la difusión sí gana en CORD a la misma red sin difusión (+1,4 ± 0,5 en validación), pero parte de más abajo.
+
+**En marcha:** curar las líneas generales, y un mando que regula cuánto caso hace la red al resto del recibo.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
 ## Coste de entrenamiento
 
-Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento. many-ocr-06 suma un lector mayor: 977 segundos más. many-ocr-07 usa ese mismo lector mayor y un pequeño de 935 segundos: 1.912 en total.
+Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento. many-ocr-06 suma un lector mayor: 977 segundos más. many-ocr-07 usa ese mismo lector mayor y un pequeño de 935 segundos: 1.912 en total. many-ocr-08 añade 129 segundos de corrector: 2.041, sin contar los recibos inventados que se generan antes.
 
 ## Reproducirlo
 
@@ -70,6 +74,10 @@ python train3.py v6_big --arch big --rcpt             # lector de 1,63 M
 python bench_real.py test v4_nophoto@v6_big           # many-ocr-06: la segunda mirada la hace el grande
 python train3.py v8_long --rcpt --epochs 10           # lector pequeño, 10 pasadas
 python bench_real.py test v8_long@v6_big~vote         # many-ocr-07: cada desacuerdo se decide letra a letra
+python receipt_docs.py 11000                          # recibos inventados completos
+python slots.py synth && python slots.py sroie && python slots.py val
+python docnet.py train rd_diffline_s0 diffusion --scope line --steps 3000
+python bench_real.py test v8_long@v6_big~rd_diffline_s0:1   # many-ocr-08: corrige las letras dudosas
 ```
 
 Otros experimentos, medidos solo en validación:
@@ -92,6 +100,8 @@ python twolook.py train tl_plain plain                # su control
 python twolook.py eval tl_diffusion tl_plain
 python reread_seq.py v4_nophoto v4_nophoto_s1         # elige la segunda mirada
 python paired.py v4_nophoto v5_sym                    # comparación línea a línea
+python docnet.py train rd_diffusion_s0 diffusion --steps 3000    # con el recibo entero; controles: plain, ar
+python mixdoc.py data && python mixdoc.py train mx_diff_s0 diffusion --units mix
 python joint_eval.py v3_real v4_base v4_diffusion v4_plain v4_nophoto v5_sym
 ```
 
