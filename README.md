@@ -12,32 +12,34 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
-| **many-ocr-05, dos miradas** (0,72 M) | 81,4 % | 67,5 % | 83,2 % | 2,2 |
+| **many-ocr-06, el grande si hay duda** (2,35 M) | **82,3 %** | 68,3 % | 85,1 % | 3,1 |
+| many-ocr-05, dos miradas (0,72 M) | 81,4 % | 67,5 % | 83,2 % | 2,2 |
 | many-ocr-04, solo lector (0,72 M) | 80,4 % | 62,5 % | 82,4 % | **1,2** |
 | many-ocr-03, solo lector | 80,6 % | 49,6 % | 82,6 % | 1,2 |
 | many-ocr-02 (lector + difusión) | 51,0 % | 38,9 % | 83,7 % | 1,8 |
 | OCRia-nano-1.5, lector latino | 80,5 % | **85,8 %** | 87,0 % | 3,4 |
 | Tesseract 5 (spa+eng) | 63,6 % | 52,3 % | 73,0 % | 3,2 |
 | PP-OCRv6 tiny | 71,5 % | 60,5 % | 69,7 % | 5,1 |
-| PP-OCRv5 latin mobile | **81,7 %** | 64,6 % | 86,0 % | 22,9 |
+| PP-OCRv5 latin mobile | 81,7 % | 64,6 % | 86,0 % | 22,9 |
 | PP-OCRv6 small | 81,1 % | 66,4 % | **87,4 %** | 24,3 |
 
 **Cómo leerlo sin engañarse**
 
-- many-ocr-03, 04 y 05 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
+- many-ocr-03, 04, 05 y 06 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
 - CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
-- La difusión todavía no aporta una mejora medible frente a su control sin difusión. Tampoco como «maestra», usada solo al entrenar. Las versiones 03, 04 y 05 no la incluyen.
+- La difusión todavía no aporta una mejora medible frente a su control sin difusión. Tampoco como «maestra», usada solo al entrenar, ni entre dos miradas. Las versiones 03 a 06 no la incluyen.
 - La versión 05 son los pesos de la 04, que lee otra vez, más ancha, la línea en la que duda. La mejora se repite con dos entrenamientos en validación. A los rivales no les hemos aplicado el mismo truco.
+- La versión 06 deja la segunda mirada a un lector mayor. En el examen gana a la 05 por 0,9 ± 0,4 puntos en SROIE; en CORD (+0,8 ± 0,8) la diferencia es ruido. Su ventaja sobre PP-OCRv5 en SROIE también lo es, aunque PP-OCRv5 tarda siete veces más.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
 
-**En marcha:** difusión entre dos miradas, que tapa solo donde las dos lecturas no coinciden, contra su control sin difusión. Y la segunda semilla de un lector más grande: en validación, usarlo solo cuando el pequeño duda sube CORD de 64,1 % a 66,2 % y cuesta 3,1 ms en vez de 2,1.
+**En marcha:** que el lector grande enseñe al pequeño mientras se entrena, para acertar más sin tardar más. Se compara con un pequeño entrenado un tiempo de GPU parecido.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
 ## Coste de entrenamiento
 
-Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento.
+Todo se entrena en una RTX 2060 de 6 GB. many-ocr-04 necesitó 631 segundos y many-ocr-03, 598. many-ocr-05 no añade entrenamiento. many-ocr-06 suma un lector mayor: 977 segundos más.
 
 ## Reproducirlo
 
@@ -56,6 +58,8 @@ python receipts.py 90000                              # líneas sintéticas de r
 python train3.py v4_nophoto --rcpt                    # many-ocr-04
 python bench_real.py test v3_real v4_nophoto          # acierto y latencia en un núcleo
 python bench_real.py test v4_nophoto@look             # many-ocr-05: segunda mirada si duda
+python train3.py v6_big --arch big --rcpt             # lector de 1,63 M
+python bench_real.py test v4_nophoto@v6_big           # many-ocr-06: la segunda mirada la hace el grande
 ```
 
 Otros experimentos, medidos solo en validación:
@@ -68,7 +72,7 @@ python train3.py v5_sym --rcpt --sym                  # símbolos compuestos
 python morph.py 90000                                 # recibos con tipografías inventadas
 python train3.py v6_morph --rcpt --rcptfile rcpt_morph
 python train3.py v4_nophoto_s1 --rcpt --seed 1        # segunda semilla
-python train3.py v6_big --arch big --rcpt             # lector de 1,63 M
+python train3.py v8_kd --rcpt --teacher v6_big        # el grande enseña al pequeño
 python cascade.py v4_nophoto,v4_nophoto_s1 v6_big     # el grande solo si el pequeño duda
 python twolook.py train tl_diffusion diffusion        # difusión entre dos miradas
 python twolook.py train tl_plain plain                # su control

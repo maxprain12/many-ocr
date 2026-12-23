@@ -7,6 +7,8 @@ visible, and its gradient shapes those features. It is thrown away afterwards, s
   --rcpt           adds the synthetic receipt lines of receipts.py
   --rcptfile F     which receipt lines: rcpt, or rcpt_morph (morph.py: same texts, invented typefaces)
   --sym            composite symbols (symbols.py): ",000", "00", "ll"... are one class each. Not with --aux
+  --teacher T      distillation (H15): the frozen big reader ckpt/T.pt reads the same augmented line, and the student must also match its
+                   probabilities frame by frame. Only at training time
   --photo          stronger photometric noise on training lines: faint print, uneven light, contrast stretched as in inference
 Everything else (buckets, pruning, EMA, schedule, validation) is train2.py. NAME.aux.pt keeps the head for joint_eval.py."""
 import argparse, json, math, time
@@ -16,7 +18,7 @@ import torch
 import torch.nn.functional as F
 
 from data import D
-from model import MASK, READERS, Reader, Refiner, nparams
+from model import MASK, READERS, Reader, Refiner, load_reader, nparams
 from symbols import NSYM, recode
 from train import NVAL, augment, make_state
 from train2 import CK, dev, pack, validate
@@ -62,6 +64,7 @@ def main(a):
     row, B = np.concatenate(rows), np.concatenate(Bs); n = len(L); Y, L = torch.from_numpy(Y).to(dev), torch.from_numpy(L).to(dev)
     net = Reader(**READERS[a.arch], **(dict(ncls=NSYM) if a.sym else {})).to(dev)
     if a.init: net.load_state_dict(torch.load(CK / a.init))
+    tea = load_reader(CK / f"{a.teacher}.pt", "big").to(dev) if a.teacher else None
     head = Refiner(net.d).to(dev) if a.aux else None
     ps = list(net.parameters()) + (list(head.parameters()) if head else [])
     ema = {k: v.detach().clone().float() for k, v in net.state_dict().items()}
@@ -85,6 +88,10 @@ def main(a):
             lp = lg.float().log_softmax(-1).transpose(0, 1)
             per = F.ctc_loss(lp, Y[i], torch.full_like(l, lp.shape[0]), l, reduction="none", zero_infinity=True) / l
             loss = (per * wt[i]).mean(); last[i] = per.detach()
+            if tea is not None:
+                with torch.no_grad(), torch.autocast("cuda", torch.float16): tl = tea(x)[1]
+                q_ = tl.float().log_softmax(-1); kd = (q_.exp() * (q_ - lp.transpose(0, 1))).sum(-1).sum(1) / l     # per character, like the CTC loss
+                kd = (1 - a.kdw) * loss + a.kdw * (kd * wt[i]).mean(); ta += (kd - loss).detach(); loss = kd
             if head is not None and step >= a.auxfrom and step % a.auxevery == 0:      # alignments mean nothing before the reader can read
                 with torch.no_grad(): s, gt = make_state(lg.detach(), Y[i], l)
                 if a.aux == "plain": s = torch.full_like(s, MASK)
@@ -114,5 +121,6 @@ if __name__ == "__main__":
     p.add_argument("--real", type=int, default=3); p.add_argument("--rcpt", action="store_true"); p.add_argument("--photo", action="store_true"); p.add_argument("--sym", action="store_true")
     p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)
     p.add_argument("--auxfrom", type=int, default=600); p.add_argument("--auxevery", type=int, default=2)
+    p.add_argument("--teacher", default=""); p.add_argument("--kdw", type=float, default=0.5)
     p.add_argument("--init", default=""); p.add_argument("--seed", type=int, default=0)
     main(p.parse_args())

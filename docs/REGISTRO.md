@@ -2,6 +2,44 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · many-ocr-06: el grande solo cuando hay duda
+
+**Cambio:** many-ocr-05 lee la línea y, si duda, la segunda mirada (un 25 % más ancha, con el contraste estirado) ya no la hace él mismo, sino un lector de 1,63 M de parámetros. Se queda la lectura más segura de las dos (`cascade.py`).
+
+| Examen, un núcleo | many-ocr-05 | many-ocr-06 | Mejora |
+|---|---|---|---|
+| SROIE | 81,4 % | **82,3 %** | +0,9 ± 0,4 |
+| CORD, nunca entrenado | 67,5 % | **68,3 %** | +0,8 ± 0,8 |
+| Sintéticas | 83,2 % | **85,1 %** | +1,9 |
+| ms por línea, recibos | 2,16 | 3,09 | |
+
+- **Se eligió en validación, con dos semillas del lector grande y dos del pequeño:** sintéticas +1,1 ± 0,2, SROIE +1,5 ± 0,3 y CORD +1,8 ± 0,5.
+- **En el examen la mejora es menor.** La de CORD está dentro del ruido: arregla 54 líneas y rompe 44. La de SROIE apenas pasa de dos errores típicos: 88 y 60.
+- **Frente a los demás:** en SROIE supera a OCRia-nano-1.5 por 1,8 ± 0,7 puntos, en 3,1 ms frente a 3,4. Con PP-OCRv5 latin (81,7 %) la diferencia es ruido, pero este tarda 22,9 ms. En CORD, OCRia sigue 17,6 puntos por delante (85,8 %).
+- **El precio:** casi un milisegundo más, 2,35 M de parámetros en total en vez de 0,72 M, y 1.608 segundos de entrenamiento en vez de 631.
+- El grande a dos miradas acierta más en validación (tabla de abajo), pero tarda 3,8 ms. Se descartó antes de mirar el examen, por velocidad.
+- **Tampoco es difusión.**
+
+| Validación, dos semillas | Sintéticas | SROIE | CORD | ms por línea, recibos |
+|---|---|---|---|---|
+| Pequeño, dos miradas (many-ocr-05) | 87,8 % | 84,9 % | 64,1 % | 2,1 |
+| Grande, una mirada | 89,6 % | 86,1 % | 63,2 % | 2,3 |
+| Pequeño y, si duda, grande (many-ocr-06) | 88,9 % | 86,4 % | 65,9 % | 3,1 |
+| Grande, dos miradas | **90,3 %** | **87,2 %** | **67,2 %** | 3,8 |
+
+**Difusión entre dos miradas: empata con su control** (`twolook.py`). Tapar solo donde las dos lecturas no coinciden y corregir ahí mejora a many-ocr-05 en validación, pero mejora lo mismo sin difusión. Dos semillas por bando, línea a línea:
+
+| Validación | Sintéticas | SROIE | CORD |
+|---|---|---|---|
+| Con difusión, 1 paso, contra many-ocr-05 | +0,2 ± 0,1 | +0,6 ± 0,2 | +1,5 ± 0,4 |
+| Sin difusión, contra many-ocr-05 | +0,2 ± 0,1 | +0,6 ± 0,2 | +1,5 ± 0,4 |
+| **Difusión contra su control** | −0,07 ± 0,04 | +0,07 ± 0,09 | 0,00 ± 0,15 |
+
+- Lo que ayuda es ver los rasgos de las dos miradas a la vez, no el estado de difusión. Cuatro pasos dan lo mismo que uno.
+- Este refinador se queda por debajo de la cascada en SROIE y sintéticas, así que no entra en la versión nueva. No se ha medido su latencia.
+
+**En marcha: que el grande enseñe al pequeño** (`train3.py --teacher`). Al entrenar, el pequeño copia franja a franja las probabilidades del grande; al leer, el coste no cambia. Dos semillas contra las dos de many-ocr-04, y contra un pequeño entrenado 10 pasadas, que cuesta un tiempo de GPU parecido.
+
 ## 23-12-2026 · Un lector grande que solo trabaja cuando hay duda
 
 **Todo en validación; el examen no se ha tocado y no hay versión nueva.**
