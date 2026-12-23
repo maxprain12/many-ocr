@@ -2,6 +2,34 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · Difusión con el recibo entero: el techo, antes de entrenar
+
+**No hay versión nueva; el examen no se ha tocado.** Todo en validación.
+
+**La prueba corregida también empata.** Con la máscara bien puesta (13 % de letras tapadas en SROIE y 28 % en CORD), la difusión entre los dos lectores queda igual que la misma red sin difusión. Dos semillas, en puntos:
+
+| Contra su control | Sintéticas | SROIE | CORD |
+|---|---|---|---|
+| Difusión que escribe | +0,06 ± 0,03 | 0,00 ± 0,05 | +0,04 ± 0,13 |
+| Difusión como juez | +0,05 ± 0,03 | 0,00 ± 0,00 | −0,04 ± 0,07 |
+| Escribe, preentrenada con texto | +0,21 ± 0,06 | −0,15 ± 0,09 | −0,04 ± 0,18 |
+
+Es el segundo empate válido, así que dejamos la difusión línea a línea.
+
+**La idea nueva** (`receipt_docs.py`, `slots.py`, `docnet.py`). many-ocr-07 lee todas las líneas y el recibo se convierte en una sola fila de letras. Una red corrige solo las dudosas (los dos lectores chocan, o la probabilidad baja de 0,9), viendo todas las líneas a la vez.
+
+**Cuánto podría arreglar un corrector perfecto** (`ceiling.py`). Es un límite, no un resultado:
+
+| Líneas falladas por many-ocr-07, en puntos | SROIE | CORD |
+|---|---|---|
+| Se arreglan cambiando solo letras dudosas | 6,3 | 24,0 |
+| Fallo donde el lector está seguro: fuera de alcance | 7,0 | 8,7 |
+| La palabra correcta ya está leída en otra línea del recibo (en cualquiera de los dos casos) | 0,8 | 3,0 |
+
+En CORD hay mucho que corregir, pero copiar de otra línea explica poco. Si el recibo entero ayuda más, será por el formato común (coma o punto) o por las cuentas.
+
+**En marcha.** La misma red, con los mismos datos y pasos, en cinco versiones y dos semillas: difusión, sin difusión, letra a letra, y las dos primeras viendo una sola línea. Aprende con recibos reales de SROIE y con 10.400 recibos inventados cuyas cuentas cuadran.
+
 ## 23-12-2026 · La máscara estaba mal: una prueba de difusión que no valía
 
 **No hay versión nueva; el examen no se ha tocado.** Todo en validación, línea a línea, dos semillas.

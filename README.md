@@ -39,7 +39,9 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 **Corrección:** publicamos que la difusión entre los dos lectores empataba con su control y se abandonaba. La máscara tapaba cerca del 80 % de la línea en vez de solo los desacuerdos, así que aquella prueba no valía.
 
-**En marcha:** esa misma prueba con la máscara corregida, y la difusión como juez, que solo elige entre las dos lecturas.
+Repetida con la máscara corregida, la difusión entre los dos lectores empata con su control, también como juez.
+
+**En marcha:** difusión con el recibo entero. Corrige solo las letras dudosas viendo todas las líneas a la vez, contra la misma red sin difusión y contra una que escribe letra a letra.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
