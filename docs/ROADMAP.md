@@ -16,8 +16,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Difusión como juez entre las dos lecturas: empata con su control
 - [x] Corrector de letras dudosas, línea a línea: SROIE sube de 83,4 % a 85,4 % y CORD de 69,8 % a 72,1 % en el examen (many-ocr-08)
 - [x] Difusión con el recibo entero: gana a su control en CORD, pero no a ver una sola línea
-- [ ] Que el corrector no empeore las líneas que no son recibos (en marcha)
-- [ ] Contexto con mando: regular cuánto influye el resto del recibo (en marcha)
+- [x] Que el corrector no empeore las líneas que no son recibos: recupera 2,3 puntos en validación, a cambio de algo de SROIE
+- [x] Contexto con mando: regular cuánto influye el resto del recibo. Subirlo empeora CORD; idea abandonada
+- [ ] Páginas enteras con detector propio: funciona en validación; faltan más semillas y el examen
+- [ ] Renglones pegados: que el lector ignore trozos de los vecinos (en marcha)
 - [x] Decidir letra a letra entre los dos lectores: mejora en validación (many-ocr-07)
 - [x] Difusión que parte de la primera lectura, tapada por orden de duda. No gana a su control
 - [x] Una segunda mirada que aprovecha lo que ya calculó la primera. Sola supera al grande; votando, no

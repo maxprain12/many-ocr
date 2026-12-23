@@ -2,6 +2,60 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 23-12-2026 · Las líneas generales se curan; el recibo entero queda descartado
+
+**No hay versión nueva; el examen no se ha tocado.** Todo en validación, tres semillas por versión y una pasada.
+
+**Entrenar también con 40.000 líneas que no son recibos arregla casi todo el daño de many-ocr-08** (`mixdoc.py`). Contra el mismo corrector entrenado solo con recibos (este, con dos semillas), en puntos:
+
+| Corrector | Líneas generales | SROIE | CORD |
+|---|---|---|---|
+| Entrenado con difusión | **+2,27 ± 0,17** | −0,93 ± 0,17 | −0,16 ± 0,43 |
+| Sin difusión | **+2,31 ± 0,17** | −0,36 ± 0,24 | +0,03 ± 0,34 |
+
+En líneas generales queda a unas 0,4 de many-ocr-07, en vez de a 2,7. El precio es perder algo en SROIE.
+
+**Subir el mando del recibo empeora CORD.** Mismos pesos, con el mando a 1 contra el mando a 0:
+
+| Corrector | SROIE | CORD |
+|---|---|---|
+| Con difusión | +0,03 ± 0,15 | −0,96 ± 0,37 |
+| Sin difusión | −0,18 ± 0,15 | −0,87 ± 0,43 |
+
+Con el mando a la mitad tampoco mejora en recibos reales. Junto con la prueba anterior, son dos intentos fallidos: el corrector con el recibo entero se abandona.
+
+**La difusión tampoco gana aquí a su control.** En SROIE pierde entre 0,4 y 0,5 puntos con una pasada; en CORD empata.
+
+**En páginas enteras el corrector sí cuenta; cuál de ellos, apenas.** Palabras exactas (F1), mismo detector:
+
+| Corrector | SROIE | CORD |
+|---|---|---|
+| Ninguno (many-ocr-07) | 88,6 | 83,5 |
+| El de many-ocr-08 | 90,1 | 85,2 |
+| Con líneas generales, difusión (dos semillas) | 89,9 y 89,9 | 85,2 y 84,6 |
+| Con líneas generales, sin difusión (dos semillas) | 89,9 y 90,3 | 84,6 y 84,7 |
+
+**En marcha: renglones pegados** (`nearby.py`, `page_multi.py`). Un recorte sacado de una página trae trozos del renglón de arriba y del de abajo, y algo de inclinación; los lectores solo habían visto líneas limpias. Se reentrenan una pasada con esos restos alrededor. El control recibe los mismos recortes e inclinaciones, pero con papel vacío alrededor. Además se repite el detector con otras dos semillas.
+
+## 23-12-2026 · Leer páginas enteras (validación, un solo entrenamiento del detector)
+
+many-ocr ya no necesita que otro programa le recorte los renglones: tiene un detector propio de 0,28 M de parámetros (`detect.py`).
+Se entrena 14 minutos con recibos de SROIE y párrafos sintéticos deformados como fotos. CORD no se usa para entrenar.
+
+Palabras exactas de la página, sin mirar el orden; un núcleo y ajustes de fábrica de cada rival:
+
+| Lector | SROIE F1 | CORD F1 | ms por página (mediana) |
+|---|---|---|---|
+| detector propio + many-ocr-08 | 90,1 | 85,2 | 130 |
+| PP-OCRv6 small | 84,7 | 87,2 | 2.540 |
+| PP-OCRv6 tiny | 74,1 | 82,2 | 414 |
+| Tesseract 5 | 75,6 | 50,5 | 175 |
+
+- **Cuidado con SROIE:** nuestro detector y nuestro lector entrenaron con otros recibos de ese juego; los rivales, no. La comparación limpia es CORD.
+- **CORD no etiqueta todo lo impreso**, así que la precisión castiga a todos por leer texto sin etiqueta.
+- **Lo que falló primero:** la veta de la madera parecía texto (7.734 cajas para 4.270 renglones). Con maderas, telas y texto ilegible como contraejemplos bajó a 4.984, y descartar los renglones de los que el propio lector duda subió la precisión en CORD de 67,0 a 85,3.
+- **Falta:** más semillas, un solo examen en test y el orden de lectura. Todavía no es una versión nueva.
+
 ## 23-12-2026 · many-ocr-08: un corrector de letras dudosas
 
 **Qué cambia.** Después de los dos lectores de many-ocr-07, una red de 1 millón de parámetros corrige solo las letras dudosas (los lectores chocan, o la probabilidad baja de 0,9). Ve la línea entera, los rasgos de la imagen y las dos lecturas. Entrena en 129 segundos y añade unos 0,4 ms por línea en recibos.
@@ -336,22 +390,3 @@ Puerta de duda que ignora los bordes entre letras, y reparación solo de la zona
 ## 22-12-2026 · many-ocr-01
 
 Lector CTC con refinador de difusión. En 1.000 líneas de validación arregla 13 y rompe 12.
-
-## 23-12, leer páginas enteras (validación, una semilla)
-
-many-ocr ya no necesita que otro programa le recorte los renglones: tiene un detector propio de 0,28 M de parámetros (`detect.py`).
-Se entrena 14 minutos con recibos de SROIE y párrafos sintéticos deformados como fotos. CORD no se usa para entrenar.
-
-Palabras exactas de la página, sin mirar el orden; un núcleo y ajustes de fábrica de cada rival:
-
-| Lector | SROIE F1 | CORD F1 | ms por página (mediana) |
-|---|---|---|---|
-| detector propio + many-ocr-08 | 90,1 | 85,2 | 130 |
-| PP-OCRv6 small | 84,7 | 87,2 | 2.540 |
-| PP-OCRv6 tiny | 74,1 | 82,2 | 414 |
-| Tesseract 5 | 75,6 | 50,5 | 175 |
-
-- **Cuidado con SROIE:** nuestro detector y nuestro lector entrenaron con otros recibos de ese juego; los rivales, no. La comparación limpia es CORD.
-- **CORD no etiqueta todo lo impreso**, así que la precisión castiga a todos por leer texto sin etiqueta.
-- **Lo que falló primero:** la veta de la madera parecía texto (7.734 cajas para 4.270 renglones). Con maderas, telas y texto ilegible como contraejemplos bajó a 4.984, y descartar los renglones de los que el propio lector duda subió la precisión en CORD de 67,0 a 85,3.
-- **Falta:** más semillas, un solo examen en test y el orden de lectura. Todavía no es una versión nueva.

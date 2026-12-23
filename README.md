@@ -35,7 +35,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 - La versión 07 alinea las dos lecturas y decide cada desacuerdo por separado, con un lector pequeño entrenado más tiempo. En el examen gana a la 06 por 1,1 ± 0,4 puntos en SROIE y 1,5 ± 0,8 en CORD. En SROIE supera a PP-OCRv5 por 1,7 ± 0,7 y tarda ocho veces menos; en CORD pierde contra OCRia por 16.
 - La versión 08 añade una red que corrige solo las letras dudosas. En el examen gana a la 07 por 2,0 ± 0,4 puntos en SROIE y 2,2 ± 0,7 en CORD, pero **pierde 1,7 en líneas generales**: solo ha visto recibos al entrenar. Para textos que no sean recibos es mejor la 07.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
-- Solo se mide leer líneas ya recortadas, no encontrarlas en la página.
+- Esta tabla solo mide leer líneas ya recortadas. Las páginas enteras van aparte, más abajo.
 
 **Lo último que no funcionó:** una segunda mirada que recuerda la primera. Leyendo sola supera al lector grande, pero al votar con el pequeño aporta menos que él.
 
@@ -45,7 +45,20 @@ Repetida con la máscara corregida, la difusión entre los dos lectores empata c
 
 **El recibo entero no ayuda por ahora:** corregir viendo todas las líneas no supera a ver una sola. Con todo el recibo, la difusión sí gana en CORD a la misma red sin difusión (+1,4 ± 0,5 en validación), pero parte de más abajo.
 
-**En marcha:** curar las líneas generales, y un mando que regula cuánto caso hace la red al resto del recibo.
+Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empeora CORD. Esta idea se abandona.
+
+**Páginas enteras, resultado provisional.** many-ocr ya encuentra los renglones él mismo, con un detector propio de 0,28 M de parámetros. Son datos de validación y un solo entrenamiento del detector; falta el examen. Palabras exactas (F1), un núcleo, rivales con sus ajustes de fábrica:
+
+| Lector | SROIE | CORD | ms por página (mediana) |
+|---|---|---|---|
+| detector propio + many-ocr-08 | 90,1 | 85,2 | 130 |
+| PP-OCRv6 small | 84,7 | 87,2 | 2.540 |
+| PP-OCRv6 tiny | 74,1 | 82,2 | 414 |
+| Tesseract 5 | 75,6 | 50,5 | 175 |
+
+Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD.
+
+**En marcha:** repetir el detector con otras semillas y enseñar al lector a ignorar trozos de los renglones vecinos.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
