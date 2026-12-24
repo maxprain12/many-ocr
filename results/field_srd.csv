@@ -1,0 +1,6 @@
+photo,system,receipts,recall,precision,f1,amounts_f1,amounts,ms_median
+as it is,many-ocr-12,193,87.67,86.94,87.3,95.07,1652,127
+as it is,many-ocr-11,193,87.59,89.35,88.46,95.24,1652,214
+as it is,PP-OCRv6 small,193,90.28,89.82,90.05,95.87,1652,1581
+as it is,PP-OCRv6 tiny,193,83.77,85.45,84.6,95.31,1652,272
+as it is,Tesseract 5,193,59.9,73.93,66.18,62.76,1652,104

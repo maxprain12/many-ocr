@@ -2,6 +2,30 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Paquete instalable y primera prueba de campo
+
+many-ocr deja de ser solo código de investigación: `pip install` y un comando leen una foto (`many_ocr/`). Lleva dentro los pesos de las versiones 11 y 12 y lee exactamente lo mismo que los scripts en 160 recibos de validación.
+
+Primera prueba con fotos que ninguna versión había visto: 193 tickets de restaurante de EE. UU. transcritos a mano ([Auad et al.](https://zenodo.org/records/13688441)).
+
+| 193 fotos nunca vistas | Palabras, F1 | Importes, F1 | Segundos por foto |
+|---|---|---|---|
+| many-ocr-11 | 88,5 | 95,2 | 0,21 |
+| many-ocr-12 | 87,3 | 95,1 | 0,13 |
+| PP-OCRv6 small | 90,1 | 95,9 | 1,58 |
+| PP-OCRv6 tiny | 84,6 | 95,3 | 0,27 |
+| Tesseract 5 | 66,2 | 62,8 | 0,10 |
+
+**Corrección:** en el examen de CORD la 11 empataba con PP-OCRv6 small. En estas fotos pierde. El empate no se generaliza y dejamos de contarlo como resultado general.
+
+La prueba sacó cuatro fallos del paquete, ya arreglados: fotos tumbadas 90°, fotos muy oscuras, imágenes de 16 bits y comas de céntimos leídas como punto. Los informes completos, con tickets en español y fotos estropeadas, están en [docs/PRUEBAS.md](PRUEBAS.md).
+
+**Ideas de esta ronda**
+
+- **PP-OCRv6 small corrige las etiquetas de nuestro jurado** (`outside.py`): +0,08 ± 0,07 en 800 recibos de CORD. No llega al margen que fijamos y se cierra.
+- **Elegir en cada recibo el ancho al que se leen las letras** (`adapt.py`), sin entrenar: −2,2 ± 0,3 en CORD y −0,2 ± 0,4 en la mitad reservada de las fotos nuevas. La certeza del lector no sabe elegir el ancho. Se cierra.
+- **Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): en marcha. Es donde más perdemos contra PP-OCRv6 small.
+
 ## 24-12-2026 · Comas de fotos reales: mejor vista, peor página
 
 La red que vuelve a mirar las comas solo había estudiado comas impresas por nosotros. `eye_real.py` le añade signos de 2.354 fotos de recibos de CORU, nunca de CORD: 444 comas y 26.016 puntos en los que coinciden nuestro jurado y PP-OCRv6 small. Un cuarto de cada tanda es real. El control usa las etiquetas de nuestro propio lector.

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "many-ocr"
+version = "0.1.0"
+description = "Receipts and tickets to text on one CPU core, offline"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.26", "onnxruntime>=1.18", "opencv-python-headless>=4.8", "pillow>=10", "rapidfuzz>=3.6"]
+
+[project.urls]
+Repository = "https://github.com/maxprain12/many-ocr"
+
+[project.scripts]
+many-ocr = "many_ocr.__main__:main"
+
+[tool.setuptools]
+packages = ["many_ocr"]
+
+[tool.setuptools.package-data]
+many_ocr = ["models/*.onnx", "models/README.md"]

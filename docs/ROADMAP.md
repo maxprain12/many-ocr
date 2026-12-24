@@ -61,7 +61,12 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Las letras claras del recibo como molde de las dudosas, con fuerza fija: el recibo enseña algo, pero la lectura no mejora
 - [x] Lo mismo, aprendiendo cuándo fiarse del molde: −0,03 ± 0,08, se cierra
 - [x] Comas de fotos reales, sin CORD, para la red que las vuelve a mirar: −0,12 ± 0,04, se cierra
-- [ ] Un segundo profesor (PP-OCRv6 small) corrige las etiquetas de nuestro jurado en fotos sin etiquetar
+- [x] Un segundo profesor (PP-OCRv6 small) corrige las etiquetas de nuestro jurado en fotos sin etiquetar: +0,08 ± 0,07, se cierra
+- [x] Paquete instalable con los pesos y un comando
+- [x] Prueba de campo con fotos nunca vistas
+- [x] Elegir en cada recibo el ancho al que se leen las letras: −2,2 ± 0,3 en CORD, se cierra
+- [ ] Letra térmica estrecha: la M se lee V y la coma fina se pierde
+- [ ] Prueba con al menos 50 tickets españoles reales
 - [x] many-ocr-09 en INT8: mismo acierto, 2,1 ms por línea y 150 ms por página (many-ocr-12)
 - [ ] Aligerar lo que no son lectores: detector, correctores y recortes
 - [ ] Generador que fabrica más líneas del tipo que más falla

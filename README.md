@@ -4,6 +4,27 @@ OCR de líneas diseñado para **un solo núcleo de CPU**: un lector pequeño lee
 
 *English: a one-CPU-core text-line OCR experiment (tiny CTC reader + masked-diffusion re-look on doubtful spots). Everything is measured on the same lines, including the negative results.*
 
+## Usarlo
+
+```
+pip install "git+https://github.com/maxprain12/many-ocr"
+many-ocr ticket.jpg                      # rápido: many-ocr-12
+many-ocr ticket.jpg --accurate           # más preciso: many-ocr-11
+many-ocr ticket.jpg --decimal ,          # tickets con coma decimal, como los españoles
+many-ocr carpeta --json --out salida     # texto, confianza y posición de cada renglón
+```
+
+```python
+import many_ocr
+print(many_ocr.read("ticket.jpg", "accurate").text)
+```
+
+Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los modelos van dentro (17 MB).
+
+**Qué esperar.** En 193 fotos de tickets que ninguna versión había visto, many-ocr-11 consigue 88,5 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados. El informe está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+
+![193 fotos nunca vistas](docs/pruebas-fotos.svg)
+
 ![Acierto frente a latencia](docs/pareto.svg)
 
 ## Dónde estamos (24-12-2026)
@@ -122,7 +143,13 @@ Usar las letras claras de un recibo como molde de las dudosas (`glyph.py`) super
 
 Que una red mínima aprenda cuándo fiarse de esos moldes (`glyph_fit.py`) tampoco ayuda: −0,03 ± 0,08 en CORD. Se cierra.
 
-Enseñar comas de fotos reales a la red que las vuelve a mirar (`eye_real.py`) hace que las distinga mejor, pero baja el F1 de páginas de CORD 0,12 ± 0,04 en validación. Se cierra. En marcha: PP-OCRv6 small como segundo profesor de nuestras fotos sin etiquetar (`outside.py`).
+Enseñar comas de fotos reales a la red que las vuelve a mirar (`eye_real.py`) hace que las distinga mejor, pero baja el F1 de páginas de CORD 0,12 ± 0,04 en validación. Se cierra.
+
+**PP-OCRv6 small corrige las etiquetas de nuestro jurado** (`outside.py`): +0,08 ± 0,07 en 800 recibos de CORD. No llega al margen que fijamos y se cierra.
+
+**Elegir en cada recibo el ancho al que se leen las letras** (`adapt.py`), sin entrenar: −2,2 ± 0,3 en CORD y −0,2 ± 0,4 en la mitad reservada de las fotos nuevas. La certeza del lector no sabe elegir el ancho. Se cierra.
+
+**Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): en marcha. Es donde más perdemos contra PP-OCRv6 small.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
@@ -218,10 +245,12 @@ python joint_eval.py v3_real v4_base v4_diffusion v4_plain v4_nophoto v5_sym
 
 ## Datos y licencias
 
-El código es [MIT](LICENSE). Este repositorio no redistribuye datos ni modelos de terceros:
+El código es [MIT](LICENSE). Los pesos de `many_ocr/models` son nuestros y también MIT. Este repositorio no redistribuye datos de entrenamiento ni modelos de terceros:
 
 - [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (ICDAR 2019, Huang et al.), CC BY 4.0.
 - [CORD v2](https://github.com/clovaai/cord) (Clova AI), CC BY 4.0.
 - [CORU / ReceiptSense](https://huggingface.co/datasets/abdoelsayed/CORU) ([Abdallah et al.](https://arxiv.org/abs/2406.04493)), CC BY 4.0: líneas de fotos de recibos, se usan desde many-ocr-09. Las fotos enteras solo están en experimentos.
 - Textos de [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), CC BY-SA, para generar líneas.
 - [OCRia-nano-1.5](https://huggingface.co/llamaindex/OCRia-nano-1) tiene licencia propia, que permite evaluarlo y publicar los resultados.
+- [Fotos de tickets de Auad et al.](https://zenodo.org/records/13688441), CC BY 4.0: solo para la prueba de campo. No se redistribuyen.
+- `docs/ejemplo-ticket.jpg` y `docs/ejemplo-lineas.jpg`: foto de Stéphane M. Grueso, CC BY-SA 2.0, vía Wikimedia Commons; la segunda lleva añadidos los recuadros.
