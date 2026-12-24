@@ -13,6 +13,9 @@ visible, and its gradient shapes those features. It is thrown away afterwards, s
                    "no letter" there. Those lines teach letters; where spaces go is learnt from the other sources
   --boost T        complementary reader (H26): every line weighs 1 + G x (1 - P), P = probability that the frozen small reader ckpt/T.pt gives to the
                    right text of that same augmented line. "self" = the control: P is its own, so it studies hard lines, not the partner's failures
+  --foil sep       erratum against label (H52): in amounts the right text must also beat the same text with one separator swapped (, for .), as a coin
+                   toss: + W x softplus(nll(right) - nll(erratum)). "digit" = the control: same lines, same term, the erratum is a wrong digit.
+                   Lines labelled by our own readers (wild*) are left out: their labels carry the very mistake we want to unlearn
   --photo          stronger photometric noise on training lines: faint print, uneven light, contrast stretched as in inference
 Everything else (buckets, pruning, EMA, schedule, validation) is train2.py. NAME.aux.pt keeps the head for joint_eval.py."""
 import argparse, json, math, time
@@ -55,14 +58,28 @@ def merge_spaces(lp, m):
     v = lp.clone(); v[..., 0] = torch.where(m, torch.logaddexp(lp[..., 0], lp[..., SP]), lp[..., 0]); v[..., SP] = torch.where(m, torch.full_like(lp[..., SP], -30.), lp[..., SP]); return v
 
 
+DIG = [STOI[c] for c in "0123456789"]; DOT, COM = STOI["."], STOI[","]
+
+
+def foil(Y, how):
+    """Y (B,LMAX) -> (rows that hold an amount with a separator, their labels with ONE character changed)."""
+    dg = torch.isin(Y, torch.tensor(DIG, device=Y.device)); sep = torch.zeros_like(dg); sep[:, 1:-1] = ((Y == DOT) | (Y == COM))[:, 1:-1] & dg[:, :-2] & dg[:, 2:]
+    r = sep.any(1).nonzero()[:, 0]
+    if not len(r): return r, None
+    Z = Y[r].clone(); at = torch.multinomial((sep if how == "sep" else dg)[r].float(), 1); c = Z.gather(1, at)
+    if how == "sep": new = torch.where(c == DOT, COM, DOT)
+    else: D_ = torch.tensor(DIG, device=Y.device); k = (c == D_[None]).float().argmax(1, keepdim=True); new = D_[(k + torch.randint(1, 10, k.shape, device=Y.device)) % 10]
+    return r, Z.scatter(1, at, new)
+
+
 def main(a):
     torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); torch.backends.cudnn.benchmark = False
     z = np.load(D / "train.npz"); P = [tuple(z[k] for k in "XWYL")]; n0 = len(P[0][1]) - NVAL
     vX, vY, vL = (torch.from_numpy(P[0][j][n0:].astype(t)) for j, t in ((0, np.uint8), (2, np.int64), (3, np.int64)))
-    P[0] = tuple(v[:n0] for v in P[0])
+    P[0] = tuple(v[:n0] for v in P[0]); own = []
     if a.rcpt: r = np.load(D / f"{a.rcptfile}.npz"); P.append(tuple(r[k] for k in "XWYL"))
     if a.real: r = np.load(D / "real_train32.npz"); P += [tuple(r[k] for k in "XWYL")] * a.real
-    for q in filter(None, getattr(a, "also", "").split(",")): r = np.load(D / f"{q}.npz"); P.append(tuple(r[k] for k in "XWYL"))      # thermal.py, pboxes.py: read normally, spaces included
+    for q in filter(None, getattr(a, "also", "").split(",")): r = np.load(D / f"{q}.npz"); own += [(sum(len(p[1]) for p in P), len(r["L"]))] if q.startswith("wild") else []; P.append(tuple(r[k] for k in "XWYL"))      # thermal.py, pboxes.py: read normally, spaces included
     if getattr(a, "extra", ""):                                             # NAMExTIMES: one more source of lines (coru.py)
         q, t = a.extra.rsplit("x", 1); r = np.load(D / f"{q}.npz"); P += [tuple(r[k] for k in "XWYL")] * int(t); nx = len(r["L"]) * int(t)
     pix, rows, Bs, off = {}, [], [], {}
@@ -120,6 +137,13 @@ def main(a):
                 loss = (per * wt[i] * w_).mean()
             else: loss = (per * wt[i]).mean()
             last[i] = per.detach()
+            if getattr(a, "foil", ""):
+                r, Z = foil(Y[i], a.foil); ok = torch.ones(len(r), dtype=torch.bool, device=dev)
+                for s0, m0 in own: ok &= ~((i[r] >= s0) & (i[r] < s0 + m0))
+                r, Z = r[ok], Z[ok] if Z is not None else None
+                if len(r):
+                    bad = F.ctc_loss(lp[:, r], Z, torch.full_like(l[r], lp.shape[0]), l[r], reduction="none", zero_infinity=True); good = per[r] * l[r]; fin = (bad > 0) & (good > 0)
+                    fl = (F.softplus(good - bad) * fin).sum() / len(i); loss = loss + a.foilw * fl; ta += fl.detach()
             if tea is not None:
                 with torch.no_grad(), torch.autocast("cuda", torch.float16): tl = tea(x)[1]
                 q_ = tl.float().log_softmax(-1); kd = (q_.exp() * (q_ - lp.transpose(0, 1))).sum(-1).sum(1) / l     # per character, like the CTC loss
@@ -154,6 +178,7 @@ if __name__ == "__main__":
     p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)
     p.add_argument("--auxfrom", type=int, default=600); p.add_argument("--auxevery", type=int, default=2)
     p.add_argument("--boost", default=""); p.add_argument("--boostg", type=float, default=4.)
+    p.add_argument("--foil", choices=["", "sep", "digit"], default=""); p.add_argument("--foilw", type=float, default=1.)
     p.add_argument("--teacher", default=""); p.add_argument("--kdw", type=float, default=0.5)
     p.add_argument("--extra", default=""); p.add_argument("--also", default=""); p.add_argument("--init", default=""); p.add_argument("--blind", action="store_true"); p.add_argument("--seed", type=int, default=0)
     main(p.parse_args())

@@ -21,7 +21,9 @@ SETS = {"team": ("pb_10", "pf_10", "pb_11", "pf_11", "pb_b", "pf_b", "pb_diff_s0
 SETS["mix"] = ("fd_b10", "pf_10", "fd_b11", "pf_11", "fd_bb", "pf_b", "pb_diff_s0", "pf_diff_s0")      # half way: only the first cut, old correctors
 # "wild": small readers of the first cut and its big one also studied real photographs labelled by the jury itself (wild.py)
 SETS["wild"] = ("wj_b10", "pf_10", "wj_b11", "pf_11", "wj_bb", "pf_b", "fd_diff_s0", "pf_diff_s0")
-SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"))}; ALONE = {"solo": "team", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain"}
+# "foil": as "wild", trained so that the right separator must beat the wrong one (train3.py --foil sep)
+SETS["foil"] = ("sc_b10", "pf_10", "sc_b11", "pf_11", "sc_bb", "pf_b", "fd_diff_s0", "pf_diff_s0")
+SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"), ("foilplain", "foil"))}; ALONE = {"solo": "team", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain", "csolo": "foil", "csoloplain": "foilplain"}
 
 
 def settle(L):

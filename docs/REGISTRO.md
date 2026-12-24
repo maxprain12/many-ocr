@@ -2,6 +2,42 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · many-ocr-13: fotos etiquetadas por nuestro jurado, y un examen que no confirma la mejora
+
+**El examen no confirma la mejora: many-ocr-12 sigue siendo la recomendada.** La 13 es la misma red, con los lectores entrenados también con recibos doblados y con 58.338 líneas de fotos reales que transcribió nuestro propio jurado (`wild.py`). Pasó por poco el criterio escrito antes de mirar y se examinó una sola vez (`exam13.py`), leyendo por turnos con la 12.
+
+| Examen | many-ocr-12 | many-ocr-13 | Diferencia |
+|---|---|---|---|
+| Líneas SROIE sin error | 86,43 % | 86,23 % | −0,20 ± 0,35 |
+| Líneas CORD sin error | 77,24 % | 77,63 % | +0,39 ± 0,81 |
+| Líneas sintéticas sin error | 85,25 % | 84,70 % | −0,55 ± 0,39 |
+| Páginas SROIE, F1 | 87,95 | 87,73 | −0,21 ± 0,11 |
+| Páginas CORD, F1 | 82,74 | 83,53 | +0,80 ± 0,64 |
+| ms por línea de recibo | 2,12 | 2,09 | |
+| ms por página (mediana de 58) | 151 | 156 | |
+
+Ninguna diferencia llega a dos errores típicos. CORD apunta a favor y SROIE en contra.
+
+**Lo que decía la validación** (F1 en 800 recibos de CORD):
+
+| | Diferencia |
+|---|---|
+| Lector rápido completo, contra many-ocr-12 (decidía la versión; pedía 2,3 errores típicos) | +0,49 ± 0,21 |
+| Jurado completo, contra many-ocr-11 (no llega a 2,3) | +0,27 ± 0,12 |
+| Solo las fotos, lector pequeño, 3 semillas | +0,09 ± 0,07 |
+| Etiquetas del jurado, contra las de un único lector, 3 semillas | −0,03 ± 0,05 |
+| Lector rápido: corrector con difusión, contra el mismo sin ella | −0,14 ± 0,11 |
+
+- **El jurado no enseña más que un lector solo.** Las etiquetas difieren en 1.660 líneas de 58.338.
+- **El aviso estaba ahí:** la prueba con tres semillas no era clara, y la que decidía la versión tenía una sola. Además hemos comparado ya muchas cosas en los mismos 800 recibos, y alguna acaba pasando por azar.
+- **Regla nueva:** una versión necesita desde ahora 3 errores típicos en esa validación, no 2,3.
+
+## 24-12-2026 · La suma del recibo, también sobre many-ocr-11
+
+La regla de las sumas (`balance.py`) gana +0,069 ± 0,020 sobre many-ocr-11 en los 800 recibos de CORD y no cambia nada en las 60 páginas de SROIE. Cumple su criterio, pero es muy poco para gastar un examen: entrará con la próxima versión del jurado.
+
+**En marcha: que el lector distinga la errata de la etiqueta** (`train3.py --foil`). El fallo más repetido sigue siendo una coma leída como punto: 510 palabras de many-ocr-12 en 800 recibos de validación, y 491 con las fotos nuevas. El entrenamiento normal solo premia el texto correcto. Ahora, en cada importe, ese texto tiene que ganar además al mismo texto con un separador cambiado. El control usa las mismas líneas y el mismo castigo, pero con una cifra cambiada. Tres semillas por bando.
+
 ## 24-12-2026 · Qué son las palabras que nadie acierta
 
 Hemos mirado las palabras de los 800 recibos de CORD que no salen en ninguna de las 72 lecturas guardadas, incluidas las que se habrían callado (`miss_look.py`): 1.350 de 19.755, el 6,8 %.
@@ -22,7 +58,7 @@ Hemos mirado las palabras de los 800 recibos de CORD que no salen en ninguna de 
 
 La primera versión de este recuento culpaba al detector de 599 palabras. Era un error nuestro: medía la caja contra el renglón entero, que a menudo son dos cajas correctas, y no contra la palabra.
 
-**En marcha: fotos reales que nadie nos ha etiquetado** (`wild.py`). El jurado lee 2.412 fotos de recibos de CORU (CC BY 4.0) sin usar sus anotaciones, y las 58.338 líneas de las que está más seguro sirven para enseñar a un solo lector. Hay dos controles, con tres semillas cada uno: no añadir nada, y las mismas líneas con el texto de un único lector en vez del jurado. Un riesgo conocido: en esas fotos apenas hay comas de miles (unas 300 líneas), y podrían empeorar justo el fallo más repetido.
+**Lo siguiente (ya medido, ver arriba): fotos reales que nadie nos ha etiquetado** (`wild.py`). El jurado lee 2.412 fotos de recibos de CORU (CC BY 4.0) sin usar sus anotaciones, y las 58.338 líneas de las que está más seguro sirven para enseñar a un solo lector. Hay dos controles, con tres semillas cada uno: no añadir nada, y las mismas líneas con el texto de un único lector en vez del jurado. Un riesgo conocido: en esas fotos apenas hay comas de miles (unas 300 líneas), y podrían empeorar justo el fallo más repetido.
 
 ## 24-12-2026 · La suma del recibo decide cifras dudosas
 

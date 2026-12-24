@@ -53,9 +53,9 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Lo mismo en el jurado completo y en el lector rápido, con correctores nuevos: +0,16 ± 0,15 y +0,18 ± 0,21, no llega a versión
 - [x] Escaneos reales de SROIE por la misma cámara, con pliegues: −0,15 ± 0,08, no ayuda
 - [x] Usar la suma del recibo para decidir las cifras dudosas del jurado: +0,080 ± 0,023 en validación
-- [ ] La misma regla sobre many-ocr-11 y en SROIE (en marcha)
-- [ ] Fotos reales sin transcribir, etiquetadas por nuestro jurado (en marcha)
-- [ ] La coma leída como punto, el fallo más repetido en CORD
+- [x] La misma regla sobre many-ocr-11: +0,069 ± 0,020 en CORD y sin cambios en SROIE (validación); irá en la próxima versión del jurado
+- [x] Fotos reales sin transcribir, etiquetadas por nuestro jurado: el examen no confirma la mejora (many-ocr-13)
+- [ ] La coma leída como punto, el fallo más repetido en CORD: castigar la errata frente a la etiqueta (en marcha)
 - [x] many-ocr-09 en INT8: mismo acierto, 2,1 ms por línea y 150 ms por página (many-ocr-12)
 - [ ] Aligerar lo que no son lectores: detector, correctores y recortes
 - [ ] Generador que fabrica más líneas del tipo que más falla
