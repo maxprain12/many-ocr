@@ -60,20 +60,21 @@
   ]
  ],
  "package": [
-  "Instalado en un entorno limpio de Python 3.14 en Windows 11, tardó 17 segundos y ocupó 284 MB con sus cinco dependencias. No lo hemos probado en Linux ni en Mac.",
-  "Lee exactamente lo mismo que el código de investigación en 160 de 160 recibos de validación, en los dos modos (`tests/test_same.py`). Se comprobó antes de los arreglos; en fotos normales los arreglos no cambian el F1.",
+  "Instalado desde GitHub en un entorno limpio de Python 3.14 en Windows 11: 24 segundos y 284 MB con sus dependencias. No lo hemos probado en Linux ni en Mac.",
+  "Lee exactamente lo mismo que el código de investigación en 160 de 160 recibos de validación, en los dos modos (`tests/test_same.py`).",
   "Pasan las 9 pruebas de uso (`tests/test_package.py`): formatos de imagen, giros, marca de orientación del móvil, 16 bits, páginas vacías o con ruido, 4.960 × 3.360 píxeles, comas, carpetas con tildes y un archivo roto entre otros buenos."
  ],
  "ideas": [
   "**PP-OCRv6 small corrige las etiquetas de nuestro jurado** (`outside.py`): +0,08 ± 0,07 en 800 recibos de CORD. No llega al margen que fijamos y se cierra.",
   "**Elegir en cada recibo el ancho al que se leen las letras** (`adapt.py`), sin entrenar: −2,2 ± 0,3 en CORD y −0,2 ± 0,4 en la mitad reservada de las fotos nuevas. La certeza del lector no sabe elegir el ancho. Se cierra.",
-  "**Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): en marcha. Es donde más perdemos contra PP-OCRv6 small."
+  "**Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): en marcha. Es donde más perdemos contra PP-OCRv6 small.",
+  "**Una impresora térmica simulada punto a punto** (`printer.py`): en marcha. Dibuja cada letra en una celda de 12 × 24 puntos, también a doble altura, que es como se estrecha la M y casi desaparece la coma. El control usa los mismos textos con letra normal."
  ],
  "table_srd": "| 193 fotos nunca vistas | Palabras, F1 | Importes, F1 | Segundos por foto |\n|---|---|---|---|\n| many-ocr-11 | 88,5 | 95,2 | 0,21 |\n| many-ocr-12 | 87,3 | 95,1 | 0,13 |\n| PP-OCRv6 small | 90,1 | 95,9 | 1,58 |\n| PP-OCRv6 tiny | 84,6 | 95,3 | 0,27 |\n| Tesseract 5 | 66,2 | 62,8 | 0,10 |",
  "readme_field": "**Qué esperar.** En 193 fotos de tickets que ninguna versión había visto, many-ocr-11 consigue 88,5 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados.",
  "next": [
-  "**Letra térmica estrecha.** Es lo que falla en el ticket español real: la M que se lee V y la coma que se pierde.",
+  "**Leer las dos pruebas en marcha** y sacar versión nueva solo si pasan el margen escrito antes de mirar.",
   "**Tickets españoles reales.** Hacen falta al menos 50 fotos para saber si sirve aquí. Las tuyas valdrían, sin subirlas a GitHub.",
-  "**Fotos movidas y pequeñas.** Es la mayor distancia con PP-OCRv6 small en las fotos estropeadas."
+  "**Linux y Mac.** El paquete solo está probado en Windows 11."
  ]
 }

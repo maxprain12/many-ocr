@@ -25,6 +25,7 @@ La prueba sacó cuatro fallos del paquete, ya arreglados: fotos tumbadas 90°, f
 - **PP-OCRv6 small corrige las etiquetas de nuestro jurado** (`outside.py`): +0,08 ± 0,07 en 800 recibos de CORD. No llega al margen que fijamos y se cierra.
 - **Elegir en cada recibo el ancho al que se leen las letras** (`adapt.py`), sin entrenar: −2,2 ± 0,3 en CORD y −0,2 ± 0,4 en la mitad reservada de las fotos nuevas. La certeza del lector no sabe elegir el ancho. Se cierra.
 - **Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): en marcha. Es donde más perdemos contra PP-OCRv6 small.
+- **Una impresora térmica simulada punto a punto** (`printer.py`): en marcha. Dibuja cada letra en una celda de 12 × 24 puntos, también a doble altura, que es como se estrecha la M y casi desaparece la coma. El control usa los mismos textos con letra normal.
 
 ## 24-12-2026 · Comas de fotos reales: mejor vista, peor página
 

@@ -151,6 +151,8 @@ Enseñar comas de fotos reales a la red que las vuelve a mirar (`eye_real.py`) h
 
 **Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): en marcha. Es donde más perdemos contra PP-OCRv6 small.
 
+**Una impresora térmica simulada punto a punto** (`printer.py`): en marcha. Dibuja cada letra en una celda de 12 × 24 puntos, también a doble altura, que es como se estrecha la M y casi desaparece la coma. El control usa los mismos textos con letra normal.
+
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
 ## Coste de entrenamiento

@@ -91,8 +91,8 @@ Los dos F1 son de many-ocr-11 en las 64 fotos reservadas. En fotos normales esto
 
 ## 5. Pruebas del paquete
 
-- Instalado en un entorno limpio de Python 3.14 en Windows 11, tardó 17 segundos y ocupó 284 MB con sus cinco dependencias. No lo hemos probado en Linux ni en Mac.
-- Lee exactamente lo mismo que el código de investigación en 160 de 160 recibos de validación, en los dos modos (`tests/test_same.py`). Se comprobó antes de los arreglos; en fotos normales los arreglos no cambian el F1.
+- Instalado desde GitHub en un entorno limpio de Python 3.14 en Windows 11: 24 segundos y 284 MB con sus dependencias. No lo hemos probado en Linux ni en Mac.
+- Lee exactamente lo mismo que el código de investigación en 160 de 160 recibos de validación, en los dos modos (`tests/test_same.py`).
 - Pasan las 9 pruebas de uso (`tests/test_package.py`): formatos de imagen, giros, marca de orientación del móvil, 16 bits, páginas vacías o con ruido, 4.960 × 3.360 píxeles, comas, carpetas con tildes y un archivo roto entre otros buenos.
 
 ## 6. Ideas probadas en esta ronda
@@ -100,6 +100,7 @@ Los dos F1 son de many-ocr-11 en las 64 fotos reservadas. En fotos normales esto
 - **PP-OCRv6 small corrige las etiquetas de nuestro jurado** (`outside.py`): +0,08 ± 0,07 en 800 recibos de CORD. No llega al margen que fijamos y se cierra.
 - **Elegir en cada recibo el ancho al que se leen las letras** (`adapt.py`), sin entrenar: −2,2 ± 0,3 en CORD y −0,2 ± 0,4 en la mitad reservada de las fotos nuevas. La certeza del lector no sabe elegir el ancho. Se cierra.
 - **Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): en marcha. Es donde más perdemos contra PP-OCRv6 small.
+- **Una impresora térmica simulada punto a punto** (`printer.py`): en marcha. Dibuja cada letra en una celda de 12 × 24 puntos, también a doble altura, que es como se estrecha la M y casi desaparece la coma. El control usa los mismos textos con letra normal.
 
 ## Repetirlo
 
