@@ -2,6 +2,53 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · many-ocr-11: los mismos pesos en enteros de 8 bits, y un voto letra a letra
+
+**Versión nueva para páginas enteras: una cuarta parte menos de tiempo, sin perder acierto.** No se ha entrenado nada. Son los lectores de many-ocr-10 con dos cambios, elegidos en validación y examinados una sola vez.
+
+**Enteros de 8 bits** (`int8.py`). Los seis lectores guardan y multiplican sus números con 8 bits en vez de 32. Las escalas se calculan con 300 líneas de entrenamiento. El lector pequeño baja de 1,12 a 0,72 ms por línea y el grande, de 2,85 a 1,46. Juntos ocupan 7,7 MB en vez de 24,4.
+
+No todo gana con 8 bits. El detector pasa de 37 a 65 ms por página, así que se queda como estaba. Los correctores tampoco cambian: no hemos medido aparte si ganarían.
+
+**Voto letra a letra** (`team.py`, `team+`). Cuando las cuatro lecturas discrepan, ya no se elige una entera. Se alinean y cada letra en disputa se decide por separado, según lo segura que está cada lectura.
+
+**En validación** (F1 de palabras exactas, contra many-ocr-10):
+
+| | 800 recibos de CORD | 60 recibos de SROIE |
+|---|---|---|
+| Solo el voto letra a letra | +0,27 ± 0,06 | +0,06 ± 0,13 |
+| Solo los 8 bits | +0,06 ± 0,10 | +0,04 ± 0,14 |
+| Los dos: many-ocr-11 | **+0,29 ± 0,11** | +0,03 ± 0,16 |
+
+**Examen de páginas.** Palabras exactas (F1), un núcleo, rivales con sus ajustes de fábrica:
+
+| Lector | SROIE | CORD | ms por página (mediana) |
+|---|---|---|---|
+| **detector propio + many-ocr-11** | **88,6** | **85,2** | 310 |
+| detector propio + many-ocr-10 | 88,5 | 84,9 | 417 |
+| detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
+| PP-OCRv6 small | 83,7 | 84,6 | 3.235 |
+| PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
+| Tesseract 5 | 70,1 | 45,7 | 232 |
+
+Contra many-ocr-10: +0,13 ± 0,06 en SROIE y +0,31 ± 0,25 en CORD. Lo que cambia de verdad es el tiempo: medidas seguidas, la 10 tarda 420 ms y la 11, 310. Contra PP-OCRv6 small en CORD sigue siendo un **empate** (+0,62 ± 0,95), con unas diez veces menos tiempo.
+
+**Lo que esto no dice.** A los rivales no les hemos aplicado los 8 bits; también podrían acelerarse. La ganancia es de este procesador, que tiene instrucciones para enteros de 8 bits; en uno más antiguo puede ser menor. Y la difusión no tiene mérito en esta mejora.
+
+**En marcha: lectores que estudian lo que falla su compañero** (`train3.py --boost`, `comp_look.py`). El jurado gana cuando sus miembros se equivocan en cosas distintas. Ahora solo se diferencian en la semilla y el recorte. Probamos a que cada línea de entrenamiento pese más cuanto más probable es que la falle el primer lector. Hay dos controles: el entrenamiento de siempre, con dos semillas, y otro donde pesa más lo que falla el propio lector.
+
+## 24-12-2026 · Difusión con las cuatro lecturas delante: tampoco gana a su control
+
+**Resultado negativo, tres semillas por bando** (`juror.py`). Una red de 0,52 millones de parámetros ve las cuatro lecturas alineadas y decide solo las letras donde chocan. La versión de difusión destapa primero lo más seguro, en cuatro pasadas; su control decide todo en una. F1 en validación, contra many-ocr-10:
+
+| | 800 recibos de CORD | 60 recibos de SROIE |
+|---|---|---|
+| Red con difusión, cuatro pasadas | −0,26 ± 0,11 | +0,71 ± 0,19 |
+| La misma red sin difusión | −0,18 ± 0,11 | +0,74 ± 0,17 |
+| Voto letra a letra, sin red | **+0,27 ± 0,06** | +0,06 ± 0,13 |
+
+La difusión no gana a su control en ningún juego: −0,07 ± 0,05 en CORD y −0,03 ± 0,07 en SROIE. Las dos redes mejoran en SROIE, de donde salen sus recibos de entrenamiento, y empeoran en CORD, que no han visto nunca. Parece que aprenden las costumbres de esos recibos, no a juzgar lecturas, aunque no lo hemos comprobado aparte. Un voto sin entrenar viaja mejor, y es el que entra en many-ocr-11.
+
 ## 24-12-2026 · Qué no mejora al jurado, y un voto letra a letra que sí
 
 **Sin versión nueva.** Todo lo de esta entrada es validación: F1 de palabras exactas en 800 recibos de CORD.
@@ -22,7 +69,7 @@ El espejo usó el corrector entrenado para el otro recorte, así que parte de su
 
 **Votar letra a letra, gratis.** Hoy el jurado elige una de las cuatro lecturas entera. Si se alinean y cada letra en disputa se decide por separado, sin entrenar nada, gana +0,27 ± 0,06 en los 800 recibos. En los 60 de SROIE es +0,06 ± 0,13, dentro del ruido. Es poco para gastar un examen, pero es el listón que debe superar cualquier red.
 
-**En marcha: difusión con las cuatro lecturas delante** (`juror.py`). Una red pequeña (0,52 M) ve las cuatro lecturas alineadas, con la seguridad de cada letra, y decide solo donde chocan. La versión de difusión destapa primero lo más seguro y se apoya en ello; su control decide todo de una vez. Mismos datos y pasos, tres semillas por bando. Hay sitio para mejorar: en los renglones de entrenamiento, el jurado acierta el 57 % de las letras en disputa y alguna de las cuatro lecturas trae la buena en el 87 %.
+**Lo siguiente (ya medido, ver arriba): difusión con las cuatro lecturas delante** (`juror.py`). Una red pequeña (0,52 M) ve las cuatro lecturas alineadas, con la seguridad de cada letra, y decide solo donde chocan. La versión de difusión destapa primero lo más seguro y se apoya en ello; su control decide todo de una vez. Mismos datos y pasos, tres semillas por bando. Hay sitio para mejorar: en los renglones de entrenamiento, el jurado acierta el 57 % de las letras en disputa y alguna de las cuatro lecturas trae la buena en el 87 %.
 
 ## 23-12-2026 · many-ocr-10: un jurado de lectores que sabe cuándo discrepa
 

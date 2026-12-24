@@ -34,7 +34,8 @@ def export():
 
 
 def sess(n):
-    o = ort.SessionOptions(); o.intra_op_num_threads = o.inter_op_num_threads = 1
+    o = ort.SessionOptions(); o.intra_op_num_threads = o.inter_op_num_threads = 1; q = f"{n}_{os.environ.get('OCR_QUANT', '')}"      # int8.py: whole-number copies, when asked for
+    if os.environ.get("OCR_QUANT") and (OUT / f"{q}.onnx").exists(): n = q
     return ort.InferenceSession(str(OUT / f"{n}.onnx"), o, providers=["CPUExecutionProvider"])
 
 

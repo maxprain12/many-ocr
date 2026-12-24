@@ -56,14 +56,17 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 
 | Lector | SROIE | CORD | ms por página (mediana) |
 |---|---|---|---|
-| **detector propio + many-ocr-10** | **88,5** | **84,9** | 417 |
+| **detector propio + many-ocr-11** | **88,6** | **85,2** | 310 |
+| detector propio + many-ocr-10 | 88,5 | 84,9 | 417 |
 | detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
 | detector propio + many-ocr-08 | 87,3 | 80,9 | **201** |
 | PP-OCRv6 small | 83,7 | 84,6 | 3.235 |
 | PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
 | Tesseract 5 | 70,1 | 45,7 | 232 |
 
-Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí many-ocr-10 empata con PP-OCRv6 small (+0,3 ± 1,0) y tarda casi ocho veces menos. PP-OCR va con sus ajustes de fábrica; nuestro corte de duda se eligió con recibos de validación de CORD. Falta comparar con otros lectores de páginas, como LiteParse con OCRia. La tabla completa está en [results/pages.csv](results/pages.csv).
+Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí many-ocr-11 empata con PP-OCRv6 small (+0,6 ± 1,0) y tarda unas diez veces menos. PP-OCR va con sus ajustes de fábrica; nuestro corte de duda se eligió con recibos de validación de CORD. Falta comparar con otros lectores de páginas, como LiteParse con OCRia. La tabla completa está en [results/pages.csv](results/pages.csv).
+
+**many-ocr-11** son los lectores de la 10 en enteros de 8 bits, con un voto letra a letra donde las lecturas discrepan. Sin entrenar nada, tarda una cuarta parte menos y no pierde acierto. A los rivales no les hemos aplicado los 8 bits.
 
 **many-ocr-10** mira cada renglón con dos recortes. Si las lecturas discrepan, pide dos más, se queda con el texto que menos dista de todos y calla lo muy discutido. Es solo para páginas: en líneas sueltas no mejora con claridad. El mismo jurado sin difusión da lo mismo.
 
@@ -81,9 +84,11 @@ Entrenar al lector con los recortes que hace nuestro detector (`pboxes.py`) suma
 
 Nuestro recorte se come el rabito de la coma. Entrenar al lector con el pie del renglón entero baja las comas leídas como punto de 499 a 331, pero el total empata (+0,2 ± 0,2). Lo que sí funciona es juntar los dos recortes: es many-ocr-10.
 
-Sumar al jurado un miembro con el recorte contrario lo empeora, y llamarlo menos veces cuesta acierto. Decidir letra a letra entre las cuatro lecturas gana +0,27 ± 0,06 en validación de CORD, sin entrenar nada; aún no está en ninguna versión.
+Sumar al jurado un miembro con el recorte contrario lo empeora, y llamarlo menos veces cuesta acierto. Decidir letra a letra entre las cuatro lecturas gana +0,27 ± 0,06 en validación de CORD, sin entrenar nada; está en many-ocr-11.
 
-**En marcha:** una difusión que ve las cuatro lecturas a la vez y decide solo donde chocan (`juror.py`), contra la misma red sin difusión.
+Una red con difusión que ve las cuatro lecturas y decide donde chocan (`juror.py`) no gana a la misma red sin difusión, y las dos empeoran CORD frente a ese voto sin red.
+
+**En marcha:** lectores que estudian lo que falla su compañero del jurado (`train3.py --boost`), contra el entrenamiento de siempre.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
@@ -130,6 +135,11 @@ python page_exam.py ours det2,pb_10,pb_b,pb_diff_s0,-0.08,-0.2 det2,v8_long,v6_b
 python team.py big results_team_big.json team plain solo     # validación, con su control
 python team.py show results_team_big.json team-solo team-plain
 python team.py test results_team_exam.json team solo         # examen de páginas
+
+# many-ocr-11: los mismos lectores en INT8 y voto letra a letra; con OCR_QUANT=q8 en el entorno para leer
+python int8.py make pb_10 pb_11 pf_10 pf_11 pb_b:big pf_b:big
+python team.py test results_team11_exam.json team+
+python team.py ms team+
 ```
 
 Otros experimentos, medidos solo en validación:

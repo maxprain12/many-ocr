@@ -5,7 +5,7 @@ of them wins (minimum risk). How far the readings are from the winner is also ho
   python team.py lines OUT NAME...            line validation, both cuts are the same crop
   python team.py show OUT NAME-NAME...        F1 and paired bootstrap over receipts
   python team.py ms NAME...                   one pinned core, every 8th exam page (times only, nothing is scored)
-NAMES: team (diffusion correctors), plain (the control, same jury), solo (many-ocr-09), solo15 (many-ocr-09, stricter drop)"""
+NAMES: team (diffusion correctors), plain (the control, same jury), solo (many-ocr-09), solo15 (many-ocr-09, stricter drop); team+ and plain+ vote letter by letter where the four readings clash"""
 import json, sys, time
 from multiprocessing import Pool
 
@@ -14,7 +14,7 @@ from rapidfuzz.distance import Levenshtein as Lv
 
 from cordbig import ROOT, grow, tally
 
-MARGINS = ("-0.08", "-0.12:0"); CUT = {"team": -.2, "plain": -.2, "solo": -.2, "solo15": -.15}
+MARGINS = ("-0.08", "-0.12:0"); CUT = {"team": -.2, "plain": -.2, "team+": -.2, "plain+": -.2, "solo": -.2, "solo15": -.15}
 
 
 def settle(L):
@@ -35,16 +35,18 @@ class Once:
 
 
 class Team:
-    def __init__(s, get, kind="diff"):
+    def __init__(s, get, kind="diff", letters=False):
         from correct import Correct
-        b, f = Once(get("pb_b")), Once(get("pf_b")); mk = lambda small, big, c: Correct(get(small), big, get(c), 1)
+        s.letters = letters; b, f = Once(get("pb_b")), Once(get("pf_b")); mk = lambda small, big, c: Correct(get(small), big, get(c), 1)
         s.m = [mk("pb_10", b, f"pb_{kind}_s0"), mk("pf_10", f, f"pf_{kind}_s0"), mk("pb_11", b, f"pb_{kind}_s0"), mk("pf_11", f, f"pf_{kind}_s0")]; s.lines = s.more = 0
 
     def __call__(s, x, x2):
-        def r(i, v): t = s.m[i](v); return t, float(s.m[i].conf)
+        def r(i, v): t = s.m[i](v); return t, float(s.m[i].conf), s.m[i].pr
         L = [r(0, x)] + ([r(1, x2)] if x2 is not None else []); s.lines += 1
         if len(L) == 2 and L[0][0] != L[1][0]: s.more += 1; L += [r(2, x), r(3, x2)]
-        t, s.conf = settle(L); return t
+        t, s.conf = settle([(a, q) for a, q, _ in L])
+        if s.letters and len(L) == 4: from juror import columns; t = columns([L])[0]
+        return t
 
 
 class Solo:
@@ -62,7 +64,7 @@ def make(names):
     def get(n):
         if n not in S: S[n] = sess(n)
         return S[n]
-    return {n: Solo(get) if n.startswith("solo") else Team(get, "plain" if n == "plain" else "diff") for n in names}
+    return {n: Solo(get) if n.startswith("solo") else Team(get, "plain" if n.startswith("plain") else "diff", n.endswith("+")) for n in names}
 
 
 def read(im, d, R):
@@ -123,7 +125,11 @@ if __name__ == "__main__":
             for n in names: e = 100 * (H[n] - H[names[-1]]); print(f"{k:6s} {n:8s} {100 * H[n].mean():.2f}  minus {names[-1]} {e.mean():+.2f}+-{e.std() / len(e) ** .5:.2f}")
         print("LINESDONE")
     elif what == "show":
-        P = json.loads((ROOT / out).read_text(encoding="utf-8")); skip = set(json.loads((ROOT / "results/sroie_test_in_train.json").read_text())) if "exam" in out else set()
+        P = None
+        for f in out.split(","):                                   # A.json,B.json#q8: the same pages read by two runs, names of the second get "#q8"
+            f, _, tag = f.partition("#"); R = json.loads((ROOT / f).read_text(encoding="utf-8")); R = [dict(p, read={n + ("#" + tag if tag else ""): t for n, t in p["read"].items()}) for p in R]
+            assert P is None or [p["words"] for p in P] == [p["words"] for p in R]; P = R if P is None else [dict(p, read=p["read"] | r["read"]) for p, r in zip(P, R)]
+        skip = set(json.loads((ROOT / "results/sroie_test_in_train.json").read_text())) if "exam" in out else set()
         for k in ("sroie", "cord"):
             Q = [p for i, p in enumerate(P) if p["set"] == k and i not in skip]
             if not Q: continue

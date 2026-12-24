@@ -48,7 +48,7 @@ class Correct:
     def __call__(s, x, x2=None):                          # x2: another cut of the same line for the second look
         h1, l1 = s.r.run(None, {"x": x}); h1 = h1[0]; p1, f = soft(l1[0]); g = None; s.conf = f[2]
         if f[2] < SURE: s.calls += 1; h2, l2 = s.r2.run(None, {"x": wider(x if x2 is None else x2)}); h2 = h2[0]; p2, g = soft(l2[0]); s.conf = max(f[2], g[2])
-        S = line(f, g); w = [q[2] for q in S]; D = [i for i, q in enumerate(S) if q[3]]
+        S = line(f, g); w = [q[2] for q in S]; s.pr = [1.] * len(w); D = [i for i, q in enumerate(S) if q[3]]
         if D:
             s.fixes += 1; T = len(S) + 1; d1 = h1.shape[1]; inp = s.net.get_inputs(); df = inp[3].shape[2]
             abw = np.full((1, T, 3), NL, np.int64); abw[0, :-1] = [q[:3] for q in S]; d = np.zeros((1, T), np.int64); d[0, D] = 1
@@ -60,12 +60,18 @@ class Correct:
             z = abw[0, :, 2].copy(); z[D] = MASK; left = np.array(D)
             for t in range(s.K):
                 y = s.net.run(None, {"state": z[None], "abw": abw, "d": d, "feat": F, "prob": P, "prior": R})[0][0, left]; a = y.argmax(-1)
+                q = np.exp(y - y.max(-1, keepdims=True)); q = 1 / q.sum(-1)
+                for i, v in zip(left, q): s.pr[i] = float(v)
                 if t < s.K - 1:
-                    q = np.exp(y - y.max(-1, keepdims=True)); q = 1 / q.sum(-1); k = -(-len(left) // (s.K - t)); o = np.argsort(-q, kind="stable")[:k]
+                    k = -(-len(left) // (s.K - t)); o = np.argsort(-q, kind="stable")[:k]
                     z[left[o]] = a[o]; left = np.delete(left, o)
                     if not len(left): break
                 else: z[left] = a
             w = z[:-1].tolist()
+        k = [(CHARS[c - 1], p) for c, p in zip(w, s.pr) if 0 < c < NCLS]          # letters and how sure of each: the jury votes letter by letter
+        while k and k[0][0] == " ": k.pop(0)
+        while k and k[-1][0] == " ": k.pop()
+        s.pr = [p for _, p in k]
         return "".join(CHARS[c - 1] for c in w if 0 < c < NCLS).strip()
 
 

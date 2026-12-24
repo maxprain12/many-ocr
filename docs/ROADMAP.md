@@ -28,7 +28,7 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Decidir letra a letra entre los dos lectores: mejora en validación (many-ocr-07)
 - [x] Difusión que parte de la primera lectura, tapada por orden de duda. No gana a su control
 - [x] Una segunda mirada que aprovecha lo que ya calculó la primera. Sola supera al grande; votando, no
-- [ ] INT8
+- [x] INT8 en los lectores: una cuarta parte menos de tiempo por página, mismo acierto (many-ocr-11). En el detector va más lento
 - [ ] Repetir con varias semillas
 
 ## Entrenamiento
@@ -45,9 +45,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Jurado: dos recortes, dos lecturas más si discrepan, y la discrepancia como duda. CORD sube de 82,6 a 84,9 en el examen de páginas (many-ocr-10)
 - [x] Qué miembro sumar al jurado: el recorte contrario empeora; otra semilla, +0,20 ± 0,10, sin confirmar
 - [x] Aligerar el jurado llamándolo menos: siempre pierde acierto
-- [ ] Votar letra a letra entre las cuatro lecturas (+0,27 ± 0,06 en validación, sin examinar)
-- [ ] Difusión que ve las cuatro lecturas y decide donde chocan, contra su control (en marcha)
-- [ ] Redes más rápidas con los mismos pesos (INT8): las redes de lectura se llevan la mayor parte del tiempo de la página
+- [x] Votar letra a letra entre las cuatro lecturas: +0,27 ± 0,06 en validación (many-ocr-11)
+- [x] Difusión que ve las cuatro lecturas y decide donde chocan. No gana a su control, y las dos redes empeoran CORD
+- [ ] Lectores que estudian lo que falla su compañero del jurado (en marcha)
+- [ ] Aligerar lo que no son lectores: detector, correctores y recortes
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales

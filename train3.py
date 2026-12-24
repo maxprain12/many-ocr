@@ -11,6 +11,8 @@ visible, and its gradient shapes those features. It is thrown away afterwards, s
                    probabilities frame by frame. Only at training time
   --blind          space-blind loss (H44) on the --extra lines: their labels do not say reliably where the spaces are, so a space counts as
                    "no letter" there. Those lines teach letters; where spaces go is learnt from the other sources
+  --boost T        complementary reader (H26): every line weighs 1 + G x (1 - P), P = probability that the frozen small reader ckpt/T.pt gives to the
+                   right text of that same augmented line. "self" = the control: P is its own, so it studies hard lines, not the partner's failures
   --photo          stronger photometric noise on training lines: faint print, uneven light, contrast stretched as in inference
 Everything else (buckets, pruning, EMA, schedule, validation) is train2.py. NAME.aux.pt keeps the head for joint_eval.py."""
 import argparse, json, math, time
@@ -48,6 +50,11 @@ def photo(x):
     return torch.where(u(B, 1, 1, 1) < .5, stretch(x), (x - .5) * 2)
 
 
+def merge_spaces(lp, m):
+    """Lines in m (1,B): a space counts as no letter."""
+    v = lp.clone(); v[..., 0] = torch.where(m, torch.logaddexp(lp[..., 0], lp[..., SP]), lp[..., 0]); v[..., SP] = torch.where(m, torch.full_like(lp[..., SP], -30.), lp[..., SP]); return v
+
+
 def main(a):
     torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); torch.backends.cudnn.benchmark = False
     z = np.load(D / "train.npz"); P = [tuple(z[k] for k in "XWYL")]; n0 = len(P[0][1]) - NVAL
@@ -76,6 +83,7 @@ def main(a):
     net = Reader(**READERS[a.arch], **(dict(ncls=NSYM) if a.sym else {})).to(dev)
     if a.init: net.load_state_dict(torch.load(CK / a.init))
     tea = load_reader(CK / f"{a.teacher}.pt", "big").to(dev) if a.teacher else None
+    par = load_reader(CK / f"{a.boost}.pt", "small").to(dev) if getattr(a, "boost", "") not in ("", "self") else None
     head = Refiner(net.d).to(dev) if a.aux else None
     ps = list(net.parameters()) + (list(head.parameters()) if head else [])
     ema = {k: v.detach().clone().float() for k, v in net.state_dict().items()}
@@ -99,10 +107,19 @@ def main(a):
             with torch.autocast("cuda", torch.float16): h, lg = net(x)
             lp = lg.float().log_softmax(-1).transpose(0, 1)
             if getattr(a, "blind", False):
-                m = (i >= n - nx)[None]; v = lp.clone(); v[..., 0] = torch.where(m, torch.logaddexp(lp[..., 0], lp[..., SP]), lp[..., 0])
-                v[..., SP] = torch.where(m, torch.full_like(lp[..., SP], -30.), lp[..., SP]); lp = v
+                lp = merge_spaces(lp, (i >= n - nx)[None])
             per = F.ctc_loss(lp, Y[i], torch.full_like(l, lp.shape[0]), l, reduction="none", zero_infinity=True) / l
-            loss = (per * wt[i]).mean(); last[i] = per.detach()
+            if getattr(a, "boost", ""):
+                with torch.no_grad():
+                    pp = per
+                    if par is not None:
+                        with torch.autocast("cuda", torch.float16): q_ = par(x)[1]
+                        q_ = q_.float().log_softmax(-1).transpose(0, 1); q_ = merge_spaces(q_, (i >= n - nx)[None]) if a.blind else q_
+                        pp = F.ctc_loss(q_, Y[i], torch.full_like(l, len(q_)), l, reduction="none", zero_infinity=True) / l
+                    w_ = 1 + a.boostg * (1 - torch.exp(-pp * l)); ta += (w_.mean() - 1) / a.boostg; w_ = w_ / w_.mean()
+                loss = (per * wt[i] * w_).mean()
+            else: loss = (per * wt[i]).mean()
+            last[i] = per.detach()
             if tea is not None:
                 with torch.no_grad(), torch.autocast("cuda", torch.float16): tl = tea(x)[1]
                 q_ = tl.float().log_softmax(-1); kd = (q_.exp() * (q_ - lp.transpose(0, 1))).sum(-1).sum(1) / l     # per character, like the CTC loss
@@ -136,6 +153,7 @@ if __name__ == "__main__":
     p.add_argument("--real", type=int, default=3); p.add_argument("--rcpt", action="store_true"); p.add_argument("--photo", action="store_true"); p.add_argument("--sym", action="store_true")
     p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)
     p.add_argument("--auxfrom", type=int, default=600); p.add_argument("--auxevery", type=int, default=2)
+    p.add_argument("--boost", default=""); p.add_argument("--boostg", type=float, default=4.)
     p.add_argument("--teacher", default=""); p.add_argument("--kdw", type=float, default=0.5)
     p.add_argument("--extra", default=""); p.add_argument("--also", default=""); p.add_argument("--init", default=""); p.add_argument("--blind", action="store_true"); p.add_argument("--seed", type=int, default=0)
     main(p.parse_args())
