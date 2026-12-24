@@ -99,7 +99,11 @@ Que un lector estudie lo que falla su compañero del jurado (`train3.py --boost`
 
 Dibujar sombras, arrugas, dobleces y letras estrechas o anchas línea a línea (`scene.py`) no ayuda: −0,02 ± 0,09 en páginas de CORD (validación, tres semillas).
 
-Hacerlo con el recibo entero, doblado en tres dimensiones, fotografiado y recortado por nuestro detector (`fold.py`), sí ayuda a un lector suelto: +0,44 ± 0,09 contra las mismas palabras de la hoja plana (validación, tres semillas). Con la mitad del jurado cambiada la mejora no se ve: +0,10 ± 0,11. Todavía no está en ninguna versión.
+Hacerlo con el recibo entero, doblado en tres dimensiones, fotografiado y recortado por nuestro detector (`fold.py`), sí ayuda a un lector suelto: +0,44 ± 0,09 contra las mismas palabras de la hoja plana (validación, tres semillas). Con corrector o jurado detrás la mejora no se distingue del ruido (+0,16 ± 0,15 en el jurado completo, +0,18 ± 0,21 en el lector rápido), así que no está en ninguna versión.
+
+La suma del recibo sirve para decidir cifras dudosas del jurado (`balance.py`): +0,080 ± 0,023 en validación, y nada si se usan los importes de otro recibo. Todavía no está en ninguna versión.
+
+**En marcha:** el jurado etiqueta 2.412 fotos reales de recibos sin transcribir (`wild.py`) para enseñar a un solo lector.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
@@ -190,6 +194,6 @@ El código es [MIT](LICENSE). Este repositorio no redistribuye datos ni modelos 
 
 - [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (ICDAR 2019, Huang et al.), CC BY 4.0.
 - [CORD v2](https://github.com/clovaai/cord) (Clova AI), CC BY 4.0.
-- [CORU / ReceiptSense](https://huggingface.co/datasets/abdoelsayed/CORU) ([Abdallah et al.](https://arxiv.org/abs/2406.04493)), CC BY 4.0: líneas de fotos de recibos, se usan desde many-ocr-09.
+- [CORU / ReceiptSense](https://huggingface.co/datasets/abdoelsayed/CORU) ([Abdallah et al.](https://arxiv.org/abs/2406.04493)), CC BY 4.0: líneas de fotos de recibos, se usan desde many-ocr-09. Las fotos enteras solo están en experimentos.
 - Textos de [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), CC BY-SA, para generar líneas.
 - [OCRia-nano-1.5](https://huggingface.co/llamaindex/OCRia-nano-1) tiene licencia propia, que permite evaluarlo y publicar los resultados.

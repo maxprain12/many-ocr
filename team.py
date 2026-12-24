@@ -5,20 +5,23 @@ of them wins (minimum risk). How far the readings are from the winner is also ho
   python team.py lines OUT NAME...            line validation, both cuts are the same crop
   python team.py show OUT NAME-NAME...        F1 and paired bootstrap over receipts
   python team.py ms NAME...                   one pinned core, every 8th exam page (times only, nothing is scored)
-NAMES: team (diffusion correctors), plain (the control, same jury), solo (many-ocr-09), solo15 (many-ocr-09, stricter drop); fold, foldplain, fsolo: the same with readers of folded receipts; team+, fold+... vote letter by letter where the four readings clash"""
+NAMES: team (diffusion correctors), plain (the control, same jury), solo (many-ocr-09), solo15 (many-ocr-09, stricter drop); fold, foldplain, fsolo: the same with readers of folded receipts; team+, fold+... vote letter by letter where the four readings clash; team+$: and the sums of the receipt settle doubtful amounts (balance.py)"""
 import json, sys, time
 from multiprocessing import Pool
 
 import numpy as np
 from rapidfuzz.distance import Levenshtein as Lv
 
+import balance
 from cordbig import ROOT, grow, tally
 
 MARGINS = ("-0.08", "-0.12:0"); CUT = {"solo15": -.15}                              # everything else drops below -.2
 # small readers A, E, B, F; big readers of each cut; correctors of each cut. "fold": the four small and the two big also studied folded receipts (fold.py)
 SETS = {"team": ("pb_10", "pf_10", "pb_11", "pf_11", "pb_b", "pf_b", "pb_diff_s0", "pf_diff_s0"), "fold": ("fd_b10", "ff_10", "fd_b11", "ff_11", "fd_bb", "ff_b", "fd_diff_s0", "ff_diff_s0")}
 SETS["mix"] = ("fd_b10", "pf_10", "fd_b11", "pf_11", "fd_bb", "pf_b", "pb_diff_s0", "pf_diff_s0")      # half way: only the first cut, old correctors
-SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"))}; ALONE = {"solo": "team", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain"}
+# "wild": small readers of the first cut and its big one also studied real photographs labelled by the jury itself (wild.py)
+SETS["wild"] = ("wj_b10", "pf_10", "wj_b11", "pf_11", "wj_bb", "pf_b", "fd_diff_s0", "pf_diff_s0")
+SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"))}; ALONE = {"solo": "team", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain"}
 
 
 def settle(L):
@@ -48,7 +51,7 @@ class Team:
         def r(i, v): t = s.m[i](v); return t, float(s.m[i].conf), s.m[i].pr
         L = [r(0, x)] + ([r(1, x2)] if x2 is not None else []); s.lines += 1
         if len(L) == 2 and L[0][0] != L[1][0]: s.more += 1; L += [r(2, x), r(3, x2)]
-        t, s.conf = settle([(a, q) for a, q, _ in L])
+        t, s.conf = settle([(a, q) for a, q, _ in L]); s.alts = sorted({a for a, _, _ in L}) if len(L) == 4 else []
         if s.letters and len(L) == 4: from juror import columns; t = columns([L])[0]
         return t
 
@@ -68,7 +71,7 @@ def make(names):
     def get(n):
         if n not in S: S[n] = sess(n)
         return S[n]
-    return {n: Solo(get, ALONE[n]) if n in ALONE else Team(get, n.rstrip("+"), n.endswith("+")) for n in names}
+    return {n: Solo(get, ALONE[n]) if n in ALONE else Team(get, n.rstrip("+$"), "+" in n) for n in names}
 
 
 def read(im, d, R):
@@ -81,8 +84,8 @@ def read(im, d, R):
         if X[0] is None: continue
         for n, r in R.items():
             t = r(X[0], X[1] if two else None)
-            if r.conf > CUT.get(n, -.2): o[n].append(t)
-    return o
+            if r.conf > CUT.get(n, -.2): o[n].append((t, r.alts) if n.endswith("$") else t)
+    return {n: balance.page(v) if n.endswith("$") else v for n, v in o.items()}
 
 
 def job(a):

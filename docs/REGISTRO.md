@@ -2,6 +2,58 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Qué son las palabras que nadie acierta
+
+Hemos mirado las palabras de los 800 recibos de CORD que no salen en ninguna de las 72 lecturas guardadas, incluidas las que se habrían callado (`miss_look.py`): 1.350 de 19.755, el 6,8 %.
+
+| Qué pasa con ellas | Palabras |
+|---|---|
+| Letras bien, signos o mayúsculas mal | 592 |
+| Letras mal leídas | 363 |
+| Letras bien, pegadas o partidas | 177 |
+| Ninguna caja del detector encima | 113 |
+| Un signo suelto | 49 |
+| Cortadas por el borde de una caja | 40 |
+| Una caja con más de un renglón | 16 |
+
+- **El detector apenas tiene la culpa:** como mucho 169 de las 1.350.
+- **El fallo más repetido del jurado es una coma leída como punto:** 357 palabras, en 136 recibos (`sign_look.py`). PP-OCRv6 small acierta 193 de ellas, así que en más de la mitad la foto sí lo dice; en otras 146 imprime lo mismo que nosotros.
+- **Parte no son fallos de lectura.** En una muestra de 36 hay etiquetas que separan «ITEM: 3» donde el papel no deja hueco, o que callan un signo impreso. No sabemos cuántas son en total.
+
+La primera versión de este recuento culpaba al detector de 599 palabras. Era un error nuestro: medía la caja contra el renglón entero, que a menudo son dos cajas correctas, y no contra la palabra.
+
+**En marcha: fotos reales que nadie nos ha etiquetado** (`wild.py`). El jurado lee 2.412 fotos de recibos de CORU (CC BY 4.0) sin usar sus anotaciones, y las 58.338 líneas de las que está más seguro sirven para enseñar a un solo lector. Hay dos controles, con tres semillas cada uno: no añadir nada, y las mismas líneas con el texto de un único lector en vez del jurado. Un riesgo conocido: en esas fotos apenas hay comas de miles (unas 300 líneas), y podrían empeorar justo el fallo más repetido.
+
+## 24-12-2026 · La suma del recibo decide cifras dudosas
+
+**Funciona, pero hay poco que ganar** (`balance.py`, `sum_look.py`). Cuando las lecturas del jurado chocan en las cifras de un importe, se mira si alguna cuadra con el resto del recibo: una fila de precios que suma otro importe, a + b, a − b, o cantidad por precio. Si la elegida no cuadra con nada y otra sí, se imprime la otra. No hay red ni entrenamiento.
+
+F1 en 800 recibos de validación de CORD, sobre lecturas ya guardadas:
+
+| | Diferencia | Líneas cambiadas |
+|---|---|---|
+| Con las sumas del propio recibo | **+0,080 ± 0,023** | 23: 17 mejor, 2 peor, 4 igual |
+| Control: con los importes de otro recibo | 0,000 ± 0,007 | 2 |
+| Control: cambiar al azar otras tantas | −0,041 ± 0,017 | 21: 2 mejor, 10 peor |
+| Techo: elegir siempre la lectura buena | +0,173 ± 0,031 | 35 |
+
+La señal es real: el 47 % de los importes cuadra con su propio recibo y solo el 9 % con uno ajeno. Pero el jurado choca en cifras en 189 líneas de 800 recibos. Falta comprobarlo sobre many-ocr-11, que ya vota letra a letra, y en SROIE.
+
+## 24-12-2026 · Recibos doblados en el jurado y en el lector rápido: no llegan a versión
+
+**Resultado negativo: ninguno de los dos candidatos cumple el criterio escrito antes de mirar** (ganar por 2,3 errores típicos en CORD). Lectores y correctores nuevos, todos entrenados con recibos doblados, contra los de la versión actual. F1 en validación:
+
+| | 800 recibos de CORD | 60 páginas de SROIE |
+|---|---|---|
+| Jurado completo, contra many-ocr-11 | +0,16 ± 0,15 | −0,05 ± 0,22 |
+| Lector rápido, contra many-ocr-12 | +0,18 ± 0,21 | −0,07 ± 0,22 |
+| Jurado: corrector con difusión, contra el mismo sin ella | +0,05 ± 0,10 | 0,00 ± 0,12 |
+| Lector rápido: con difusión, contra el mismo sin ella | −0,10 ± 0,11 | −0,01 ± 0,16 |
+
+El lector rápido pierde además 1,5 ± 0,8 puntos en líneas sueltas de CORD. La mejora de +0,44 vista en un lector suelto no se nota cuando hay corrector o jurado detrás.
+
+**Los escaneos reales de SROIE por la misma cámara tampoco ayudan:** −0,15 ± 0,08 en CORD contra la perspectiva suave de siempre (dos semillas). Doblar papel queda cerrado como vía.
+
 ## 24-12-2026 · Recibos enteros doblados y fotografiados: enseñan a un lector, el jurado ya lo sabía
 
 **Mejora un lector suelto; en el jurado todavía no se ve** (`fold.py`, `fold_look.py`). Se imprimen 2.600 recibos sintéticos, se pliegan como una hoja en el espacio, se fotografían y los recorta nuestro propio detector: 75.232 líneas. El control son las mismas palabras recortadas de la hoja plana. F1 en 800 recibos de validación de CORD:
@@ -20,7 +72,7 @@ Las tres semillas ganan por separado, y lo que enseña es la foto, no tener más
 
 **En el jurado casi desaparece.** Cambiar la mitad de los lectores de many-ocr-11 por los nuevos da +0,10 ± 0,11 en CORD y −0,28 ± 0,21 en SROIE (validación): un empate. El motivo (`overlap_look.py`): entre el 68 y el 74 % de las palabras que gana cada lector nuevo ya las acertaba el jurado. Con un simple cambio de semilla pasa lo mismo (74 %), así que no es un defecto de estos datos: el jurado ya corrige los fallos sueltos. Y el 9,0 % de las palabras no las acierta ninguna de las 13 lecturas sueltas ni el jurado, que falla el 15,2 % en total.
 
-**En marcha:** el jurado completo y el lector rápido con recibos plegados y correctores nuevos, cada uno contra su versión actual, y los escaneos reales de SROIE pasados por la misma cámara. Todavía no hay versión nueva ni examen.
+**Lo siguiente (ya medido, ver arriba):** el jurado completo y el lector rápido con recibos plegados, y los escaneos reales de SROIE por la misma cámara.
 
 ## 24-12-2026 · many-ocr-12: la 09 en enteros de 8 bits, la más rápida leyendo páginas
 
