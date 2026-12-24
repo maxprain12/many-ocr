@@ -13,6 +13,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
 | **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | **86,4 %** | 77,2 % | 85,2 % | 2,1 |
+| many-ocr-14, la 12 mirando otra vez cada coma (3,44 M) | 86,4 % | 77,1 % | 85,2 % | 2,2 |
 | many-ocr-13, con fotos etiquetadas por nuestro jurado (3,35 M) | 86,2 % | 77,6 % | 84,7 % | 2,1 |
 | many-ocr-09, entrenado con fotos reales y nuestros recortes (3,35 M) | 86,3 % | 76,8 % | 85,4 % | 3,2 |
 | many-ocr-08, corrige las letras dudosas (3,35 M) | 85,4 % | 72,1 % | 85,3 % | 3,2 |
@@ -40,6 +41,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 - La versión 09 usa la misma red que la 08 con mejores datos: fotos reales de recibos (CORU), comas de impresora térmica y recortes de nuestro propio detector. En el examen de líneas gana a la 08 por 0,9 ± 0,4 puntos en SROIE y 4,7 ± 0,9 en CORD. OCRia sigue 9 puntos por delante en CORD.
 - La versión 12 son los pesos de la 09 con los lectores en enteros de 8 bits: acierta lo mismo (diferencias dentro del ruido) y tarda una tercera parte menos por línea. Es más rápida que todos los rivales medidos, a los que no les hemos aplicado los 8 bits.
 - La versión 13 es la red de la 12 entrenada además con recibos doblados y fotos reales que transcribió nuestro jurado. En el examen no mejora con claridad: +0,4 ± 0,8 puntos en CORD y −0,2 ± 0,4 en SROIE. Recomendamos la 12, y la 13 no sale en las gráficas.
+- La versión 14 añade a la 12 una red mínima que vuelve a mirar cada coma o punto entre cifras. En líneas no mejora, y en páginas de CORD la mejora no llega a dos errores típicos (+0,5 ± 0,3). Seguimos recomendando la 12; la 14 no sale en las gráficas.
 - Ocho recibos del examen de SROIE son la misma imagen que uno de entrenamiento. Están dentro de esta tabla, en todas las versiones, y fuera de la de páginas. Sin ellos, many-ocr-09 pasa de 86,3 % a 86,4 % y el orden no cambia.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Esta tabla solo mide leer líneas ya recortadas. Las páginas enteras van aparte, más abajo.
@@ -64,6 +66,8 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 | detector propio + many-ocr-10 | 88,5 | 84,9 | 417 |
 | detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
 | detector propio + many-ocr-12 | 87,9 | 82,7 | **150** |
+| detector propio + many-ocr-15 | 88,6 | 85,3 | 323 |
+| detector propio + many-ocr-14 | 87,9 | 83,2 | 158 |
 | detector propio + many-ocr-13 | 87,7 | 83,5 | 156 |
 | detector propio + many-ocr-08 | 87,3 | 80,9 | 201 |
 | PP-OCRv6 small | 83,7 | 84,6 | 3.235 |
@@ -108,7 +112,15 @@ La suma del recibo sirve para decidir cifras dudosas del jurado (`balance.py`): 
 
 Las etiquetas que pone nuestro jurado a 2.412 fotos reales (`wild.py`) enseñan lo mismo que las de un solo lector, y lo que suman no se distingue del ruido con tres semillas (+0,09 ± 0,07).
 
-**En marcha:** entrenar al lector para que la coma correcta gane al punto equivocado en cada importe (`train3.py --foil sep`), contra el mismo castigo con una cifra cambiada.
+Castigar al lector cuando prefiere el separador equivocado (`train3.py --foil sep`) no mejora sobre el mismo castigo con una cifra cambiada: −0,05 ± 0,09.
+
+Volver a mirar cada coma o punto entre cifras con una red mínima (`eye.py`) suma 0,91 ± 0,13 en páginas de CORD en validación, pero el examen no lo confirma: +0,50 ± 0,29 en la versión 14 y +0,15 ± 0,23 en la 15, que es la 11 con el mismo ojo. En CORD gana lo mismo que dar siempre ventaja a la coma; en SROIE estropea menos.
+
+La coma no se pierde por resolución: la misma red la distingue igual a 32 píxeles que en la foto original (`sign_eye.py`).
+
+Usar las letras claras de un recibo como molde de las dudosas (`glyph.py`) supera a usar las de otro recibo (+0,26 ± 0,11), pero con una fuerza fija no mejora la lectura (+0,09 ± 0,13).
+
+**En marcha:** que una red mínima aprenda cuándo fiarse de esos moldes (`glyph_fit.py`), contra la misma red con moldes de otro recibo.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
@@ -168,6 +180,11 @@ python team.py test results_q8_exam.json solo
 # many-ocr-13: líneas y tiempos por turnos con la 12; las páginas, con OCR_QUANT=q8
 python exam13.py
 python team.py test results_13_exam.json wsolo
+
+# many-ocr-14 y 15: el ojo aprende con recibos sintéticos; páginas con OCR_QUANT=q8
+python sign_eye.py train 6000 && python sign_eye.py fit && python eye.py export
+python exam14.py
+python team.py test results_14_exam.json solo esolo lsolo esoloplain team+ eteam+$
 ```
 
 Otros experimentos, medidos solo en validación:

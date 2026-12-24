@@ -23,7 +23,17 @@ SETS["mix"] = ("fd_b10", "pf_10", "fd_b11", "pf_11", "fd_bb", "pf_b", "pb_diff_s
 SETS["wild"] = ("wj_b10", "pf_10", "wj_b11", "pf_11", "wj_bb", "pf_b", "fd_diff_s0", "pf_diff_s0")
 # "foil": as "wild", trained so that the right separator must beat the wrong one (train3.py --foil sep)
 SETS["foil"] = ("sc_b10", "pf_10", "sc_b11", "pf_11", "sc_bb", "pf_b", "fd_diff_s0", "pf_diff_s0")
-SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"), ("foilplain", "foil"))}; ALONE = {"solo": "team", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain", "csolo": "foil", "csoloplain": "foilplain"}
+SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"), ("foilplain", "foil"))}; ALONE = {"solo": "team", "soloplain": "plain", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain", "csolo": "foil", "csoloplain": "foilplain"}
+
+
+# "e" before a name: the eye (eye.py) looks again at every comma or dot between digits. "lsolo", the control: the readers' own odds plus a constant (chosen on CORD validation)
+LEAN = {"lsolo": 3.}
+
+
+def eyed(get, m, name):
+    """Puts the eye on one member of the jury: its readers are tapped, their network calls stay the same."""
+    from eye import Eye, Tap
+    m.r, m.r2 = Tap(m.r), Tap(m.r2); return Eye(get("eye"), m.r, m.r2, LEAN.get(name))
 
 
 def settle(L):
@@ -44,26 +54,29 @@ class Once:
 
 
 class Team:
-    def __init__(s, get, kind="team", letters=False):
+    def __init__(s, get, kind="team", letters=False, eye=False):
         from correct import Correct
         s.letters = letters; A, E, B, F, b, f, cb, cf = SETS[kind]; b, f = Once(get(b)), Once(get(f)); mk = lambda small, big, c: Correct(get(small), big, get(c), 1)
-        s.m = [mk(A, b, cb), mk(E, f, cf), mk(B, b, cb), mk(F, f, cf)]; s.lines = s.more = 0
+        s.m = [mk(A, b, cb), mk(E, f, cf), mk(B, b, cb), mk(F, f, cf)]; s.lines = s.more = 0; s.eye = eyed(get, s.m[0], "") if eye else None
 
     def __call__(s, x, x2):
+        k = s.m[0].calls
         def r(i, v): t = s.m[i](v); return t, float(s.m[i].conf), s.m[i].pr
         L = [r(0, x)] + ([r(1, x2)] if x2 is not None else []); s.lines += 1
         if len(L) == 2 and L[0][0] != L[1][0]: s.more += 1; L += [r(2, x), r(3, x2)]
         t, s.conf = settle([(a, q) for a, q, _ in L]); s.alts = sorted({a for a, _, _ in L}) if len(L) == 4 else []
         if s.letters and len(L) == 4: from juror import columns; t = columns([L])[0]
+        if s.eye: look = lambda u: s.eye(u, x, s.m[0].calls > k); t = look(t); s.alts = [look(a) for a in s.alts]
         return t
 
 
 class Solo:
-    def __init__(s, get, kind="team"):
+    def __init__(s, get, kind="team", eye=None):
         from correct import Correct
-        k = SETS[kind]; s.m = Correct(get(k[0]), get(k[4]), get(k[6]), 1)
+        k = SETS[kind]; s.m = Correct(get(k[0]), get(k[4]), get(k[6]), 1); s.eye = eyed(get, s.m, eye) if eye else None
 
-    def __call__(s, x, x2=None): t = s.m(x); s.conf = float(s.m.conf); return t
+    def __call__(s, x, x2=None):
+        k = s.m.calls; t = s.m(x); s.conf = float(s.m.conf); return s.eye(t, x, s.m.calls > k) if s.eye else t
 
 
 def make(names):
@@ -73,7 +86,13 @@ def make(names):
     def get(n):
         if n not in S: S[n] = sess(n)
         return S[n]
-    return {n: Solo(get, ALONE[n]) if n in ALONE else Team(get, n.rstrip("+$"), "+" in n) for n in names}
+    def one(n):
+        if n in ALONE: return Solo(get, ALONE[n])
+        e = n[1:]
+        if n[0] in "el" and e in ALONE: return Solo(get, ALONE[e], n)
+        e = e.rstrip("+$")
+        return Team(get, e, "+" in n, True) if n[0] == "e" and e in SETS else Team(get, n.rstrip("+$"), "+" in n)
+    return {n: one(n) for n in names}
 
 
 def read(im, d, R):

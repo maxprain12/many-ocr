@@ -2,6 +2,74 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · many-ocr-14 y 15: mirar otra vez cada coma, y un examen que no lo confirma
+
+**many-ocr-12 y many-ocr-11 siguen siendo las recomendadas.** El fallo más repetido en CORD es una coma de miles leída como punto. Una red de 89.921 números (`eye.py`) vuelve a mirar cada coma o punto que cae entre dos cifras y suma su opinión a la de los lectores. La 14 es la 12 con ese ojo. La 15 es el jurado de la 11 con el ojo y la regla de las sumas. El ojo solo aprende con recibos sintéticos.
+
+**Validación, páginas (F1).** Las dos pasaron el criterio escrito antes de medir el lector completo: 3 errores típicos en CORD y SROIE sin bajar más de 0,3.
+
+| | CORD, 800 recibos | SROIE, 60 |
+|---|---|---|
+| 14 contra 12 | +0,91 ± 0,13 | 0,00 |
+| 15 contra 11 | +0,33 ± 0,11 | 0,00 |
+| Control de la 14: sin red, una ventaja fija a la coma | +0,91 ± 0,15 | −0,20 ± 0,08 |
+| 14 contra ese control | +0,01 ± 0,13 | +0,20 ± 0,08 |
+| 14: corrector con difusión contra el mismo sin ella | +0,15 ± 0,11 | +0,12 ± 0,17 |
+
+**Examen, una sola vez** (`exam14.py`, por turnos con la 12 y la 11):
+
+| | Antes | Con el ojo | Diferencia |
+|---|---|---|---|
+| Páginas CORD, F1, 14 contra 12 | 82,74 | 83,23 | +0,50 ± 0,29 |
+| Páginas SROIE, F1, 14 contra 12 | 87,95 | 87,91 | −0,04 ± 0,01 |
+| Páginas CORD, F1, 15 contra 11 | 85,19 | 85,34 | +0,15 ± 0,23 |
+| Páginas SROIE, F1, 15 contra 11 | 88,60 | 88,56 | −0,04 ± 0,01 |
+| Líneas CORD sin error, 14 contra 12 | 77,24 % | 77,09 % | −0,15 ± 0,27 |
+| Líneas SROIE sin error, 14 contra 12 | 86,43 % | 86,37 % | −0,07 ± 0,05 |
+| ms por línea de recibo | 2,10 | 2,22 | |
+| ms por página, mediana, 14 contra 12 | 156 | 158 | |
+| ms por página, mediana, 15 contra 11 | 315 | 323 | |
+
+- **La mejora en páginas de CORD no llega a dos errores típicos**, y en líneas sueltas no aparece.
+- **En CORD, el ojo gana lo mismo que inclinarse siempre por la coma.** Lo que aporta es estropear menos los recibos con punto: en el examen de SROIE, −0,04 contra −0,16 del control.
+- **Sigue habiendo un canje.** En las páginas de CORD del examen, las comas leídas como punto bajan de 41 a 26, pero los puntos leídos como coma suben de 13 a 31.
+- La mezcla de red y lectores se pensó después de ver un primer resultado en esos mismos 800 recibos.
+
+## 24-12-2026 · La coma sí se ve a 32 píxeles
+
+Quedaba una sospecha: que el rabito de la coma se perdiera al reducir la línea a 32 píxeles, o al recortarle el pie. `sign_eye.py` entrena la misma red con tres vistas del mismo signo, tres semillas cada una.
+
+| Páginas de CORD, validación, F1 | Diferencia |
+|---|---|
+| Foto original contra línea a 32 px | −0,08 ± 0,03 |
+| Línea con pie contra línea sin pie | 0,00 ± 0,03 |
+
+Una segunda prueba, solo de diagnóstico, enseña a la red con signos de CORD y la mide en otros recibos: las tres vistas distinguen coma de punto igual de bien (99,3, 99,2 y 99,2 de área bajo la curva). **Leer más alto no arreglaría este fallo.** La información está en la imagen; falta haber visto comas como esas.
+
+## 24-12-2026 · Castigar la errata no enseña a ver la coma
+
+`train3.py --foil sep` obliga a que el texto correcto gane al mismo texto con un separador cambiado. Tres semillas, 800 recibos de CORD:
+
+| | F1 |
+|---|---|
+| Separador cambiado contra cifra cambiada (control) | −0,05 ± 0,09 |
+| Separador cambiado contra nada | −0,08 ± 0,08 |
+
+Corrige unas 21 palabras de más de 500 y no mejora el total. Se cierra.
+
+## 24-12-2026 · Las letras claras de un recibo como molde de las dudosas
+
+Un recibo sale de una sola impresora. `glyph.py` guarda cómo se ven las letras que el lector da por seguras y compara con ellas las dudosas, sin entrenar nada. El control usa los moldes de otro recibo.
+
+| 800 recibos de CORD, validación | F1 |
+|---|---|
+| Moldes propios contra moldes de otro recibo | +0,26 ± 0,11 |
+| Moldes propios contra no usar moldes | +0,09 ± 0,13 |
+
+El recibo sí dice algo de su propia letra, pero sumarlo con una fuerza fija no mejora la lectura, y en SROIE resta 0,30 ± 0,16.
+
+**En marcha:** que una red de unos 240 números aprenda, con recibos sintéticos, cuándo fiarse del molde (`glyph_fit.py`). El control es la misma red con moldes de otro recibo, tres semillas por bando.
+
 ## 24-12-2026 · many-ocr-13: fotos etiquetadas por nuestro jurado, y un examen que no confirma la mejora
 
 **El examen no confirma la mejora: many-ocr-12 sigue siendo la recomendada.** La 13 es la misma red, con los lectores entrenados también con recibos doblados y con 58.338 líneas de fotos reales que transcribió nuestro propio jurado (`wild.py`). Pasó por poco el criterio escrito antes de mirar y se examinó una sola vez (`exam13.py`), leyendo por turnos con la 12.
@@ -36,7 +104,7 @@ Ninguna diferencia llega a dos errores típicos. CORD apunta a favor y SROIE en 
 
 La regla de las sumas (`balance.py`) gana +0,069 ± 0,020 sobre many-ocr-11 en los 800 recibos de CORD y no cambia nada en las 60 páginas de SROIE. Cumple su criterio, pero es muy poco para gastar un examen: entrará con la próxima versión del jurado.
 
-**En marcha: que el lector distinga la errata de la etiqueta** (`train3.py --foil`). El fallo más repetido sigue siendo una coma leída como punto: 510 palabras de many-ocr-12 en 800 recibos de validación, y 491 con las fotos nuevas. El entrenamiento normal solo premia el texto correcto. Ahora, en cada importe, ese texto tiene que ganar además al mismo texto con un separador cambiado. El control usa las mismas líneas y el mismo castigo, pero con una cifra cambiada. Tres semillas por bando.
+**Lo siguiente (ya medido): que el lector distinga la errata de la etiqueta** (`train3.py --foil`). El fallo más repetido sigue siendo una coma leída como punto: 510 palabras de many-ocr-12 en 800 recibos de validación, y 491 con las fotos nuevas. El entrenamiento normal solo premia el texto correcto. Ahora, en cada importe, ese texto tiene que ganar además al mismo texto con un separador cambiado. El control usa las mismas líneas y el mismo castigo, pero con una cifra cambiada. Tres semillas por bando.
 
 ## 24-12-2026 · Qué son las palabras que nadie acierta
 

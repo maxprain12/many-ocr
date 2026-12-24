@@ -55,7 +55,11 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Usar la suma del recibo para decidir las cifras dudosas del jurado: +0,080 ± 0,023 en validación
 - [x] La misma regla sobre many-ocr-11: +0,069 ± 0,020 en CORD y sin cambios en SROIE (validación); irá en la próxima versión del jurado
 - [x] Fotos reales sin transcribir, etiquetadas por nuestro jurado: el examen no confirma la mejora (many-ocr-13)
-- [ ] La coma leída como punto, el fallo más repetido en CORD: castigar la errata frente a la etiqueta (en marcha)
+- [x] La coma leída como punto: castigar la errata frente a la etiqueta no ayuda (−0,05 ± 0,09 contra su control)
+- [x] Una red mínima que vuelve a mirar cada coma: +0,91 ± 0,13 en validación; el examen no lo confirma (many-ocr-14 y 15)
+- [x] ¿Se pierde la coma a 32 píxeles? No: se distingue igual que en la foto original
+- [x] Las letras claras del recibo como molde de las dudosas, con fuerza fija: el recibo enseña algo, pero la lectura no mejora
+- [ ] Lo mismo, aprendiendo cuándo fiarse del molde (en marcha)
 - [x] many-ocr-09 en INT8: mismo acierto, 2,1 ms por línea y 150 ms por página (many-ocr-12)
 - [ ] Aligerar lo que no son lectores: detector, correctores y recortes
 - [ ] Generador que fabrica más líneas del tipo que más falla
