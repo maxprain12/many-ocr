@@ -114,7 +114,8 @@ if __name__ == "__main__":
         for c in C:
             d, s, b, h, *_ = c.split(",")
             for n, a in ((s, "small"), (b, "big")):
-                if not (ROOT / f"onnx/{n}.onnx").exists(): bench_real.export(n, a)
+                x, k = ROOT / f"onnx/{n}.onnx", ROOT / f"ckpt/{n}.pt"
+                if not x.exists() or (k.exists() and k.stat().st_mtime > x.stat().st_mtime): bench_real.export(n, a)      # never read with the ONNX of older weights
             if h != "vote" and not (ROOT / f"onnx/{h}.onnx").exists(): correct.export(h)
         with Pool(8) as p: R = [x for v in p.imap(ours, [(i, C) for i in range(0, N, STEP)]) for x in v]
         (ROOT / sys.argv[2]).write_text(json.dumps(R, ensure_ascii=False), encoding="utf-8"); print("pages", len(R), "OURSDONE")
