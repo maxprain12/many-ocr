@@ -23,7 +23,7 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Qué esperar.** En 193 fotos de tickets con las que no hemos entrenado, many-ocr-16 consigue 88,4 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados. El informe está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
-**En recibos más variados la distancia crece.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %. La diferencia está en leer, no en encontrar los renglones: el lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3 (`gapwhy.py`, 423 fotos).
+**En recibos más variados la distancia crece.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %. La diferencia está en leer, no en encontrar los renglones: el lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3 (`gapwhy.py`, 423 fotos). Con textos, letras y fotos nuevas, un lector pequeño en pruebas sube 1,1 ± 0,2 en esas 423; aún no está en el paquete.
 
 ![193 fotos, nunca entrenadas](docs/pruebas-fotos.svg)
 

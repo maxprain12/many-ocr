@@ -2,6 +2,24 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Más letras y más textos: el lector pequeño mejora, pero sobre todo por los textos
+
+**Tipografías** (`gfonts.py`, dos semillas). El lector pequeño estudió 100.000 líneas dibujadas con 1.889 archivos de letra abiertos de Google Fonts. El control estudió los mismos textos dibujados con las 105 de Windows. Lector solo, sin segunda mirada ni corrector, en 423 fotos de WildReceipt:
+
+| El lector pequeño además estudia | Textos encontrados | Contra el publicado | Páginas de CORD (800, validación), contra el publicado |
+|---|---|---|---|
+| Nada más (publicado) | 75,5 % | | |
+| Textos nuevos con las letras de siempre | 76,0 % | +0,5 ± 0,2 | +0,2, sin medir su error |
+| Los mismos textos con 1.889 letras | 76,2 % | +0,7 ± 0,2 | +0,4 ± 0,1 |
+| Eso y fotos de CORU sin etiquetar | **76,7 %** | **+1,1 ± 0,2** | **+0,7 ± 0,1** |
+
+- **Las letras nuevas no pasan la prueba que fijamos antes de mirar.** Contra los mismos textos con las letras de siempre ganan +0,19 ± 0,16, y pedíamos dos errores típicos. En tríos de letras sí se ve algo (+0,37 ± 0,08), pero no era la medida elegida.
+- Buena parte de la mejora viene de los textos: direcciones, teléfonos, webs, fechas y productos en mayúsculas.
+- La mezcla de letras, textos y fotos sí pasa el listón para seguir con ella. Recupera algo más de 1 punto; la parte del lector en la distancia con PP-OCRv6 small era de 6,5.
+- Las 423 fotos ya se han mirado muchas veces. Antes de publicar una versión hay que confirmarlo en otras 844 que no hemos usado para elegir.
+
+**En marcha: estudiar lo que se falla** (`hard.py`). Un lector lee 550.000 líneas nuevas y se queda con las que falla por una o dos letras, y con ellas estudia otro. El control estudia el mismo número de líneas, elegidas al azar. También se entrena el lector grande con la mezcla que ha ganado.
+
 ## 24-12-2026 · Lo que nos saca PP-OCRv6 small es leer, no encontrar los renglones; y la difusión que redibuja letras falla
 
 **¿Encontrar o leer?** (`gapwhy.py`). En WildReceipt, PP-OCRv6 small nos sacaba casi 7 puntos. Para saber por qué, cruzamos detectores y lectores en 423 fotos de su lista de entrenamiento, que no habíamos usado para comparar con rivales. Textos anotados que aparecen enteros:
@@ -25,7 +43,7 @@ Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arr
 | Pequeño que además estudió fotos de CORU sin etiquetar | 76,4 % | +0,9 ± 0,2 |
 | Pequeño que además estudió textos con 12 tipografías nuevas | 76,3 % | +0,7 ± 0,2 |
 
-El grande no lee mejor que el pequeño, y dos fuentes de datos que habíamos descartado mirando solo CORD aquí sí ayudan. Son ocho comparaciones a la vez con el pequeño, así que lo tomamos como pista, no como resultado.
+El grande no lee mejor que el pequeño, y dos fuentes de datos que habíamos descartado mirando solo CORD aquí sí ayudan. Son doce comparaciones a la vez con el pequeño publicado, así que lo tomamos como pista, no como resultado.
 
 **La difusión que redibuja la letra pequeña no funciona** (`lens.py`). Una red pequeña vuelve a dibujar cada renglón de menos de 18 píxeles antes de leerlo. Dos semillas:
 
