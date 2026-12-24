@@ -49,7 +49,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Difusión que ve las cuatro lecturas y decide donde chocan. No gana a su control, y las dos redes empeoran CORD
 - [x] Lectores que estudian lo que falla su compañero del jurado: el jurado no cambia (−0,01 ± 0,06)
 - [x] Sombras, manchas, dobleces y letras estrechas o anchas dibujadas línea a línea: no ayudan (−0,02 ± 0,09)
-- [ ] Recibos sintéticos enteros, doblados, fotografiados y recortados por nuestro detector (en marcha)
+- [x] Recibos sintéticos enteros, doblados, fotografiados y recortados por nuestro detector: +0,44 ± 0,09 en un lector suelto (validación)
+- [ ] Lo mismo en el jurado completo y en el lector rápido, con correctores nuevos (en marcha)
+- [ ] Escaneos reales de SROIE por la misma cámara, con pliegues (en marcha)
+- [ ] Usar la suma del recibo para decidir las cifras dudosas del jurado
 - [x] many-ocr-09 en INT8: mismo acierto, 2,1 ms por línea y 150 ms por página (many-ocr-12)
 - [ ] Aligerar lo que no son lectores: detector, correctores y recortes
 - [ ] Generador que fabrica más líneas del tipo que más falla

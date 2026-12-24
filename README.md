@@ -99,7 +99,7 @@ Que un lector estudie lo que falla su compañero del jurado (`train3.py --boost`
 
 Dibujar sombras, arrugas, dobleces y letras estrechas o anchas línea a línea (`scene.py`) no ayuda: −0,02 ± 0,09 en páginas de CORD (validación, tres semillas).
 
-**En marcha:** recibos sintéticos enteros, doblados en tres dimensiones, fotografiados y recortados por nuestro detector (`fold.py`), contra las mismas palabras de la hoja plana.
+Hacerlo con el recibo entero, doblado en tres dimensiones, fotografiado y recortado por nuestro detector (`fold.py`), sí ayuda a un lector suelto: +0,44 ± 0,09 contra las mismas palabras de la hoja plana (validación, tres semillas). Con la mitad del jurado cambiada la mejora no se ve: +0,10 ± 0,11. Todavía no está en ninguna versión.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 

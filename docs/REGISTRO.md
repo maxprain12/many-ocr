@@ -2,6 +2,26 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Recibos enteros doblados y fotografiados: enseñan a un lector, el jurado ya lo sabía
+
+**Mejora un lector suelto; en el jurado todavía no se ve** (`fold.py`, `fold_look.py`). Se imprimen 2.600 recibos sintéticos, se pliegan como una hoja en el espacio, se fotografían y los recorta nuestro propio detector: 75.232 líneas. El control son las mismas palabras recortadas de la hoja plana. F1 en 800 recibos de validación de CORD:
+
+| | Diferencia |
+|---|---|
+| Fotografiado contra plano, 3 semillas (es la que decide) | **+0,44 ± 0,09** |
+| Fotografiado contra no añadir líneas, 3 semillas | **+0,56 ± 0,09** |
+| Plano contra no añadir líneas, 3 semillas | +0,12 ± 0,08 |
+| Además el lector grande, contra plano, 1 semilla | +0,05 ± 0,16 |
+| Los dos lectores nuevos con el corrector viejo, contra many-ocr-09, 1 semilla | +0,50 ± 0,19 |
+
+Las tres semillas ganan por separado, y lo que enseña es la foto, no tener más texto. Doblar cada línea por su cuenta no había servido (−0,02 ± 0,09); esta vez el pliegue, la sombra, los renglones vecinos y el recorte vienen de la misma hoja. No sabemos cuál de esas cosas ayuda.
+
+**Lo que cuesta.** En líneas sueltas de validación pierde 0,67 ± 0,25 en SROIE y 0,69 ± 0,15 en las sintéticas contra el control plano. El lector grande, con una semilla, pierde 1,86 ± 0,81 en líneas de CORD.
+
+**En el jurado casi desaparece.** Cambiar la mitad de los lectores de many-ocr-11 por los nuevos da +0,10 ± 0,11 en CORD y −0,28 ± 0,21 en SROIE (validación): un empate. El motivo (`overlap_look.py`): entre el 68 y el 74 % de las palabras que gana cada lector nuevo ya las acertaba el jurado. Con un simple cambio de semilla pasa lo mismo (74 %), así que no es un defecto de estos datos: el jurado ya corrige los fallos sueltos. Y el 9,0 % de las palabras no las acierta ninguna de las 13 lecturas sueltas ni el jurado, que falla el 15,2 % en total.
+
+**En marcha:** el jurado completo y el lector rápido con recibos plegados y correctores nuevos, cada uno contra su versión actual, y los escaneos reales de SROIE pasados por la misma cámara. Todavía no hay versión nueva ni examen.
+
 ## 24-12-2026 · many-ocr-12: la 09 en enteros de 8 bits, la más rápida leyendo páginas
 
 **Mismo acierto que many-ocr-09 y cerca de un 30 % menos de tiempo.** No se ha entrenado nada: son sus dos lectores con números de 8 bits (`int8.py`). Cumplió por muy poco el criterio escrito antes de mirar la validación, y se ha examinado una sola vez (`q8_exam.py`). La 09 leyó cada línea y cada página por turnos con ella, para que los tiempos se puedan comparar.
@@ -35,7 +55,7 @@ Las diferencias de acierto son ruido: lo que cambia es el tiempo. many-ocr-11 si
 
 En líneas sueltas pierde: −1,50 ± 0,29 en SROIE y −0,51 ± 0,45 en CORD (validación). La luz por separado no llega a dos errores típicos y era una comparación secundaria, así que no la contamos como mejora.
 
-**En marcha: recibos sintéticos enteros, doblados y fotografiados** (`fold.py`). Cambian los datos, no la línea. Se imprime un recibo completo, se pliega como una hoja en el espacio, se le ponen luz, sombras y una mesa debajo, y lo recorta nuestro propio detector. El control son las mismas palabras recortadas de la hoja plana, con tres semillas por bando. Decide el F1 en los mismos 800 recibos de CORD.
+**Lo siguiente (ya medido, ver arriba):** recibos sintéticos enteros, doblados y fotografiados (`fold.py`).
 
 ## 24-12-2026 · Dónde nos gana OCRia, y una comparación que faltaba en páginas
 

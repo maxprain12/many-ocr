@@ -5,7 +5,7 @@ of them wins (minimum risk). How far the readings are from the winner is also ho
   python team.py lines OUT NAME...            line validation, both cuts are the same crop
   python team.py show OUT NAME-NAME...        F1 and paired bootstrap over receipts
   python team.py ms NAME...                   one pinned core, every 8th exam page (times only, nothing is scored)
-NAMES: team (diffusion correctors), plain (the control, same jury), solo (many-ocr-09), solo15 (many-ocr-09, stricter drop); team+ and plain+ vote letter by letter where the four readings clash"""
+NAMES: team (diffusion correctors), plain (the control, same jury), solo (many-ocr-09), solo15 (many-ocr-09, stricter drop); fold, foldplain, fsolo: the same with readers of folded receipts; team+, fold+... vote letter by letter where the four readings clash"""
 import json, sys, time
 from multiprocessing import Pool
 
@@ -14,7 +14,11 @@ from rapidfuzz.distance import Levenshtein as Lv
 
 from cordbig import ROOT, grow, tally
 
-MARGINS = ("-0.08", "-0.12:0"); CUT = {"team": -.2, "plain": -.2, "team+": -.2, "plain+": -.2, "solo": -.2, "solo15": -.15}
+MARGINS = ("-0.08", "-0.12:0"); CUT = {"solo15": -.15}                              # everything else drops below -.2
+# small readers A, E, B, F; big readers of each cut; correctors of each cut. "fold": the four small and the two big also studied folded receipts (fold.py)
+SETS = {"team": ("pb_10", "pf_10", "pb_11", "pf_11", "pb_b", "pf_b", "pb_diff_s0", "pf_diff_s0"), "fold": ("fd_b10", "ff_10", "fd_b11", "ff_11", "fd_bb", "ff_b", "fd_diff_s0", "ff_diff_s0")}
+SETS["mix"] = ("fd_b10", "pf_10", "fd_b11", "pf_11", "fd_bb", "pf_b", "pb_diff_s0", "pf_diff_s0")      # half way: only the first cut, old correctors
+SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"))}; ALONE = {"solo": "team", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain"}
 
 
 def settle(L):
@@ -35,10 +39,10 @@ class Once:
 
 
 class Team:
-    def __init__(s, get, kind="diff", letters=False):
+    def __init__(s, get, kind="team", letters=False):
         from correct import Correct
-        s.letters = letters; b, f = Once(get("pb_b")), Once(get("pf_b")); mk = lambda small, big, c: Correct(get(small), big, get(c), 1)
-        s.m = [mk("pb_10", b, f"pb_{kind}_s0"), mk("pf_10", f, f"pf_{kind}_s0"), mk("pb_11", b, f"pb_{kind}_s0"), mk("pf_11", f, f"pf_{kind}_s0")]; s.lines = s.more = 0
+        s.letters = letters; A, E, B, F, b, f, cb, cf = SETS[kind]; b, f = Once(get(b)), Once(get(f)); mk = lambda small, big, c: Correct(get(small), big, get(c), 1)
+        s.m = [mk(A, b, cb), mk(E, f, cf), mk(B, b, cb), mk(F, f, cf)]; s.lines = s.more = 0
 
     def __call__(s, x, x2):
         def r(i, v): t = s.m[i](v); return t, float(s.m[i].conf), s.m[i].pr
@@ -50,9 +54,9 @@ class Team:
 
 
 class Solo:
-    def __init__(s, get):
+    def __init__(s, get, kind="team"):
         from correct import Correct
-        s.m = Correct(get("pb_10"), get("pb_b"), get("pb_diff_s0"), 1)
+        k = SETS[kind]; s.m = Correct(get(k[0]), get(k[4]), get(k[6]), 1)
 
     def __call__(s, x, x2=None): t = s.m(x); s.conf = float(s.m.conf); return t
 
@@ -64,7 +68,7 @@ def make(names):
     def get(n):
         if n not in S: S[n] = sess(n)
         return S[n]
-    return {n: Solo(get) if n.startswith("solo") else Team(get, "plain" if n.startswith("plain") else "diff", n.endswith("+")) for n in names}
+    return {n: Solo(get, ALONE[n]) if n in ALONE else Team(get, n.rstrip("+"), n.endswith("+")) for n in names}
 
 
 def read(im, d, R):
@@ -77,7 +81,7 @@ def read(im, d, R):
         if X[0] is None: continue
         for n, r in R.items():
             t = r(X[0], X[1] if two else None)
-            if r.conf > CUT[n]: o[n].append(t)
+            if r.conf > CUT.get(n, -.2): o[n].append(t)
     return o
 
 

@@ -1,9 +1,10 @@
 """H77: WHOLE synthetic receipts, printed, folded in three dimensions, photographed and cut by OUR detector. Until now synthetic lines were bent one by one
 (scene.py, no gain); here the fold, the shadow and the neighbours belong to the paper, and the crop is the one the detector really makes.
   python fold.py build [PAGES]    data/fold.npz (the photograph) and data/fold_flat.npz (the control: THE SAME words, cut from the flat page)
+  FOLD_NAME=foldfoot FOLD_M=-0.12:0   the same photographs with another cut (the second member of the jury); only the photograph is saved
   python fold.py sample           fold_pages.png and fold_sample.png (left photograph, right control)
 Texts come from receipts.py, with its training fonts and documents. No CORD image or label is used."""
-import random, sys
+import os, random, sys
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -12,6 +13,8 @@ import numpy as np
 
 from data import D, H, LMAX, STOI, WMAX, corpus, fonts
 from pboxes import strip
+
+NAME, M = os.environ.get("FOLD_NAME", "fold"), os.environ.get("FOLD_M", "-0.08")
 
 
 def page(r, docs, fs, mono):
@@ -107,7 +110,7 @@ def job(a):
             j = np.flatnonzero(k); j = j[np.argsort(at[j])]; t = " ".join(T[m] for m in j)
             if len(t) > LMAX: continue
             x0, y0, x1, y1 = B[j, 0].min(), B[j, 1].min(), B[j, 2].max(), B[j, 3].max(); g = n.uniform(-1, 5, 4); y0, y1, x0, x1 = (max(0, int(round(e))) for e in (y0 - g[0], y1 + g[1], x0 - g[2], x1 + g[3]))
-            p, f = strip(cut(x, grow(b, "-0.08"))), strip(im[y0:y1, x0:x1])
+            p, f = strip(cut(x, grow(b, M))), strip(im[y0:y1, x0:x1])
             if p and f and p[1] >= 4 * len(t): O.append((p, f, t)); c[2] += 1
     return O, V, c
 
@@ -123,5 +126,5 @@ if __name__ == "__main__":
         cv2.imwrite("fold_pages.png", np.hstack(S)); k = np.random.default_rng(0).permutation(len(O))[:24]; cv2.imwrite("fold_sample.png", np.vstack([np.hstack([np.pad(v[0], 3) for v in O[i][:2]]) for i in k])); [print(O[i][2]) for i in k]; sys.exit()
     Y = np.zeros((len(O), LMAX), np.uint8)
     for i, o in enumerate(O): Y[i, :len(o[2])] = [STOI[ch] for ch in o[2]]
-    for j, name in enumerate(("fold", "fold_flat")): np.savez(D / f"{name}.npz", X=np.stack([o[j][0] for o in O]), W=np.array([o[j][1] for o in O], np.int16), Y=Y, L=np.array([len(o[2]) for o in O], np.uint8))
+    for j, name in enumerate(("fold", "fold_flat") if NAME == "fold" else (NAME,)): np.savez(D / f"{name}.npz", X=np.stack([o[j][0] for o in O]), W=np.array([o[j][1] for o in O], np.int16), Y=Y, L=np.array([len(o[2]) for o in O], np.uint8))
     print("FOLDDONE", len(O))

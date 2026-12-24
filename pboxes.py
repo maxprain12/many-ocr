@@ -1,6 +1,7 @@
 """H53: teach the reader the cuts that OUR detector really makes, instead of the ideal ones of the labels.
   python pboxes.py build       data/pbox.npz (cuts of det2, margin -0.08) and data/pbox_ctrl.npz (THE SAME lines of the same pages, cut by the label)
   python pboxes.py sample      pbox_sample.png: left the detector's cut, right the control
+PBOX_BEND=fold (H79): the two photographs are taken by the camera of fold.py, with creases, curl and shadows in three dimensions.
 SROIE train pages 0-565 only (the validation pages are the last 60): each page once as scanned and twice bent into a photograph. No CORD."""
 import os, random, sys
 from multiprocessing import Pool
@@ -11,11 +12,13 @@ from data import D, H, LMAX, ROOT, STOI, WMAX
 
 PAGES, SHOTS = 566, 3
 M, NAME = os.environ.get("PBOX_M", "-0.08"), os.environ.get("PBOX_NAME", "pbox")        # M = both sides or TOP:BOTTOM (cordbig.grow)
+FOLD = os.environ.get("PBOX_BEND") == "fold"
 
 
 def bend(r, n, im, Q):
     """Perspective, tilt, uneven light, blur, grain and JPEG on the whole page, at about the same letter size."""
     import cv2
+    if FOLD: from fold import shoot; x, q = shoot(r, n, im, np.concatenate([Q.min(1), Q.max(1)], 1)); return x, q.astype(np.float32)
     h, w = im.shape; z = r.uniform(.65, 1.1); a = np.radians(r.gauss(0, 2.5)); R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]) * z
     f = np.float32([[0, 0], [w, 0], [w, h], [0, h]]); g = f @ R.T + n.uniform(-.045, .045, (4, 2)) * [w, min(h, 1.5 * w)] * z; g -= g.min(0) - n.uniform(5, 60, 2); W2, H2 = (int(v) + r.randint(5, 60) for v in g.max(0))
     T = cv2.getPerspectiveTransform(f, g.astype(np.float32)); src = cv2.GaussianBlur(im, (0, 0), .45 / z) if z < .8 else im; o = lambda v: cv2.warpPerspective(v, T, (W2, H2), flags=cv2.INTER_LINEAR).astype(np.float32)
@@ -78,7 +81,7 @@ if __name__ == "__main__":
     O = [o for r in R for o in r[0]]; print("lines", sum(r[1][0] for r in R), "with one box of ours", len(O), flush=True)
     if sys.argv[1] == "sample":
         import cv2
-        k = np.random.default_rng(0).permutation(len(O))[:26]; cv2.imwrite("pbox_sample.png", np.vstack([np.hstack([np.pad(v[0], 3) for v in O[i][:2]]) for i in k])); [print(O[i][3]) for i in k]; sys.exit()
+        k = np.random.default_rng(0).permutation(len(O))[:26]; cv2.imwrite(f"{NAME}_sample.png", np.vstack([np.hstack([np.pad(v[0], 3) for v in O[i][:2]]) for i in k])); [print(O[i][3]) for i in k]; sys.exit()
     # SROIE labels are all capitals: the same rule as real32.py, decided once per line on the label's cut of the scan
     import torch
     from bench import text
