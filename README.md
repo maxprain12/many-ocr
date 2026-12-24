@@ -153,7 +153,9 @@ Enseñar comas de fotos reales a la red que las vuelve a mirar (`eye_real.py`) h
 
 **Una impresora térmica simulada punto a punto** (`printer.py`): −0,21 ± 0,14 en CORD contra los mismos textos con letra normal, y −0,32 ± 0,07 en los tickets españoles generados. En el único ticket real acierta algún importe más, pero un ticket no decide. No entra.
 
-**Quedarse con lo ganado en fotos movidas sin perder en las limpias** (`blend.py`): en marcha. Una vía promedia los pesos de los lectores viejos y nuevos, sin entrenar; la otra entrena con la foto estropeada mientras el lector publicado marca la respuesta sobre la limpia.
+**Quedarse con lo ganado en fotos movidas sin perder en las limpias** (`blend.py`): mezclar los pesos viejos con un 75 % de los nuevos da +1,6 ± 0,3 en fotos estropeadas y no baja más de 0,25 en las limpias. Como no era la mezcla elegida de antemano, se está confirmando con semillas nuevas antes de publicarla. Entrenar con el lector publicado de guía no aporta nada (0,00 ± 0,14).
+
+**Un lector que se ajusta a cada recibo antes de leerlo** (`norm_page.py`), sin entrenar: +2,9 ± 0,8 en fotos movidas, pero −0,7 ± 0,2 en las fotos nuevas tal cual. No entra.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 

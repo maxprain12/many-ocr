@@ -21,15 +21,19 @@ def folder(n, swap):
 def blend(o, a, b, t): subprocess.run(PY + ["blend.py", "make", o, a, b, str(t)], check=True)
 
 
-if sys.argv[1] == "blends":
-    folder("now", {})
-    for t in (25, 50, 75):
-        S = {k: f"mx{t}{v}" for k, v in OLD.items()}
-        for k in OLD: blend(S[k], OLD[k], NEW[k], t / 100)
-        onnx(S.values()); folder(f"mx{t}", S)
-    folder("mxjury", dict(read_b=NEW["read_b"], read_d=NEW["read_d"]))
-else:
-    blend("mold", "pb_10", "pb_11", .5); onnx(["mold", "kc_10", "kc_11", "kw_10", "kw_11"]); folder("mold", dict(read_a="mold"))
-    for s in ("10", "11"):
-        for n, v in (("old", f"pb_{s}"), ("hz", f"hz_{s}"), ("mx50s", f"mx50pb_{s}"), ("kc", f"kc_{s}"), ("kw", f"kw_{s}")): folder(f"{n}_{s}", dict(read_a=v))
-print("V36PREP", sys.argv[1])
+def main():
+    if sys.argv[1] == "blends":
+        folder("now", {})
+        for t in (25, 50, 75):
+            S = {k: f"mx{t}{v}" for k, v in OLD.items()}
+            for k in OLD: blend(S[k], OLD[k], NEW[k], t / 100)
+            onnx(S.values()); folder(f"mx{t}", S)
+        folder("mxjury", dict(read_b=NEW["read_b"], read_d=NEW["read_d"]))
+    else:
+        blend("mold", "pb_10", "pb_11", .5); onnx(["mold", "kc_10", "kc_11", "kw_10", "kw_11"]); folder("mold", dict(read_a="mold"))
+        for s in ("10", "11"):
+            for n, v in (("old", f"pb_{s}"), ("hz", f"hz_{s}"), ("mx50s", f"mx50pb_{s}"), ("kc", f"kc_{s}"), ("kw", f"kw_{s}")): folder(f"{n}_{s}", dict(read_a=v))
+    print("V36PREP", sys.argv[1])
+
+
+if __name__ == "__main__": main()

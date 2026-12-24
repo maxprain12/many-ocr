@@ -73,7 +73,8 @@
  "table_srd": "| 193 fotos nunca vistas | Palabras, F1 | Importes, F1 | Segundos por foto |\n|---|---|---|---|\n| many-ocr-11 | 88,5 | 95,2 | 0,21 |\n| many-ocr-12 | 87,3 | 95,1 | 0,13 |\n| PP-OCRv6 small | 90,1 | 95,9 | 1,58 |\n| PP-OCRv6 tiny | 84,6 | 95,3 | 0,27 |\n| Tesseract 5 | 66,2 | 62,8 | 0,10 |",
  "readme_field": "**Qué esperar.** En 193 fotos de tickets que ninguna versión había visto, many-ocr-11 consigue 88,5 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados.",
  "next": [
-  "**Quedarse con lo ganado en fotos movidas sin perder en las limpias** (`blend.py`): en marcha. Una vía promedia los pesos de los lectores viejos y nuevos, sin entrenar; la otra entrena con la foto estropeada mientras el lector publicado marca la respuesta sobre la limpia.",
+  "**Quedarse con lo ganado en fotos movidas sin perder en las limpias** (`blend.py`): mezclar los pesos viejos con un 75 % de los nuevos da +1,6 ± 0,3 en fotos estropeadas y no baja más de 0,25 en las limpias. Como no era la mezcla elegida de antemano, se está confirmando con semillas nuevas antes de publicarla. Entrenar con el lector publicado de guía no aporta nada (0,00 ± 0,14).",
+  "**Un lector que se ajusta a cada recibo antes de leerlo** (`norm_page.py`), sin entrenar: +2,9 ± 0,8 en fotos movidas, pero −0,7 ± 0,2 en las fotos nuevas tal cual. No entra.",
   "**Tickets españoles reales.** Hacen falta al menos 50 fotos para saber si sirve aquí. Las tuyas valdrían, sin subirlas a GitHub.",
   "**Linux y Mac.** El paquete solo está probado en Windows 11."
  ]

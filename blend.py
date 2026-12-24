@@ -13,6 +13,10 @@ H100. The answer is the half and half (mx50); 25 and 75 are only there to see th
   mxjury (old first pair, shaken second pair, called only if the first two differ) must pass the same bar; only the accurate mode changes.
 H101. DECIDES: clean - worn on CORD 800 + wear2 (mean of both) at 2 standard errors. USEFUL: clean - shake on CORD 800 at 2, losing less than 1 point on wear2.
   ADOPT: the bar of H100, then the big readers and the second cut are trained too before any exam.
+CONFIRMATION (v37), written 24-12 before training. mx75 passed that bar in both modes, but 75 was not the share chosen beforehand. So: six new shaken readers with
+  other seeds (hz_12, hz_13, hy_12, hy_13, hz12_b, hy12_b), 75 % of them + 25 % of the published ones = cf75; cfjury = published + hz_13, hy_13 as second pair.
+  cf75 passes the bar in both modes -> cf75 (not mx75, whose numbers were seen first) takes the ONE exam as many-ocr-16. If not, mxjury takes it.
+  Errors now count receipts, not pictures, on wear2. Limit: new seeds, same validation pages.
 If H100 and H101 both fail, no more wear at the same dose: next is a detector of bad pictures that chooses the reader."""
 import json, runpy, sys
 from multiprocessing import Pool
@@ -21,6 +25,12 @@ from pathlib import Path
 import numpy as np
 
 KINDS = ("shake", "blur", "half size", "third size")
+
+
+def by_receipt(P, v):
+    """Counts per page -> per receipt: several pictures of one receipt are not independent, so the bootstrap draws receipts."""
+    if P[0]["set"] != "wear2": return v
+    k = {}; i = np.array([k.setdefault(r["file"], len(k)) for r in P]); o = np.zeros((len(k), v.shape[1])); np.add.at(o, i, v); return o
 
 
 def job(a):
@@ -61,9 +71,9 @@ if __name__ == "__main__":
             for k in N: n = k.split("|")[0]; A.setdefault(n[:-3] if n[-3:] in ("_10", "_11") else n, []).append(k)
             if base not in A: continue
             for g, ok in G.items():
-                P = [r for r in Q if ok(r)]; u = (lambda x: [w.upper() for w in x]) if g == "sroie60" else (lambda x: x); W = [u(r["words"]) for r in P]; b = np.random.default_rng(0).integers(0, len(P), (4000, len(P))); V = {}
+                P = [r for r in Q if ok(r)]; u = (lambda x: [w.upper() for w in x]) if g == "sroie60" else (lambda x: x); W = [u(r["words"]) for r in P]; n_ = len({r["file"] for r in P}) if P[0]["set"] == "wear2" else len(P); b = np.random.default_rng(0).integers(0, n_, (4000, n_)); V = {}
                 for n, ks in A.items():
-                    s = [score(W, [u(r["read"][k]) for r in P]) for k in ks]; c = [score(W, [u(r["read"][k]) for r in P], MONEY) for k in ks]
+                    s = [by_receipt(P, score(W, [u(r["read"][k]) for r in P])) for k in ks]; c = [score(W, [u(r["read"][k]) for r in P], MONEY) for k in ks]
                     V[n] = (np.mean([f1(x) for x in s]), np.mean([f1(x, b) for x in s], 0), np.mean([f1(x) for x in c])); keep[m, g, n] = V[n]
                 print(f"{m:9s}{g:11s}{len(P):4d}  " + "  ".join(f"{n} {v[0]:.2f}" + ("" if n == base else f" ({v[0] - V[base][0]:+.2f}+-{(v[1] - V[base][1]).std():.2f})") + f" [{v[2]:.1f}]" for n, v in V.items()))
             for a, b in (("mx50s", "mold"), ("mx50s", "hz"), ("kc", "kw"), ("kc", "hz"), ("kw", "hz"), ("kc", "mx50s")):

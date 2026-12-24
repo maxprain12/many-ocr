@@ -2,6 +2,28 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Mezclar lectores viejos y nuevos, sin entrenar
+
+Los lectores que estudiaron fotos movidas ganaban en ellas y perdían en las limpias. Había tres formas de quedarse con lo bueno de los dos (`blend.py`), con el mismo listón, escrito antes de mirar: ganar por 3 errores típicos en fotos estropeadas y no bajar más de 0,3 en ningún juego limpio.
+
+| Diferencia con los lectores publicados, F1 | Fotos estropeadas (256) | Fotos nuevas (193) | CORD, validación (800) | SROIE, validación (60) | ¿Pasa? |
+|---|---|---|---|---|---|
+| Nuevos solo de segunda pareja, modo preciso | +0,65 ± 0,13 | −0,02 | −0,09 | −0,24 | Sí |
+| Mezcla al 50 %, modo preciso | +1,11 ± 0,29 | −0,04 | −0,18 | −0,27 | Sí |
+| Mezcla al 50 %, modo rápido | +0,76 ± 0,35 | −0,19 | −0,01 | −0,13 | No |
+| Mezcla al 75 %, modo preciso | +1,63 ± 0,27 | −0,14 | −0,25 | −0,21 | Por confirmar |
+| Mezcla al 75 %, modo rápido | +1,47 ± 0,29 | −0,19 | −0,20 | −0,12 | Por confirmar |
+
+La mezcla es una línea recta entre los pesos viejos y los nuevos. No es el simple hecho de promediar: dos semillas de la receta vieja promediadas dan −0,10 ± 0,12 en las fotos estropeadas.
+
+La del 75 % es la mejor, pero habíamos dicho que decidía la del 50 % y que las otras solo enseñaban la pendiente. Elegirla ahora sería elegir por el resultado. Por eso se repite con seis lectores nuevos, de otras semillas, y hasta entonces **no hay versión nueva** ni se gasta el examen. Límite de esa prueba: cambian las semillas, no las fotos de validación.
+
+**Estudiar la línea estropeada con el lector publicado de guía.** Que la guía vea la línea limpia no aporta nada frente a que vea la estropeada: 0,00 ± 0,14 de media entre CORD y fotos estropeadas, con dos semillas. Se cierra.
+
+**Un lector que se ajusta a cada recibo antes de leerlo** (`norm_page.py`), sin entrenar. Las estadísticas internas del lector pequeño se acercan un 20 % a las de la página que tiene delante. Usar las del propio recibo es mucho mejor que usar las de otro (+2,35 ± 0,24), pero sobre todo porque las de otro estropean la lectura. Frente a no tocar nada empata: −0,03 ± 0,18 de media entre CORD y fotos estropeadas. Ayuda en las movidas (+2,9 ± 0,8) y resta en las fotos nuevas (−0,7 ± 0,2), en SROIE (−0,6 ± 0,2) y en las borrosas o pequeñas. No entra.
+
+Corrección en la forma de medir: las 256 fotos estropeadas son 64 recibos con cuatro daños cada uno. Desde ahora el error cuenta recibos, no fotos. Los márgenes ya publicados apenas cambian (0,01 a 0,06 en el conjunto).
+
 ## 24-12-2026 · Fotos movidas: se gana ahí y se pierde en las limpias
 
 La prueba de campo dijo dónde perdemos más contra PP-OCRv6 small: fotos movidas, borrosas y con pocos píxeles. Los seis lectores repasaron una vez con el 40 % de las líneas estropeadas así (`shake.py`). El control son los lectores publicados, con los mismos datos y las mismas semillas.
