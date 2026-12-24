@@ -2,6 +2,41 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · many-ocr-12: la 09 en enteros de 8 bits, la más rápida leyendo páginas
+
+**Mismo acierto que many-ocr-09 y cerca de un 30 % menos de tiempo.** No se ha entrenado nada: son sus dos lectores con números de 8 bits (`int8.py`). Cumplió por muy poco el criterio escrito antes de mirar la validación, y se ha examinado una sola vez (`q8_exam.py`). La 09 leyó cada línea y cada página por turnos con ella, para que los tiempos se puedan comparar.
+
+| Examen | many-ocr-09 | many-ocr-12 | Diferencia de acierto |
+|---|---|---|---|
+| Líneas SROIE sin error | 86,27 % | 86,43 % | +0,17 ± 0,18 |
+| Líneas CORD sin error | 76,78 % | 77,24 % | +0,46 ± 0,48 |
+| Líneas sintéticas sin error | 85,40 % | 85,25 % | −0,15 ± 0,24 |
+| Páginas SROIE, F1 | 87,86 | 87,95 | +0,09 ± 0,05 |
+| Páginas CORD, F1 | 82,61 | 82,74 | +0,13 ± 0,31 |
+| ms por línea de recibo | 3,23 | **2,14** | |
+| ms por página (mediana de 58) | 208 | **150** | |
+
+Las diferencias de acierto son ruido: lo que cambia es el tiempo. many-ocr-11 sigue acertando más en páginas (+0,65 en SROIE y +2,45 en CORD), pero tarda el doble.
+
+**Dónde queda.** Ningún rival de los que hemos medido es a la vez igual de preciso y más rápido, ni en líneas ni en páginas: many-ocr-12 es más rápida que todos ellos. No es la más precisa: en líneas, OCRia-nano-1.5 acierta más en CORD (85,8 %) y en las sintéticas (87,0 %), con 3,4 y 4,8 ms.
+
+**Lo que esto no dice.** A los rivales no les hemos aplicado los 8 bits, y OCRia no tiene tiempo por página medido. La difusión no tiene mérito: el corrector acierta lo mismo entrenado sin ella.
+
+## 24-12-2026 · Sombras, arrugas y dobleces dibujados línea a línea: no ayudan
+
+**Resultado negativo** (`scene.py`, `scene_look.py`). La mitad de las líneas de entrenamiento llevaban bordes de sombra, manchas, arrugas, dobleces y letras más estrechas o anchas. F1 en 800 recibos de validación de CORD, contra el mismo entrenamiento sin esos efectos:
+
+| | Diferencia |
+|---|---|
+| Todo, lector pequeño, 3 semillas (es la que decide) | −0,02 ± 0,09 |
+| Solo la luz, 2 semillas | +0,18 ± 0,10 |
+| Solo la forma, 2 semillas | −0,15 ± 0,09 |
+| Además el lector grande, 1 semilla | −0,45 ± 0,12 |
+
+En líneas sueltas pierde: −1,50 ± 0,29 en SROIE y −0,51 ± 0,45 en CORD (validación). La luz por separado no llega a dos errores típicos y era una comparación secundaria, así que no la contamos como mejora.
+
+**En marcha: recibos sintéticos enteros, doblados y fotografiados** (`fold.py`). Cambian los datos, no la línea. Se imprime un recibo completo, se pliega como una hoja en el espacio, se le ponen luz, sombras y una mesa debajo, y lo recorta nuestro propio detector. El control son las mismas palabras recortadas de la hoja plana, con tres semillas por bando. Decide el F1 en los mismos 800 recibos de CORD.
+
 ## 24-12-2026 · Dónde nos gana OCRia, y una comparación que faltaba en páginas
 
 OCRia-nano-1.5 lee mejor que nosotros las líneas de CORD. Hemos buscado por qué, siempre en validación.
@@ -29,7 +64,7 @@ OCRia-nano-1.5 lee mejor que nosotros las líneas de CORD. Hemos buscado por qu�
 
 many-ocr-11 gana por 1,84 ± 0,59, pero **gana por callar, no por leer mejor**. Si OCRia imprime solo los renglones que many-ocr-09 se atreve a imprimir, sube a 90,1 y nos supera por 3,38 ± 0,46 (761 recibos). En los recibos escaneados de SROIE va delante many-ocr-11, 91,2 frente a 85,1, aunque nuestros modelos entrenaron con otros recibos de SROIE. No hemos medido el detector propio de OCRia ni su tiempo por página.
 
-**En marcha: enseñar al lector lo que le pasa a un recibo fotografiado** (`scene.py`). En la mitad de las líneas de entrenamiento aparecen bordes de sombra, manchas, arrugas, dobleces y letras más estrechas o más anchas. El control es el mismo entrenamiento sin esos efectos, con las mismas tres semillas. Otras dos versiones separan la luz de la forma. Los efectos se eligieron mirando 100 recibos de validación; deciden otros 800.
+**Lo siguiente (ya medido, ver arriba): enseñar al lector lo que le pasa a un recibo fotografiado** (`scene.py`). En la mitad de las líneas de entrenamiento aparecen bordes de sombra, manchas, arrugas, dobleces y letras más estrechas o más anchas. El control es el mismo entrenamiento sin esos efectos, con las mismas tres semillas. Otras dos versiones separan la luz de la forma. Los efectos se eligieron mirando 100 recibos de validación; deciden otros 800.
 
 ## 24-12-2026 · many-ocr-09 en enteros de 8 bits: más rápido, todavía sin examen
 

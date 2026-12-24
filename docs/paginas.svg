@@ -13,7 +13,8 @@
 <text x="379.3" y="413" font-size="12" text-anchor="middle" fill="#555">2</text>
 <text x="480.0" y="413" font-size="12" text-anchor="middle" fill="#555">5</text>
 <text x="265.0" y="433" font-size="12" text-anchor="middle" fill="#555">segundos por página, mediana (escala logarítmica)</text>
-<circle cx="174.4" cy="121.1" r="7" fill="#1f6f6b"/><text x="185.4" y="111.1" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-11 88,6</text>
+<circle cx="94.6" cy="124.7" r="7" fill="#1f6f6b"/><text x="105.6" y="110.7" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-12 87,9</text>
+<circle cx="174.4" cy="121.1" r="7" fill="#1f6f6b"/><text x="185.4" y="89.1" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-11 88,6</text>
 <circle cx="207.0" cy="121.8" r="5" fill="#1f6f6b"/><text x="218.0" y="129.8" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-10 88,5</text>
 <circle cx="130.5" cy="125.2" r="5" fill="#1f6f6b"/><text x="141.5" y="145.2" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-09 87,9</text>
 <circle cx="126.7" cy="128.5" r="5" fill="#1f6f6b"/><text x="137.7" y="160.5" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-08 87,3</text>
@@ -34,7 +35,8 @@
 <text x="869.3" y="413" font-size="12" text-anchor="middle" fill="#555">2</text>
 <text x="970.0" y="413" font-size="12" text-anchor="middle" fill="#555">5</text>
 <text x="755.0" y="433" font-size="12" text-anchor="middle" fill="#555">segundos por página, mediana (escala logarítmica)</text>
-<circle cx="664.4" cy="140.3" r="7" fill="#1f6f6b"/><text x="675.4" y="130.3" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-11 85,2</text>
+<circle cx="584.6" cy="154.1" r="7" fill="#1f6f6b"/><text x="595.6" y="122.1" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-12 82,7</text>
+<circle cx="664.4" cy="140.3" r="7" fill="#1f6f6b"/><text x="675.4" y="86.3" font-size="13" text-anchor="start" fill="#1f6f6b" font-weight="700">many-ocr-11 85,2</text>
 <circle cx="697.0" cy="142.0" r="5" fill="#1f6f6b"/><text x="708.0" y="150.0" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-10 84,9</text>
 <circle cx="620.5" cy="154.8" r="5" fill="#1f6f6b"/><text x="631.5" y="174.8" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-09 82,6</text>
 <circle cx="616.7" cy="164.5" r="5" fill="#1f6f6b"/><text x="627.7" y="196.5" font-size="13" text-anchor="start" fill="#1f6f6b">many-ocr-08 80,9</text>

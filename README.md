@@ -12,7 +12,8 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
-| **many-ocr-09, entrenado con fotos reales y nuestros recortes** (3,35 M) | **86,3 %** | 76,8 % | 85,4 % | 3,2 |
+| **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | **86,4 %** | 77,2 % | 85,2 % | 2,1 |
+| many-ocr-09, entrenado con fotos reales y nuestros recortes (3,35 M) | 86,3 % | 76,8 % | 85,4 % | 3,2 |
 | many-ocr-08, corrige las letras dudosas (3,35 M) | 85,4 % | 72,1 % | 85,3 % | 3,2 |
 | many-ocr-07, decide letra a letra (2,35 M) | 83,4 % | 69,8 % | 87,0 % | 2,8 |
 | many-ocr-06, el grande si hay duda (2,35 M) | 82,3 % | 68,3 % | 85,1 % | 3,1 |
@@ -36,6 +37,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 - La versión 07 alinea las dos lecturas y decide cada desacuerdo por separado, con un lector pequeño entrenado más tiempo. En el examen gana a la 06 por 1,1 ± 0,4 puntos en SROIE y 1,5 ± 0,8 en CORD. En SROIE supera a PP-OCRv5 por 1,7 ± 0,7 y tarda ocho veces menos; en CORD pierde contra OCRia por 16.
 - La versión 08 añade una red que corrige solo las letras dudosas. En el examen gana a la 07 por 2,0 ± 0,4 puntos en SROIE y 2,2 ± 0,7 en CORD, pero **pierde 1,7 en líneas generales**: solo ha visto recibos al entrenar. Para textos que no sean recibos es mejor la 07.
 - La versión 09 usa la misma red que la 08 con mejores datos: fotos reales de recibos (CORU), comas de impresora térmica y recortes de nuestro propio detector. En el examen de líneas gana a la 08 por 0,9 ± 0,4 puntos en SROIE y 4,7 ± 0,9 en CORD. OCRia sigue 9 puntos por delante en CORD.
+- La versión 12 son los pesos de la 09 con los lectores en enteros de 8 bits: acierta lo mismo (diferencias dentro del ruido) y tarda una tercera parte menos por línea. Es más rápida que todos los rivales medidos, a los que no les hemos aplicado los 8 bits.
 - Ocho recibos del examen de SROIE son la misma imagen que uno de entrenamiento. Están dentro de esta tabla, en todas las versiones, y fuera de la de páginas. Sin ellos, many-ocr-09 pasa de 86,3 % a 86,4 % y el orden no cambia.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Esta tabla solo mide leer líneas ya recortadas. Las páginas enteras van aparte, más abajo.
@@ -59,7 +61,8 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 | **detector propio + many-ocr-11** | **88,6** | **85,2** | 310 |
 | detector propio + many-ocr-10 | 88,5 | 84,9 | 417 |
 | detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
-| detector propio + many-ocr-08 | 87,3 | 80,9 | **201** |
+| detector propio + many-ocr-12 | 87,9 | 82,7 | **150** |
+| detector propio + many-ocr-08 | 87,3 | 80,9 | 201 |
 | PP-OCRv6 small | 83,7 | 84,6 | 3.235 |
 | PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
 | Tesseract 5 | 70,1 | 45,7 | 232 |
@@ -94,7 +97,9 @@ Una red con difusión que ve las cuatro lecturas y decide donde chocan (`juror.p
 
 Que un lector estudie lo que falla su compañero del jurado (`train3.py --boost`) no cambia el jurado: −0,01 ± 0,06.
 
-**En marcha:** enseñar al lector sombras, manchas, dobleces y letras estrechas o anchas (`scene.py`), que es donde más nos gana OCRia, contra el mismo entrenamiento sin ellas.
+Dibujar sombras, arrugas, dobleces y letras estrechas o anchas línea a línea (`scene.py`) no ayuda: −0,02 ± 0,09 en páginas de CORD (validación, tres semillas).
+
+**En marcha:** recibos sintéticos enteros, doblados en tres dimensiones, fotografiados y recortados por nuestro detector (`fold.py`), contra las mismas palabras de la hoja plana.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
@@ -146,6 +151,10 @@ python team.py test results_team_exam.json team solo         # examen de página
 python int8.py make pb_10 pb_11 pf_10 pf_11 pb_b:big pf_b:big
 python team.py test results_team11_exam.json team+
 python team.py ms team+
+
+# many-ocr-12: la 09 con esos lectores en INT8. Líneas y tiempos; las páginas, con OCR_QUANT=q8
+python q8_exam.py
+python team.py test results_q8_exam.json solo
 ```
 
 Otros experimentos, medidos solo en validación:
