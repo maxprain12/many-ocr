@@ -6,7 +6,7 @@ OCR de líneas diseñado para **un solo núcleo de CPU**: un lector pequeño lee
 
 ![Acierto frente a latencia](docs/pareto.svg)
 
-## Dónde estamos (23-12-2026)
+## Dónde estamos (24-12-2026)
 
 Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
@@ -81,7 +81,9 @@ Entrenar al lector con los recortes que hace nuestro detector (`pboxes.py`) suma
 
 Nuestro recorte se come el rabito de la coma. Entrenar al lector con el pie del renglón entero baja las comas leídas como punto de 499 a 331, pero el total empata (+0,2 ± 0,2). Lo que sí funciona es juntar los dos recortes: es many-ocr-10.
 
-**En marcha:** qué recorte conviene sumar a ese jurado, contra añadir otro lector igual con distinta semilla.
+Sumar al jurado un miembro con el recorte contrario lo empeora, y llamarlo menos veces cuesta acierto. Decidir letra a letra entre las cuatro lecturas gana +0,27 ± 0,06 en validación de CORD, sin entrenar nada; aún no está en ninguna versión.
+
+**En marcha:** una difusión que ve las cuatro lecturas a la vez y decide solo donde chocan (`juror.py`), contra la misma red sin difusión.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 

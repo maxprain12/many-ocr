@@ -2,6 +2,28 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Qué no mejora al jurado, y un voto letra a letra que sí
+
+**Sin versión nueva.** Todo lo de esta entrada es validación: F1 de palabras exactas en 800 recibos de CORD.
+
+**El recorte espejo empeora el jurado.** Probamos un miembro que ve la cabeza del renglón y pierde el pie, contra otro con el recorte de siempre y distinta semilla. La esperanza era que fallara en cosas distintas. Falla más, sin compensarlo (`jury_look.py`):
+
+| | F1 |
+|---|---|
+| Espejo solo, contra el recorte que deja el pie | −3,76 ± 0,29 |
+| Quinto miembro: espejo contra otra semilla | −0,40 ± 0,12 |
+| Quinto miembro: otra semilla contra no añadir nada | +0,20 ± 0,10 |
+
+El espejo usó el corrector entrenado para el otro recorte, así que parte de su mal resultado puede venir de ahí. La mejora de la otra semilla está justo en dos errores típicos, entre once comparaciones: no la damos por buena.
+
+**Tres pasadas para el lector pequeño.** Ayudan al lector (CORD, líneas: +1,95 ± 0,77), pero el jurado casi no lo nota: +0,12 ± 0,09.
+
+**Ahorrar trabajo cuesta acierto** (`light.py`). Aceptar la lectura de los dos pequeños cuando coinciden y están seguros, sin llamar a nadie más, ahorra un 13 % del tiempo de las redes y pierde 0,26 ± 0,07. Quitar un miembro ahorra un 7 % y pierde entre 0,16 y 0,24. El tiempo tampoco se va en el detector: son 38 ms de los 350 que tarda una página de validación (`where_ms.py`). Unas cuatro quintas partes del resto son los lectores y correctores, así que lo siguiente es hacer más rápidas las redes, no llamarlas menos.
+
+**Votar letra a letra, gratis.** Hoy el jurado elige una de las cuatro lecturas entera. Si se alinean y cada letra en disputa se decide por separado, sin entrenar nada, gana +0,27 ± 0,06 en los 800 recibos. En los 60 de SROIE es +0,06 ± 0,13, dentro del ruido. Es poco para gastar un examen, pero es el listón que debe superar cualquier red.
+
+**En marcha: difusión con las cuatro lecturas delante** (`juror.py`). Una red pequeña (0,52 M) ve las cuatro lecturas alineadas, con la seguridad de cada letra, y decide solo donde chocan. La versión de difusión destapa primero lo más seguro y se apoya en ello; su control decide todo de una vez. Mismos datos y pasos, tres semillas por bando. Hay sitio para mejorar: en los renglones de entrenamiento, el jurado acierta el 57 % de las letras en disputa y alguna de las cuatro lecturas trae la buena en el 87 %.
+
 ## 23-12-2026 · many-ocr-10: un jurado de lectores que sabe cuándo discrepa
 
 **Versión nueva para páginas enteras, elegida en validación y examinada una sola vez.** Mira cada renglón con dos recortes distintos. Si las dos lecturas coinciden, esa es la respuesta. Si no, pide dos lecturas más y se queda con el texto que menos dista de todos. Cuánto discrepan sirve además de medida de duda: lo muy discutido no se escribe (`team.py`).

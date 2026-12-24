@@ -43,8 +43,11 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Entrenar al lector con los recortes de nuestro propio detector: +0,59 ± 0,12 en páginas de CORD (800 recibos de validación)
 - [x] Recorte que no corta el pie de la coma, con el lector entrenado para él: menos comas mal leídas, mismo total
 - [x] Jurado: dos recortes, dos lecturas más si discrepan, y la discrepancia como duda. CORD sube de 82,6 a 84,9 en el examen de páginas (many-ocr-10)
-- [ ] Qué miembro sumar al jurado: el recorte contrario u otra semilla (en marcha)
-- [ ] Aligerar el jurado sin perder acierto
+- [x] Qué miembro sumar al jurado: el recorte contrario empeora; otra semilla, +0,20 ± 0,10, sin confirmar
+- [x] Aligerar el jurado llamándolo menos: siempre pierde acierto
+- [ ] Votar letra a letra entre las cuatro lecturas (+0,27 ± 0,06 en validación, sin examinar)
+- [ ] Difusión que ve las cuatro lecturas y decide donde chocan, contra su control (en marcha)
+- [ ] Redes más rápidas con los mismos pesos (INT8): las redes de lectura se llevan la mayor parte del tiempo de la página
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales
