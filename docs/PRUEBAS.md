@@ -104,6 +104,7 @@ Los dos F1 son de many-ocr-11 en las 64 fotos reservadas. En fotos normales esto
 - **Mezclar los pesos viejos con un 75 % de los nuevos** (`blend.py`): con semillas nuevas no se confirma. En el modo rápido, +0,8 ± 0,6 en fotos estropeadas. Se cierra.
 - **Una impresora térmica simulada punto a punto** (`printer.py`): −0,21 ± 0,14 en CORD contra los mismos textos con letra normal, y −0,32 ± 0,07 en los tickets españoles generados. No entra.
 - **Un lector que se ajusta a cada recibo antes de leerlo** (`norm_page.py`), sin entrenar: +2,9 ± 0,8 en fotos movidas, pero −0,7 ± 0,2 en las fotos nuevas tal cual. No entra.
+- **Deshacer el movimiento o el desenfoque de la foto antes de leerla** (`move2.py`, `move3.py`, `realshake.py`): en fotos estropeadas por nosotros suma 9,1 ± 1,0 y 2,7 ± 0,5 puntos. En fotos reales, +1,6 ± 0,6 en las 43 desenfocadas y +0,9 ± 1,0, dentro del ruido, en las 48 movidas. Cuesta 86 ms más por página. No entra todavía.
 
 ## Repetirlo
 

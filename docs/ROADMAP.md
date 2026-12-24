@@ -37,8 +37,11 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Mezclar pesos viejos y nuevos al 75 %. Con otras semillas no se confirma
 - [x] Lectores que estudiaron fotos movidas, solo como segunda opinión: +0,46 en recibos estropeados del examen (many-ocr-16)
 - [x] Deshacer el movimiento de la foto midiéndolo en toda la página: +9,1 en fotos movidas por nosotros, en validación
-- [ ] Lo mismo con el desenfoque, y los dos en el paquete
-- [ ] Comprobarlo con fotos movidas de verdad
+- [x] Lo mismo con el desenfoque: +2,7 en fotos desenfocadas por nosotros
+- [ ] Medir el desenfoque más barato (hoy, 86 ms por página) antes de meterlo en el paquete
+- [x] Comprobarlo con fotos reales: el desenfoque ayuda (+1,6 ± 0,6 en 43 fotos), el movimiento no se ve (+0,9 ± 1,0 en 48)
+- [ ] Acortar los 6,9 puntos que nos saca PP-OCRv6 small en WildReceipt: separar cuánto es encontrar los renglones y cuánto leerlos
+- [ ] Difusión que redibuja la letra pequeña con ayuda del resto de la página (`lens.py`)
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta
 - [x] Ajustar a cada recibo las estadísticas internas del lector, sin entrenar: ayuda en movidas y resta en el resto. No entra
 - [x] Tipografías inventadas mezclando dos fuentes. No mejoran

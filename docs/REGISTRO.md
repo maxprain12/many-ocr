@@ -2,6 +2,46 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Fotos reales: deshacer el desenfoque ayuda, el movimiento no se ve, y seguimos lejos de PP-OCRv6 small
+
+**Una red que mide movimiento y desenfoque a la vez** (`move3.py`) no pasa el listón escrito. En 265 recibos de validación estropeados por nosotros, modo rápido, F1 de palabras:
+
+| | Sin tocar | Red conjunta | Diferencia | Límite |
+|---|---|---|---|---|
+| Desenfocados | 63,1 | 65,8 | +2,68 ± 0,46 | pasa |
+| Movidos, contra la red que solo mide movimiento | 72,7 | 71,3 | −1,36 ± 0,45 | −1: no pasa |
+
+En el desenfoque, medir con toda la página no gana a medir cada renglón (−0,24 ± 0,24). Con el movimiento sí ganaba. Medir y deshacer cuesta unos 86 ms más por página: de 118 a 204 en el modo rápido.
+
+**Fotos que nadie estropeó a propósito** (`realshake.py`). WildReceipt tiene 1.739 fotos de recibos con su texto, y no la habíamos usado para nada. Primero decide la red de movimiento; si cree quieta la foto, se usa el desenfoque de la conjunta. Las etiquetas vienen sin espacios, así que contamos textos anotados que aparecen enteros en una fila de nuestra lectura:
+
+| Fotos que la red cree… | Cuántas | Sin tocar | Deshecho | Diferencia |
+|---|---|---|---|---|
+| Movidas | 48 | 70,2 % | 71,1 % | +0,9 ± 1,0 |
+| Desenfocadas | 43 | 73,5 % | 75,0 % | **+1,6 ± 0,6** |
+| Todas | 1.739 | 78,18 % | 78,24 % | +0,06 ± 0,03 |
+
+- Los 9,1 puntos que ganábamos en fotos movidas por nosotros **no se repiten en fotos reales**. La mejora no se distingue del ruido, y en las 9 con movimiento más largo sale peor (−3,4 ± 3,6).
+- El desenfoque sí pasa el margen de 2 errores típicos. Son solo 43 fotos, y en el modo preciso la mejora es de +0,9 ± 0,7.
+- Quedarse, renglón a renglón, con la lectura más segura de las dos da +2,1 ± 0,4 en las 91 fotos, pero no supera por 2 errores típicos a deshacer sin más (+0,9 ± 0,4, 1,98).
+- **No entra todavía en el paquete**, aunque el criterio escrito lo permitía para el desenfoque: retrasa todas las fotos un 73 % para mejorar 1 de cada 40. Antes hay que medirlo más barato.
+
+**Lo más importante de la prueba es otra cosa.** En las 472 fotos de la parte de test, modo rápido:
+
+| | Textos encontrados | F1 de tríos de letras |
+|---|---|---|
+| many-ocr-12 | 79,2 % | 83,8 |
+| PP-OCRv6 small | **86,0 %** | **90,3** |
+| PP-OCRv6 tiny | 78,4 % | 87,7 |
+| Tesseract 5 | 44,0 % | 66,7 |
+
+- PP-OCRv6 small nos saca 6,9 ± 0,6 puntos. En CORD empatábamos y en las 193 fotos de la prueba de campo eran 1,6: en recibos más variados la distancia es mucho mayor.
+- Contra PP-OCRv6 tiny empatamos en textos y perdemos en tríos de letras (−3,9 ± 0,3).
+- No es cosa de letra pequeña: la distancia va de 6,0 a 7,6 puntos en todos los tamaños de renglón.
+- La comparación no es perfecta. Juntamos los trozos de una misma fila y a los rivales los contamos como imprimen sus líneas. No sabemos si PP-OCR entrenó con estas fotos. Los autores no indican licencia, así que solo medimos: no entrenamos con ellas ni las publicamos.
+
+**En marcha: letra con pocos píxeles** (`lens.py`). Una red de difusión pequeña vuelve a dibujar cada renglón de menos de 18 píxeles antes de leerlo, mirando también otros renglones de la misma página. Controles: la misma red sin difusión, y con los renglones de otra página. Se mide en recibos reducidos por nosotros y en fotos de WildReceipt que ya venían pequeñas.
+
 ## 24-12-2026 · many-ocr-16: los que saben de fotos movidas opinan solo si hay duda
 
 La mezcla del 75 % se repitió con seis lectores de semillas nuevas y **no se confirma**. El listón pedía 3 errores típicos en fotos estropeadas y no bajar más de 0,3 en las limpias:
