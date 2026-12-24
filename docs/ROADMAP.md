@@ -34,7 +34,11 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 ## Entrenamiento
 - [x] Estudiar fotos movidas, borrosas y pequeñas: +2,1 en fotos estropeadas, pero −0,5 en CORD. No entra
 - [x] Impresora térmica simulada punto a punto. No gana a la letra normal
-- [ ] Mezclar pesos viejos y nuevos: al 75 % gana en fotos estropeadas sin perder en las limpias; confirmándolo con otras semillas
+- [x] Mezclar pesos viejos y nuevos al 75 %. Con otras semillas no se confirma
+- [x] Lectores que estudiaron fotos movidas, solo como segunda opinión: +0,46 en recibos estropeados del examen (many-ocr-16)
+- [x] Deshacer el movimiento de la foto midiéndolo en toda la página: +9,1 en fotos movidas por nosotros, en validación
+- [ ] Lo mismo con el desenfoque, y los dos en el paquete
+- [ ] Comprobarlo con fotos movidas de verdad
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta
 - [x] Ajustar a cada recibo las estadísticas internas del lector, sin entrenar: ayuda en movidas y resta en el resto. No entra
 - [x] Tipografías inventadas mezclando dos fuentes. No mejoran

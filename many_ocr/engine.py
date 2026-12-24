@@ -4,7 +4,7 @@ These are the same steps, weights and thresholds that were measured in the resea
 tests/test_same.py checks that both give the same text.
 
   fast      many-ocr-12: one small reader, a bigger one only when it doubts, a corrector for the doubtful letters
-  accurate  many-ocr-11: four such readings of two cuts of the line, called only if the first two differ, and a vote letter by letter
+  accurate  many-ocr-16: two such readings of two cuts of the line; if they differ, two more by readers that also studied shaken and blurred photos, and a vote letter by letter
 """
 import math
 import re

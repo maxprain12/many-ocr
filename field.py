@@ -16,7 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent; SRD, ES = ROOT.parent / "srd-raw", ROOT / "data/es"
 MONEY = re.compile(r"^[-(]?[$€]?-?\d{1,3}(?:[.,]?\d{3})*[.,]\d\d[)€]?$")
 WEAR = ["as it is", "tilt 5", "tilt 10", "tilt 20", "turn 90", "turn 180", "turn 270", "half size", "third size", "blur", "shake", "dark", "jpeg 15", "shadow"]
-NAMES = {"fast": "many-ocr-12", "accurate": "many-ocr-11"}
+NAMES = {"fast": "many-ocr-12", "accurate": "many-ocr-16"}
 
 
 def files(s):
@@ -119,7 +119,7 @@ def show(s):
         for n in N:
             h, a, b = V[n].sum(0); row = dict(photo=how, system=n, receipts=len(Q), recall=round(100 * h / a, 2), precision=round(100 * h / b, 2), f1=round(200 * h / (a + b), 2), amounts_f1=round(float(f1(C[n])), 2), amounts=int(C[n][:, 1].sum()), ms_median=round(float(np.median(M[n]))) if n in M else ""); rows.append(row); print(row)
         for n in N:
-            for x in ("many-ocr-12", "many-ocr-11"):
+            for x in ("many-ocr-12", "many-ocr-16"):
                 if n != x: print(f"    {how}: {x} - {n}: words {f1(V[x]) - f1(V[n]):+.2f}+-{(f1(V[x], i) - f1(V[n], i)).std():.2f}   amounts {f1(C[x]) - f1(C[n]):+.2f}+-{(f1(C[x], i) - f1(C[n], i)).std():.2f}")
     with open(ROOT / f"results/field_{s}.csv", "w", newline="\n", encoding="utf-8") as f: w = csv.DictWriter(f, rows[0], lineterminator="\n"); w.writeheader(); w.writerows(rows)
     if s.startswith("wear"): print("turned:", {h: Counter(r["turned"] for r in R if r["how"] == h) for h in WEAR})

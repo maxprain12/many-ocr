@@ -3,13 +3,13 @@ import hashlib, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent; P = ROOT / "many_ocr"; M = P / "models"; M.mkdir(parents=True, exist_ok=True)
-MODELS = dict(lines="det2", read_a="pb_10_q8", read_b="pb_11_q8", read_c="pf_10_q8", read_d="pf_11_q8", big_a="pb_b_q8", big_b="pf_b_q8", fix_a="pb_diff_s0", fix_b="pf_diff_s0")
+MODELS = dict(lines="det2", read_a="pb_10_q8", read_b="hz_11_q8", read_c="pf_10_q8", read_d="hy_11_q8", big_a="pb_b_q8", big_b="pf_b_q8", fix_a="pb_diff_s0", fix_b="pf_diff_s0")
 for a, b in MODELS.items(): shutil.copyfile(ROOT / f"onnx/{b}.onnx", M / f"{a}.onnx")
-(M / "README.md").write_text("Trained weights of many-ocr-11 and many-ocr-12, MIT like the code. Trained on SROIE and CORU / ReceiptSense (both CC BY 4.0) and on synthetic lines; CORD was never trained on.\n\n| File | Research name | SHA-256 |\n|---|---|---|\n" + "".join(f"| {a}.onnx | {b} | {hashlib.sha256((M / f'{a}.onnx').read_bytes()).hexdigest()} |\n" for a, b in MODELS.items()), encoding="utf-8", newline="\n")
+(M / "README.md").write_text("Trained weights of many-ocr-12 (fast) and many-ocr-16 (accurate), MIT like the code. Trained on SROIE and CORU / ReceiptSense (both CC BY 4.0) and on synthetic lines; CORD was never trained on.\n\n| File | Research name | SHA-256 |\n|---|---|---|\n" + "".join(f"| {a}.onnx | {b} | {hashlib.sha256((M / f'{a}.onnx').read_bytes()).hexdigest()} |\n" for a, b in MODELS.items()), encoding="utf-8", newline="\n")
 (P / "__init__.py").write_text('''"""many-ocr: receipts and tickets to text on one CPU core, offline."""
 from .engine import Line, Page, Reader
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["Line", "Page", "Reader", "read"]
 _readers = {}
 
@@ -42,7 +42,7 @@ def draw(path, page, out):
 def main(argv=None):
     a = argparse.ArgumentParser(prog="many-ocr", description="Reads receipts and tickets on one CPU core, offline.")
     a.add_argument("pictures", nargs="+", help="photos or scans, or folders with them")
-    a.add_argument("--accurate", action="store_true", help="many-ocr-11: about twice as slow, more precise on photos")
+    a.add_argument("--accurate", action="store_true", help="many-ocr-16: about twice as slow, more precise on photos")
     a.add_argument("--json", action="store_true", help="text, confidence and box of every line")
     a.add_argument("--out", metavar="FOLDER", help="write one file per picture instead of printing")
     a.add_argument("--draw", metavar="FOLDER", help="also save each picture with the lines it found")
@@ -79,7 +79,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "many-ocr"
-version = "0.1.0"
+version = "0.2.0"
 description = "Receipts and tickets to text on one CPU core, offline"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -100,7 +100,7 @@ many_ocr = ["models/*.onnx", "models/README.md"]
 ''', encoding="utf-8", newline="\n")
 (ROOT / "tests").mkdir(exist_ok=True)
 (ROOT / "tests/test_same.py").write_text('''"""The package must read exactly what the research scripts read.   python tests/test_same.py   (needs the data; 160 validation receipts, no exam page)
-Compares many_ocr with team.py solo / team+ under OCR_QUANT=q8, line by line, in the detector's own order."""
+Compares many_ocr with team.py solo / shk+ under OCR_QUANT=q8, line by line, in the detector's own order."""
 import os, sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -116,7 +116,7 @@ def job(lo):
     from many_ocr.engine import DROP, detect
     from page_eval import grey
     from pages import pages
-    d = Detect(sess("det2")); T = team.make(["solo", "team+"]); R = {"solo": Reader("fast"), "team+": Reader("accurate")}; o = []
+    d = Detect(sess("det2")); T = team.make(["solo", "shk+"]); R = {"solo": Reader("fast"), "shk+": Reader("accurate")}; o = []
     for _, im, _ in pages("val")[lo:lo + 20]:
         g = grey(im); a = team.read(im, d, T)
         for n, r in R.items():
@@ -126,7 +126,7 @@ def job(lo):
 
 if __name__ == "__main__":
     with Pool(8) as p: R = [x for v in p.map(job, range(0, 160, 20)) for x in v]
-    for n in ("solo", "team+"): v = [x for x in R if x[0] == n]; print(n, "receipts", len(v), "lines", sum(x[1] for x in v), "identical receipts", sum(x[2] for x in v))
+    for n in ("solo", "shk+"): v = [x for x in R if x[0] == n]; print(n, "receipts", len(v), "lines", sum(x[1] for x in v), "identical receipts", sum(x[2] for x in v))
     assert all(x[2] for x in R); print("SAMEDONE")
 ''', encoding="utf-8", newline="\n")
 print("bytes", sum(f.stat().st_size for f in M.glob("*.onnx")))

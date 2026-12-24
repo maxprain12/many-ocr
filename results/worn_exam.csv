@@ -1,0 +1,91 @@
+receipts,damage,pictures,system,f1
+sroie,all,400,many-ocr-12,66.46
+sroie,all,400,many-ocr-11,67.31
+sroie,all,400,many-ocr-16,67.78
+sroie,all,400,PP-OCRv6 small,67.3
+sroie,all,400,PP-OCRv6 tiny,57.05
+sroie,all,400,Tesseract 5,39.31
+sroie,shake,100,many-ocr-12,35.01
+sroie,shake,100,many-ocr-11,34.45
+sroie,shake,100,many-ocr-16,36.53
+sroie,shake,100,PP-OCRv6 small,40.91
+sroie,shake,100,PP-OCRv6 tiny,23.22
+sroie,shake,100,Tesseract 5,15.33
+sroie,blur,100,many-ocr-12,64.3
+sroie,blur,100,many-ocr-11,65.01
+sroie,blur,100,many-ocr-16,65.72
+sroie,blur,100,PP-OCRv6 small,69.89
+sroie,blur,100,PP-OCRv6 tiny,60.47
+sroie,blur,100,Tesseract 5,38.84
+sroie,half size,100,many-ocr-12,82.03
+sroie,half size,100,many-ocr-11,83.26
+sroie,half size,100,many-ocr-16,83.15
+sroie,half size,100,PP-OCRv6 small,80.97
+sroie,half size,100,PP-OCRv6 tiny,72.39
+sroie,half size,100,Tesseract 5,61.6
+sroie,third size,100,many-ocr-12,75.26
+sroie,third size,100,many-ocr-11,75.97
+sroie,third size,100,many-ocr-16,76.04
+sroie,third size,100,PP-OCRv6 small,74.23
+sroie,third size,100,PP-OCRv6 tiny,64.48
+sroie,third size,100,Tesseract 5,40.27
+cord,all,400,many-ocr-12,68.39
+cord,all,400,many-ocr-11,71.03
+cord,all,400,many-ocr-16,71.43
+cord,all,400,PP-OCRv6 small,73.82
+cord,all,400,PP-OCRv6 tiny,62.97
+cord,all,400,Tesseract 5,26.19
+cord,shake,100,many-ocr-12,51.44
+cord,shake,100,many-ocr-11,54.19
+cord,shake,100,many-ocr-16,55.22
+cord,shake,100,PP-OCRv6 small,60.55
+cord,shake,100,PP-OCRv6 tiny,37.85
+cord,shake,100,Tesseract 5,12.48
+cord,blur,100,many-ocr-12,72.15
+cord,blur,100,many-ocr-11,74.88
+cord,blur,100,many-ocr-16,75.51
+cord,blur,100,PP-OCRv6 small,77.7
+cord,blur,100,PP-OCRv6 tiny,70.52
+cord,blur,100,Tesseract 5,24.19
+cord,half size,100,many-ocr-12,79.1
+cord,half size,100,many-ocr-11,81.3
+cord,half size,100,many-ocr-16,81.14
+cord,half size,100,PP-OCRv6 small,82.64
+cord,half size,100,PP-OCRv6 tiny,76.22
+cord,half size,100,Tesseract 5,42.13
+cord,third size,100,many-ocr-12,68.07
+cord,third size,100,many-ocr-11,70.71
+cord,third size,100,many-ocr-16,70.94
+cord,third size,100,PP-OCRv6 small,73.82
+cord,third size,100,PP-OCRv6 tiny,64.12
+cord,third size,100,Tesseract 5,25.24
+both,all,800,many-ocr-12,66.83
+both,all,800,many-ocr-11,68.02
+both,all,800,many-ocr-16,68.48
+both,all,800,PP-OCRv6 small,68.49
+both,all,800,PP-OCRv6 tiny,58.15
+both,all,800,Tesseract 5,37.3
+both,shake,200,many-ocr-12,38.44
+both,shake,200,many-ocr-11,38.62
+both,shake,200,many-ocr-16,40.44
+both,shake,200,PP-OCRv6 small,44.7
+both,shake,200,PP-OCRv6 tiny,26.13
+both,shake,200,Tesseract 5,14.88
+both,blur,200,many-ocr-12,65.84
+both,blur,200,many-ocr-11,66.96
+both,blur,200,many-ocr-16,67.65
+both,blur,200,PP-OCRv6 small,71.32
+both,blur,200,PP-OCRv6 tiny,62.33
+both,blur,200,Tesseract 5,36.56
+both,half size,200,many-ocr-12,81.49
+both,half size,200,many-ocr-11,82.91
+both,half size,200,many-ocr-16,82.79
+both,half size,200,PP-OCRv6 small,81.27
+both,half size,200,PP-OCRv6 tiny,73.09
+both,half size,200,Tesseract 5,58.63
+both,third size,200,many-ocr-12,73.97
+both,third size,200,many-ocr-11,75.03
+both,third size,200,many-ocr-16,75.13
+both,third size,200,PP-OCRv6 small,74.16
+both,third size,200,PP-OCRv6 tiny,64.41
+both,third size,200,Tesseract 5,38.02

@@ -23,6 +23,8 @@ SETS["mix"] = ("fd_b10", "pf_10", "fd_b11", "pf_11", "fd_bb", "pf_b", "pb_diff_s
 SETS["wild"] = ("wj_b10", "pf_10", "wj_b11", "pf_11", "wj_bb", "pf_b", "fd_diff_s0", "pf_diff_s0")
 # "foil": as "wild", trained so that the right separator must beat the wrong one (train3.py --foil sep)
 SETS["foil"] = ("sc_b10", "pf_10", "sc_b11", "pf_11", "sc_bb", "pf_b", "fd_diff_s0", "pf_diff_s0")
+# "shk": the second pair (B, F) also studied shaken and blurred lines (shake.py). many-ocr-16 is "shk+"
+SETS["shk"] = ("pb_10", "pf_10", "hz_11", "hy_11", "pb_b", "pf_b", "pb_diff_s0", "pf_diff_s0")
 SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"), ("foilplain", "foil"))}; ALONE = {"solo": "team", "soloplain": "plain", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain", "csolo": "foil", "csoloplain": "foilplain"}
 
 

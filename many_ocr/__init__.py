@@ -1,7 +1,7 @@
 """many-ocr: receipts and tickets to text on one CPU core, offline."""
 from .engine import Line, Page, Reader
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["Line", "Page", "Reader", "read"]
 _readers = {}
 

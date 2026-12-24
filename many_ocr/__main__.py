@@ -21,7 +21,7 @@ def draw(path, page, out):
 def main(argv=None):
     a = argparse.ArgumentParser(prog="many-ocr", description="Reads receipts and tickets on one CPU core, offline.")
     a.add_argument("pictures", nargs="+", help="photos or scans, or folders with them")
-    a.add_argument("--accurate", action="store_true", help="many-ocr-11: about twice as slow, more precise on photos")
+    a.add_argument("--accurate", action="store_true", help="many-ocr-16: about twice as slow, more precise on photos")
     a.add_argument("--json", action="store_true", help="text, confidence and box of every line")
     a.add_argument("--out", metavar="FOLDER", help="write one file per picture instead of printing")
     a.add_argument("--draw", metavar="FOLDER", help="also save each picture with the lines it found")

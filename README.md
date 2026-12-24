@@ -9,7 +9,7 @@ OCR de líneas diseñado para **un solo núcleo de CPU**: un lector pequeño lee
 ```
 pip install "git+https://github.com/maxprain12/many-ocr"
 many-ocr ticket.jpg                      # rápido: many-ocr-12
-many-ocr ticket.jpg --accurate           # más preciso: many-ocr-11
+many-ocr ticket.jpg --accurate           # más preciso: many-ocr-16
 many-ocr ticket.jpg --decimal ,          # tickets con coma decimal, como los españoles
 many-ocr carpeta --json --out salida     # texto, confianza y posición de cada renglón
 ```
@@ -21,9 +21,9 @@ print(many_ocr.read("ticket.jpg", "accurate").text)
 
 Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los modelos van dentro (17 MB).
 
-**Qué esperar.** En 193 fotos de tickets que ninguna versión había visto, many-ocr-11 consigue 88,5 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados. El informe está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+**Qué esperar.** En 193 fotos de tickets con las que no hemos entrenado, many-ocr-16 consigue 88,4 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados. El informe está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
-![193 fotos nunca vistas](docs/pruebas-fotos.svg)
+![193 fotos, nunca entrenadas](docs/pruebas-fotos.svg)
 
 ![Acierto frente a latencia](docs/pareto.svg)
 
@@ -34,6 +34,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
 | **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | **86,4 %** | 77,2 % | 85,2 % | 2,1 |
+| many-ocr-16, el jurado de páginas leyendo líneas sueltas (8,2 M) | 86,9 % | 78,0 % | 86,4 % | 4,8 |
 | many-ocr-14, la 12 mirando otra vez cada coma (3,44 M) | 86,4 % | 77,1 % | 85,2 % | 2,2 |
 | many-ocr-13, con fotos etiquetadas por nuestro jurado (3,35 M) | 86,2 % | 77,6 % | 84,7 % | 2,1 |
 | many-ocr-09, entrenado con fotos reales y nuestros recortes (3,35 M) | 86,3 % | 76,8 % | 85,4 % | 3,2 |
@@ -83,7 +84,8 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 
 | Lector | SROIE | CORD | ms por página (mediana) |
 |---|---|---|---|
-| **detector propio + many-ocr-11** | **88,6** | **85,2** | 310 |
+| **detector propio + many-ocr-16** | **88,6** | 84,9 | 312 |
+| detector propio + many-ocr-11 | **88,6** | 85,2 | 310 |
 | detector propio + many-ocr-10 | 88,5 | 84,9 | 417 |
 | detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
 | detector propio + many-ocr-12 | 87,9 | 82,7 | **150** |
@@ -100,6 +102,8 @@ Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la c
 **OCRia lee mejor las fotos.** En validación de CORD, con los renglones de nuestro detector, many-ocr-11 consigue 86,6 y OCRia 84,8, pero ganamos por callar lo dudoso. Si OCRia imprime solo los renglones que many-ocr-09 imprime, sube a 90,1.
 
 No es por resolución: OCRia pierde 0,3 puntos si le damos la línea a 32 píxeles, como a nosotros. La tabla completa está en [results/pages.csv](results/pages.csv).
+
+**many-ocr-16** es la 11 con otra segunda pareja: cuando los dos primeros lectores no coinciden, opinan dos que estudiaron fotos movidas y borrosas. En los recibos del examen, estropeados a propósito, gana a la 11 por 0,46 ± 0,07 y empata con PP-OCRv6 small en conjunto (−0,0 ± 0,5), pero pierde contra él en CORD (−2,4 ± 0,8) y en las fotos movidas (−4,3 ± 1,0). En los recibos limpios no mejora: −0,04 ± 0,06 en SROIE y −0,30 ± 0,24 en CORD.
 
 **many-ocr-11** son los lectores de la 10 en enteros de 8 bits, con un voto letra a letra donde las lecturas discrepan. Sin entrenar nada, tarda una cuarta parte menos y no pierde acierto. A los rivales no les hemos aplicado los 8 bits.
 
@@ -149,11 +153,13 @@ Enseñar comas de fotos reales a la red que las vuelve a mirar (`eye_real.py`) h
 
 **Elegir en cada recibo el ancho al que se leen las letras** (`adapt.py`), sin entrenar: −2,2 ± 0,3 en CORD y −0,2 ± 0,4 en la mitad reservada de las fotos nuevas. La certeza del lector no sabe elegir el ancho. Se cierra.
 
-**Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): +6,8 ± 0,9 puntos en fotos movidas y +2,1 ± 0,3 en el conjunto de fotos estropeadas. A cambio pierden 0,5 ± 0,2 en CORD y 0,4 ± 0,2 en SROIE, más de lo que admitía el margen escrito antes de mirar. No entran en el paquete.
+**Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): +6,8 ± 0,9 puntos en fotos movidas y +2,1 ± 0,3 en el conjunto de fotos estropeadas. A cambio pierden 0,5 ± 0,2 en CORD y 0,4 ± 0,2 en SROIE, más de lo que admitía el margen escrito antes de mirar. No entran solos en el paquete; como segunda pareja del jurado, sí: es many-ocr-16.
 
 **Una impresora térmica simulada punto a punto** (`printer.py`): −0,21 ± 0,14 en CORD contra los mismos textos con letra normal, y −0,32 ± 0,07 en los tickets españoles generados. En el único ticket real acierta algún importe más, pero un ticket no decide. No entra.
 
-**Quedarse con lo ganado en fotos movidas sin perder en las limpias** (`blend.py`): mezclar los pesos viejos con un 75 % de los nuevos da +1,6 ± 0,3 en fotos estropeadas y no baja más de 0,25 en las limpias. Como no era la mezcla elegida de antemano, se está confirmando con semillas nuevas antes de publicarla. Entrenar con el lector publicado de guía no aporta nada (0,00 ± 0,14).
+**Mezclar los pesos viejos con un 75 % de los que estudiaron fotos movidas** (`blend.py`): parecía ganar 1,5 puntos en fotos estropeadas, pero con semillas nuevas queda en +0,8 ± 0,6 en el modo rápido y no pasa el listón. Se cierra.
+
+**Deshacer el movimiento de la foto antes de leerla** (`move2.py`): una red pequeña mide en toda la página cómo se movió la cámara. En 265 recibos de validación movidos por nosotros suma 9,1 ± 1,0 puntos al modo rápido, y en los limpios no cambia nada. En las 42 fotos reales que cree movidas no se ve mejora: falta comprobarlo en fotos movidas de verdad. Todavía no está en ninguna versión.
 
 **Un lector que se ajusta a cada recibo antes de leerlo** (`norm_page.py`), sin entrenar: +2,9 ± 0,8 en fotos movidas, pero −0,7 ± 0,2 en las fotos nuevas tal cual. No entra.
 
@@ -220,6 +226,17 @@ python team.py test results_13_exam.json wsolo
 python sign_eye.py train 6000 && python sign_eye.py fit && python eye.py export
 python exam14.py
 python team.py test results_14_exam.json solo esolo lsolo esoloplain team+ eteam+$
+
+# many-ocr-16: segunda pareja del jurado con fotos movidas y borrosas; páginas con OCR_QUANT=q8
+python shake.py hz_11 --init v8_long.pt --rcpt --epochs 1 --lr 5e-4 --extra corux4 --blind --also comma,pbox --seed 11
+python shake.py hy_11 --init v8_long.pt --rcpt --epochs 1 --lr 5e-4 --extra corux4 --blind --also comma,foot --seed 11
+python int8.py make hz_11 hy_11
+python exam16.py clean && python team.py test results_16_exam.json team+ shk+
+python exam16.py worn && python exam16.py rivals && python exam16.py show
+
+# deshacer el movimiento de la foto (en validación)
+python move2.py data && python move2.py train && python move2.py tune
+python move2.py read results_move2.json && python move2.py show results_move2.json
 ```
 
 Otros experimentos, medidos solo en validación:

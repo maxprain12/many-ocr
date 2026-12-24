@@ -2,6 +2,58 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · many-ocr-16: los que saben de fotos movidas opinan solo si hay duda
+
+La mezcla del 75 % se repitió con seis lectores de semillas nuevas y **no se confirma**. El listón pedía 3 errores típicos en fotos estropeadas y no bajar más de 0,3 en las limpias:
+
+| Diferencia con los lectores publicados, F1 | Fotos estropeadas (64 recibos × 4) | Fotos nuevas (193) | CORD, validación (800) | SROIE, validación (60) | ¿Pasa? |
+|---|---|---|---|---|---|
+| Mezcla al 75 %, modo rápido | +0,76 ± 0,58 | −0,13 | −0,21 | −0,23 | No |
+| Mezcla al 75 %, modo preciso | +1,19 ± 0,47 | −0,17 | −0,31 | −0,13 | No |
+| Nuevos solo de segunda pareja, modo preciso | +0,51 ± 0,15 | +0,01 | −0,16 | +0,06 | Sí |
+
+Sí se repite la otra idea: que los lectores que estudiaron fotos movidas opinen **solo cuando los dos primeros no se ponen de acuerdo**. Fue al examen, una vez, como many-ocr-16 (con las semillas de la primera ronda, como estaba escrito).
+
+**Recibos del examen estropeados a propósito** (`exam16.py`, 100 de SROIE y 100 de CORD, cuatro daños cada uno), F1 de palabras:
+
+| | many-ocr-16 | many-ocr-11 | 16 menos 11 | PP-OCRv6 small |
+|---|---|---|---|---|
+| Los cuatro daños | 68,5 | 68,0 | +0,46 ± 0,07 | 68,5 |
+| Movidas | 40,4 | 38,6 | +1,81 ± 0,27 | 44,7 |
+| Desenfocadas | 67,7 | 67,0 | +0,69 ± 0,16 | 71,3 |
+| Mitad de tamaño | 82,8 | 82,9 | −0,12 ± 0,11 | 81,3 |
+| Un tercio de tamaño | 75,1 | 75,0 | +0,10 ± 0,11 | 74,2 |
+
+**Recibos del examen tal cual:** SROIE 88,56 (−0,04 ± 0,06) y CORD 84,90 (−0,30 ± 0,24; sin redondear, −0,296, con el límite escrito en −0,3). Tarda lo mismo que la 11: 312 ms por página.
+
+- La 16 sustituye a la 11 en el modo preciso del paquete, que pasa a la versión 0.2.0. Es mejor con fotos malas y no con fotos buenas; en CORD limpio pasó el listón por muy poco.
+- El empate con PP-OCRv6 small en el conjunto de estropeadas mezcla dos cosas: ganamos en SROIE, con cuyos recibos de entrenamiento aprendimos, y perdemos en CORD por 2,4 ± 0,8. En las movidas perdemos en los dos.
+- Los daños son los mismos con los que elegimos a los lectores. El examen prueba recibos nuevos, no daños nuevos.
+- En las 193 fotos de la prueba de campo la 16 queda como la 11: 88,4, a 1,6 ± 0,4 de PP-OCRv6 small.
+
+## 24-12-2026 · Deshacer el movimiento de la foto antes de leerla
+
+Si la mano se mueve, todos los renglones de la foto se emborronan igual. Por eso la página entera sirve de instrumento: una red pequeña mira trozos de texto de toda la foto, se promedian sus opiniones sobre dirección y largo del movimiento, y se deshace (filtro de Wiener) antes de leer. Los lectores no cambian.
+
+**Primer intento** (`move.py`, 0,14 M de parámetros, 12 direcciones y 5 largos): +3,1 ± 1,4 puntos en 64 fotos movidas de forma realista (trayecto curvo, velocidad desigual, ruido y JPEG). No llega a los 3 errores típicos que pedíamos. El techo, con el movimiento exacto, era +6,1. Cuando la red acertaba dirección y largo se ganaban 5,5 puntos; con un solo paso de error, nada.
+
+**Segundo intento** (`move2.py`, 0,35 M, 24 direcciones, 10 largos y la media alrededor del máximo). Se decide con 265 recibos de validación que nunca habíamos movido, en el modo rápido:
+
+| F1 de palabras | Diferencia con no tocar la foto (63,3) |
+|---|---|
+| Movimiento medido en toda la página | **+9,1 ± 1,0** |
+| Medido por cada renglón por su cuenta | +7,7 ± 0,9 |
+| El del primer intento | +4,3 ± 1,1 |
+| El de otra foto (control) | −24,3 ± 2,5 |
+| El movimiento exacto (techo) | +10,3 ± 1,2 |
+
+- Medir con la página gana a medir renglón a renglón: +1,40 ± 0,41.
+- En las fotos sin mover no cambia nada: −0,03 ± 0,03 en las 193 de campo, −0,01 ± 0,06 en 800 de CORD y 0,00 en SROIE.
+- **Lo que no sabemos:** el movimiento lo pusimos nosotros. La red cree movidas 42 fotos reales, y en ellas deshacerlo no mejora (en las 39 de CORD, −0,1 ± 1,1). Falta probarlo con fotos movidas de verdad.
+- Todavía no está en ninguna versión: faltan el modo preciso, el tiempo y el examen.
+
+**En marcha** (`move3.py`): la misma red mide también el desenfoque. Se comparan los dos modos con PP-OCRv6 small en las mismas fotos y se mide el tiempo.
+
 ## 24-12-2026 · Mezclar lectores viejos y nuevos, sin entrenar
 
 Los lectores que estudiaron fotos movidas ganaban en ellas y perdían en las limpias. Había tres formas de quedarse con lo bueno de los dos (`blend.py`), con el mismo listón, escrito antes de mirar: ganar por 3 errores típicos en fotos estropeadas y no bajar más de 0,3 en ningún juego limpio.
