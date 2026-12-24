@@ -120,7 +120,9 @@ La coma no se pierde por resolución: la misma red la distingue igual a 32 píxe
 
 Usar las letras claras de un recibo como molde de las dudosas (`glyph.py`) supera a usar las de otro recibo (+0,26 ± 0,11), pero con una fuerza fija no mejora la lectura (+0,09 ± 0,13).
 
-**En marcha:** que una red mínima aprenda cuándo fiarse de esos moldes (`glyph_fit.py`), contra la misma red con moldes de otro recibo.
+Que una red mínima aprenda cuándo fiarse de esos moldes (`glyph_fit.py`) tampoco ayuda: −0,03 ± 0,08 en CORD. Se cierra.
+
+Enseñar comas de fotos reales a la red que las vuelve a mirar (`eye_real.py`) hace que las distinga mejor, pero baja el F1 de páginas de CORD 0,12 ± 0,04 en validación. Se cierra. En marcha: PP-OCRv6 small como segundo profesor de nuestras fotos sin etiquetar (`outside.py`).
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 

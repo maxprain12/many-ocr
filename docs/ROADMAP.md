@@ -59,7 +59,9 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Una red mínima que vuelve a mirar cada coma: +0,91 ± 0,13 en validación; el examen no lo confirma (many-ocr-14 y 15)
 - [x] ¿Se pierde la coma a 32 píxeles? No: se distingue igual que en la foto original
 - [x] Las letras claras del recibo como molde de las dudosas, con fuerza fija: el recibo enseña algo, pero la lectura no mejora
-- [ ] Lo mismo, aprendiendo cuándo fiarse del molde (en marcha)
+- [x] Lo mismo, aprendiendo cuándo fiarse del molde: −0,03 ± 0,08, se cierra
+- [x] Comas de fotos reales, sin CORD, para la red que las vuelve a mirar: −0,12 ± 0,04, se cierra
+- [ ] Un segundo profesor (PP-OCRv6 small) corrige las etiquetas de nuestro jurado en fotos sin etiquetar
 - [x] many-ocr-09 en INT8: mismo acierto, 2,1 ms por línea y 150 ms por página (many-ocr-12)
 - [ ] Aligerar lo que no son lectores: detector, correctores y recortes
 - [ ] Generador que fabrica más líneas del tipo que más falla

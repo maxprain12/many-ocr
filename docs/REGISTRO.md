@@ -2,6 +2,20 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Comas de fotos reales: mejor vista, peor página
+
+La red que vuelve a mirar las comas solo había estudiado comas impresas por nosotros. `eye_real.py` le añade signos de 2.354 fotos de recibos de CORU, nunca de CORD: 444 comas y 26.016 puntos en los que coinciden nuestro jurado y PP-OCRv6 small. Un cuarto de cada tanda es real. El control usa las etiquetas de nuestro propio lector.
+
+| 800 recibos de CORD, validación, 3 semillas | F1 de páginas |
+|---|---|
+| Con comas reales contra la red anterior | −0,12 ± 0,04 |
+| Con comas reales contra su control | +0,03 ± 0,03 |
+| El propio recibo pone la etiqueta, contra la red anterior | −0,17 ± 0,04 |
+
+Hay una sorpresa: la red separa mejor las comas de los puntos (área bajo la curva de 97,9 a 98,5) y aun así las páginas empeoran. Ahora deja escapar más comas, y en CORD las comas abundan. Mover el corte lo arreglaría, pero sería ajustarse a CORD, así que no se hace. Con el examen de la versión 14 son dos intentos sin confirmar: la idea se cierra.
+
+**En marcha:** usar PP-OCRv6 small como segundo profesor (`outside.py`). Corrige 3.331 de las 58.338 etiquetas que puso nuestro jurado y rescata 7.335 renglones dudosos. Solo ayuda a entrenar; al leer no interviene.
+
 ## 24-12-2026 · many-ocr-14 y 15: mirar otra vez cada coma, y un examen que no lo confirma
 
 **many-ocr-12 y many-ocr-11 siguen siendo las recomendadas.** El fallo más repetido en CORD es una coma de miles leída como punto. Una red de 89.921 números (`eye.py`) vuelve a mirar cada coma o punto que cae entre dos cifras y suma su opinión a la de los lectores. La 14 es la 12 con ese ojo. La 15 es el jurado de la 11 con el ojo y la regla de las sumas. El ojo solo aprende con recibos sintéticos.
@@ -68,7 +82,7 @@ Un recibo sale de una sola impresora. `glyph.py` guarda cómo se ven las letras 
 
 El recibo sí dice algo de su propia letra, pero sumarlo con una fuerza fija no mejora la lectura, y en SROIE resta 0,30 ± 0,16.
 
-**En marcha:** que una red de unos 240 números aprenda, con recibos sintéticos, cuándo fiarse del molde (`glyph_fit.py`). El control es la misma red con moldes de otro recibo, tres semillas por bando.
+**Aprender cuándo fiarse del molde tampoco ayuda** (`glyph_fit.py`). Una red de 241 números estudió la fuerza con 1.000 recibos sintéticos, tres semillas por bando. En CORD empata con su control (+0,02 ± 0,08) y con no usar moldes (−0,03 ± 0,08); en SROIE, −0,19 ± 0,16. Bajar la fuerza fija a 0,5 o 1 tampoco mejora. La idea se cierra.
 
 ## 24-12-2026 · many-ocr-13: fotos etiquetadas por nuestro jurado, y un examen que no confirma la mejora
 
