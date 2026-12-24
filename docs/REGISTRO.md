@@ -2,6 +2,60 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Dónde nos gana OCRia, y una comparación que faltaba en páginas
+
+OCRia-nano-1.5 lee mejor que nosotros las líneas de CORD. Hemos buscado por qué, siempre en validación.
+
+**No es la resolución** (`res_look.py`). OCRia mira las líneas a 48 píxeles de alto y nosotros a 32. Le hemos dado las líneas reducidas antes a 32 píxeles, y a 24, y apenas lo nota:
+
+| Líneas de CORD, validación | Líneas sin error |
+|---|---|
+| OCRia, imagen original | 89,1 % |
+| OCRia, reducida antes a 32 px | 88,8 % |
+| OCRia, reducida antes a 24 px | 88,4 % |
+| many-ocr-09 | 78,0 % |
+
+**Tampoco es la forma de reducir la imagen** (`prep_look.py`). Ocho alternativas quedan dentro del ruido o empeoran. Recortar un 8 % los bordes da +1,95 ± 1,03 en CORD y quita 1,20 ± 0,50 en SROIE.
+
+**Es lo que hay en la foto** (`shape_look.py`). La distancia es de 3 a 10 puntos con letras de anchura normal, y crece a 16 con las más estrechas y a 22 con las más anchas. Al mirar 48 de esas líneas se repiten sombras que cruzan el renglón, manchas y arrugas entre el concepto y el importe, papel doblado que deja las dos columnas a distinta altura y trozos de los renglones vecinos.
+
+**La comparación que faltaba** (`ocria_pages.py`, `ocria_kept.py`). OCRia lee los renglones que encuentra nuestro detector, en los recibos de validación de CORD. Su lector no da certeza, así que lo imprime todo; el nuestro calla lo dudoso.
+
+| Con nuestro detector | Recuerdo | Precisión | F1 |
+|---|---|---|---|
+| OCRia, todos los renglones | 90,8 | 79,5 | 84,8 |
+| many-ocr-09 | 84,7 | 84,3 | 84,5 |
+| many-ocr-11 | 84,8 | 88,5 | **86,6** |
+
+many-ocr-11 gana por 1,84 ± 0,59, pero **gana por callar, no por leer mejor**. Si OCRia imprime solo los renglones que many-ocr-09 se atreve a imprimir, sube a 90,1 y nos supera por 3,38 ± 0,46 (761 recibos). En los recibos escaneados de SROIE va delante many-ocr-11, 91,2 frente a 85,1, aunque nuestros modelos entrenaron con otros recibos de SROIE. No hemos medido el detector propio de OCRia ni su tiempo por página.
+
+**En marcha: enseñar al lector lo que le pasa a un recibo fotografiado** (`scene.py`). En la mitad de las líneas de entrenamiento aparecen bordes de sombra, manchas, arrugas, dobleces y letras más estrechas o más anchas. El control es el mismo entrenamiento sin esos efectos, con las mismas tres semillas. Otras dos versiones separan la luz de la forma. Los efectos se eligieron mirando 100 recibos de validación; deciden otros 800.
+
+## 24-12-2026 · many-ocr-09 en enteros de 8 bits: más rápido, todavía sin examen
+
+Sin entrenar nada (`q8_lines.py`, `solo_ms.py`), en validación y contra los pesos originales:
+
+| | Acierto con 8 bits | Tiempo |
+|---|---|---|
+| Líneas de SROIE | −0,25 ± 0,20 | 2,73 → 1,81 ms |
+| Líneas de CORD | −0,25 ± 0,57 | 3,65 → 2,38 ms |
+| Páginas, 800 recibos de CORD (F1) | 0,00 ± 0,10 | sin medir |
+| Páginas, 60 de SROIE (F1) | +0,10 ± 0,14 | ver abajo |
+
+En 40 páginas de validación, la mediana baja de 157 a 116 ms. Cumple por muy poco el criterio escrito de antemano para páginas. En otros 100 recibos de CORD, que no entraban en ese criterio, sale −0,42 ± 0,28. No gastamos el examen todavía: esperamos a ver si los lectores nuevos entran en la misma versión.
+
+## 24-12-2026 · Estudiar lo que falla el compañero no mejora el jurado
+
+**Resultado negativo** (`train3.py --boost`, `comp_look.py`). Cada línea de entrenamiento pesaba más cuanto más probable era que la fallara el primer lector del jurado. F1 en los 800 recibos de validación de CORD:
+
+| Los dos miembros que se llaman si hay desacuerdo | Jurado | Cada lector solo |
+|---|---|---|
+| Entrenamiento de siempre (2 semillas) | 86,43 | 84,45 |
+| Pesa más lo que falla el compañero (2 semillas) | 86,43 | 84,23 |
+| Pesa más lo que falla él mismo (1 semilla) | 86,36 | 84,24 |
+
+El jurado no cambia (−0,01 ± 0,06) y cada lector por separado empeora un poco (−0,22 ± 0,06). Los textos tampoco salen más distintos: discrepan del compañero en el 19,9 % de las líneas, frente al 19,3 %.
+
 ## 24-12-2026 · many-ocr-11: los mismos pesos en enteros de 8 bits, y un voto letra a letra
 
 **Versión nueva para páginas enteras: una cuarta parte menos de tiempo, sin perder acierto.** No se ha entrenado nada. Son los lectores de many-ocr-10 con dos cambios, elegidos en validación y examinados una sola vez.
@@ -35,7 +89,7 @@ Contra many-ocr-10: +0,13 ± 0,06 en SROIE y +0,31 ± 0,25 en CORD. Lo que cambi
 
 **Lo que esto no dice.** A los rivales no les hemos aplicado los 8 bits; también podrían acelerarse. La ganancia es de este procesador, que tiene instrucciones para enteros de 8 bits; en uno más antiguo puede ser menor. Y la difusión no tiene mérito en esta mejora.
 
-**En marcha: lectores que estudian lo que falla su compañero** (`train3.py --boost`, `comp_look.py`). El jurado gana cuando sus miembros se equivocan en cosas distintas. Ahora solo se diferencian en la semilla y el recorte. Probamos a que cada línea de entrenamiento pese más cuanto más probable es que la falle el primer lector. Hay dos controles: el entrenamiento de siempre, con dos semillas, y otro donde pesa más lo que falla el propio lector.
+**Lo siguiente (ya medido, ver arriba): lectores que estudian lo que falla su compañero** (`train3.py --boost`, `comp_look.py`). El jurado gana cuando sus miembros se equivocan en cosas distintas. Ahora solo se diferencian en la semilla y el recorte. Probamos a que cada línea de entrenamiento pese más cuanto más probable es que la falle el primer lector. Hay dos controles: el entrenamiento de siempre, con dos semillas, y otro donde pesa más lo que falla el propio lector.
 
 ## 24-12-2026 · Difusión con las cuatro lecturas delante: tampoco gana a su control
 

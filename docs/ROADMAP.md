@@ -47,14 +47,17 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Aligerar el jurado llamándolo menos: siempre pierde acierto
 - [x] Votar letra a letra entre las cuatro lecturas: +0,27 ± 0,06 en validación (many-ocr-11)
 - [x] Difusión que ve las cuatro lecturas y decide donde chocan. No gana a su control, y las dos redes empeoran CORD
-- [ ] Lectores que estudian lo que falla su compañero del jurado (en marcha)
+- [x] Lectores que estudian lo que falla su compañero del jurado: el jurado no cambia (−0,01 ± 0,06)
+- [ ] Sombras, manchas, dobleces y letras estrechas o anchas al entrenar (en marcha)
+- [ ] many-ocr-09 en INT8: validado, falta el examen
 - [ ] Aligerar lo que no son lectores: detector, correctores y recortes
 - [ ] Generador que fabrica más líneas del tipo que más falla
 
 ## Rivales
 - [x] Tesseract 5, PP-OCRv5 y v6
 - [x] OCRia-nano-1.5 (LlamaIndex), lector de líneas
-- [ ] Página completa: LiteParse con OCRia-nano-1.5
+- [x] OCRia-nano-1.5 sobre los renglones de nuestro detector (validación): lee mejor las fotos de CORD
+- [ ] Página completa: LiteParse con OCRia-nano-1.5, con su propio detector
 - [ ] Modelos de visión y lenguaje abiertos: OCRia-1, LightOnOCR-3, PaddleOCR-VL, Chandra 2
 - [ ] Reducto (r-1 y r-1-mini)
 

@@ -64,7 +64,11 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 | PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
 | Tesseract 5 | 70,1 | 45,7 | 232 |
 
-Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí many-ocr-11 empata con PP-OCRv6 small (+0,6 ± 1,0) y tarda unas diez veces menos. PP-OCR va con sus ajustes de fábrica; nuestro corte de duda se eligió con recibos de validación de CORD. Falta comparar con otros lectores de páginas, como LiteParse con OCRia. La tabla completa está en [results/pages.csv](results/pages.csv).
+Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí many-ocr-11 empata con PP-OCRv6 small (+0,6 ± 1,0) y tarda unas diez veces menos. PP-OCR va con sus ajustes de fábrica; nuestro corte de duda se eligió con recibos de validación de CORD. Falta comparar con otros lectores de páginas completos, como LiteParse con OCRia.
+
+**OCRia lee mejor las fotos.** En validación de CORD, con los renglones de nuestro detector, many-ocr-11 consigue 86,6 y OCRia 84,8, pero ganamos por callar lo dudoso. Si OCRia imprime solo los renglones que many-ocr-09 imprime, sube a 90,1.
+
+No es por resolución: OCRia pierde 0,3 puntos si le damos la línea a 32 píxeles, como a nosotros. La tabla completa está en [results/pages.csv](results/pages.csv).
 
 **many-ocr-11** son los lectores de la 10 en enteros de 8 bits, con un voto letra a letra donde las lecturas discrepan. Sin entrenar nada, tarda una cuarta parte menos y no pierde acierto. A los rivales no les hemos aplicado los 8 bits.
 
@@ -88,7 +92,9 @@ Sumar al jurado un miembro con el recorte contrario lo empeora, y llamarlo menos
 
 Una red con difusión que ve las cuatro lecturas y decide donde chocan (`juror.py`) no gana a la misma red sin difusión, y las dos empeoran CORD frente a ese voto sin red.
 
-**En marcha:** lectores que estudian lo que falla su compañero del jurado (`train3.py --boost`), contra el entrenamiento de siempre.
+Que un lector estudie lo que falla su compañero del jurado (`train3.py --boost`) no cambia el jurado: −0,01 ± 0,06.
+
+**En marcha:** enseñar al lector sombras, manchas, dobleces y letras estrechas o anchas (`scene.py`), que es donde más nos gana OCRia, contra el mismo entrenamiento sin ellas.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 
