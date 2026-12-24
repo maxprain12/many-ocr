@@ -146,7 +146,7 @@ def main(a):
                     fl = (F.softplus(good - bad) * fin).sum() / len(i); loss = loss + a.foilw * fl; ta += fl.detach()
             if tea is not None:
                 with torch.no_grad(), torch.autocast("cuda", torch.float16): tl = tea(x)[1]
-                q_ = tl.float().log_softmax(-1); kd = (q_.exp() * (q_ - lp.transpose(0, 1))).sum(-1).sum(1) / l     # per character, like the CTC loss
+                q_ = tl.float().log_softmax(-1); q_ = merge_spaces(q_.transpose(0, 1), (i >= n - nx)[None]).transpose(0, 1) if getattr(a, "blind", False) else q_; kd = (q_.exp() * (q_ - lp.transpose(0, 1))).sum(-1).sum(1) / l     # per character, like the CTC loss
                 kd = (1 - a.kdw) * loss + a.kdw * (kd * wt[i]).mean(); ta += (kd - loss).detach(); loss = kd
             if head is not None and step >= a.auxfrom and step % a.auxevery == 0:      # alignments mean nothing before the reader can read
                 with torch.no_grad(): s, gt = make_state(lg.detach(), Y[i], l)

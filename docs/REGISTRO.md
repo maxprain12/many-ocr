@@ -2,6 +2,31 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Fotos movidas: se gana ahí y se pierde en las limpias
+
+La prueba de campo dijo dónde perdemos más contra PP-OCRv6 small: fotos movidas, borrosas y con pocos píxeles. Los seis lectores repasaron una vez con el 40 % de las líneas estropeadas así (`shake.py`). El control son los lectores publicados, con los mismos datos y las mismas semillas.
+
+| Modo preciso, F1 de palabras | Antes | Después | Diferencia |
+|---|---|---|---|
+| Fotos movidas (64) | 59,4 | 66,3 | +6,8 ± 0,9 |
+| Desenfocadas (64) | 80,4 | 81,3 | +0,9 ± 0,5 |
+| Mitad de tamaño (64) | 78,3 | 78,3 | 0,0 ± 0,4 |
+| Un tercio de tamaño (64) | 57,8 | 59,3 | +1,5 ± 0,4 |
+| Las cuatro juntas | 69,8 | 71,9 | +2,1 ± 0,3 |
+| Fotos nuevas tal cual (193) | 88,5 | 88,3 | −0,1 ± 0,1 |
+| CORD, validación (800) | 86,2 | 85,7 | −0,5 ± 0,2 |
+| SROIE, validación (60) | 91,2 | 90,8 | −0,4 ± 0,2 |
+
+Antes de mirar fijamos que ningún juego limpio podía bajar más de 0,3. CORD y SROIE bajan más, así que **no hay versión nueva**. Además, el daño de la prueba es de la misma familia que el del entrenamiento: en fotos movidas de verdad la mejora puede ser menor. Y PP-OCRv6 small sigue por delante en las movidas, con 74,5.
+
+**Impresora térmica simulada** (`printer.py`, dos semillas del lector pequeño). −0,21 ± 0,14 en CORD contra los mismos textos con letra normal, y −0,32 ± 0,07 en los tickets españoles generados. En el único ticket real acierta algún importe más, pero un ticket no decide. Primer fallo de esta idea; no entra. El control, con letra normal, queda incluso por encima en los dos juegos.
+
+**En marcha: quedarse con lo bueno de los dos** (`blend.py`)
+
+- Promediar los pesos de los lectores viejos y nuevos, sin entrenar nada. El control promedia dos semillas de la receta vieja, para saber si lo que ayuda es promediar.
+- Entrenar con la foto estropeada mientras el lector publicado dice qué leería en la misma línea limpia. En el control, ese lector ve la misma línea estropeada.
+- Usar los lectores nuevos solo como segunda pareja del jurado, la que se consulta cuando la primera no se pone de acuerdo.
+
 ## 24-12-2026 · Paquete instalable y primera prueba de campo
 
 many-ocr deja de ser solo código de investigación: `pip install` y un comando leen una foto (`many_ocr/`). Lleva dentro los pesos de las versiones 11 y 12 y lee exactamente lo mismo que los scripts en 160 recibos de validación.

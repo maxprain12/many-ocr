@@ -149,9 +149,11 @@ Enseñar comas de fotos reales a la red que las vuelve a mirar (`eye_real.py`) h
 
 **Elegir en cada recibo el ancho al que se leen las letras** (`adapt.py`), sin entrenar: −2,2 ± 0,3 en CORD y −0,2 ± 0,4 en la mitad reservada de las fotos nuevas. La certeza del lector no sabe elegir el ancho. Se cierra.
 
-**Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): en marcha. Es donde más perdemos contra PP-OCRv6 small.
+**Lectores que estudian fotos movidas, borrosas y con pocos píxeles** (`shake.py`): +6,8 ± 0,9 puntos en fotos movidas y +2,1 ± 0,3 en el conjunto de fotos estropeadas. A cambio pierden 0,5 ± 0,2 en CORD y 0,4 ± 0,2 en SROIE, más de lo que admitía el margen escrito antes de mirar. No entran en el paquete.
 
-**Una impresora térmica simulada punto a punto** (`printer.py`): en marcha. Dibuja cada letra en una celda de 12 × 24 puntos, también a doble altura, que es como se estrecha la M y casi desaparece la coma. El control usa los mismos textos con letra normal.
+**Una impresora térmica simulada punto a punto** (`printer.py`): −0,21 ± 0,14 en CORD contra los mismos textos con letra normal, y −0,32 ± 0,07 en los tickets españoles generados. En el único ticket real acierta algún importe más, pero un ticket no decide. No entra.
+
+**Quedarse con lo ganado en fotos movidas sin perder en las limpias** (`blend.py`): en marcha. Una vía promedia los pesos de los lectores viejos y nuevos, sin entrenar; la otra entrena con la foto estropeada mientras el lector publicado marca la respuesta sobre la limpia.
 
 El detalle de cada paso está en [docs/REGISTRO.md](docs/REGISTRO.md) y lo que viene en [docs/ROADMAP.md](docs/ROADMAP.md). Los números completos, en [results/lines.csv](results/lines.csv).
 

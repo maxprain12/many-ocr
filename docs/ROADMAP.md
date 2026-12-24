@@ -32,6 +32,9 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [ ] Repetir con varias semillas
 
 ## Entrenamiento
+- [x] Estudiar fotos movidas, borrosas y pequeñas: +2,1 en fotos estropeadas, pero −0,5 en CORD. No entra
+- [x] Impresora térmica simulada punto a punto. No gana a la letra normal
+- [ ] Promediar pesos viejos y nuevos, o estudiar lo estropeado con el lector publicado de guía
 - [x] Tipografías inventadas mezclando dos fuentes. No mejoran
 - [x] Lector más grande con líneas de recibo: mejora con dos semillas
 - [ ] Comparar a igual tiempo, no a igual número de pasadas
