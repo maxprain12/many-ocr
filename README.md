@@ -23,7 +23,7 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Qué esperar.** En 193 fotos de tickets con las que no hemos entrenado, many-ocr-16 consigue 88,4 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados. El informe está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
-**En recibos más variados la distancia crece.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %.
+**En recibos más variados la distancia crece.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %. La diferencia está en leer, no en encontrar los renglones: el lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3 (`gapwhy.py`, 423 fotos).
 
 ![193 fotos, nunca entrenadas](docs/pruebas-fotos.svg)
 
@@ -162,6 +162,8 @@ Enseñar comas de fotos reales a la red que las vuelve a mirar (`eye_real.py`) h
 **Mezclar los pesos viejos con un 75 % de los que estudiaron fotos movidas** (`blend.py`): parecía ganar 1,5 puntos en fotos estropeadas, pero con semillas nuevas queda en +0,8 ± 0,6 en el modo rápido y no pasa el listón. Se cierra.
 
 **Deshacer el movimiento o el desenfoque de la foto antes de leerla** (`move2.py`, `move3.py`, `realshake.py`): una red pequeña mide en toda la página qué le pasó a la foto. En recibos movidos por nosotros suma 9,1 ± 1,0 puntos, pero en 48 fotos reales que cree movidas la mejora no se distingue del ruido (+0,9 ± 1,0). En 43 reales desenfocadas sí ayuda: +1,6 ± 0,6. Cuesta 86 ms más en todas las páginas, así que no está en ninguna versión.
+
+**Difusión que vuelve a dibujar la letra pequeña antes de leerla** (`lens.py`): −4,4 ± 0,5 puntos contra la misma red sin difusión, y esa red tampoco mejora a no tocar la foto. Se cierra.
 
 **Un lector que se ajusta a cada recibo antes de leerlo** (`norm_page.py`), sin entrenar: +2,9 ± 0,8 en fotos movidas, pero −0,7 ± 0,2 en las fotos nuevas tal cual. No entra.
 

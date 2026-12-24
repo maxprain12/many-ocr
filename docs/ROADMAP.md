@@ -40,8 +40,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Lo mismo con el desenfoque: +2,7 en fotos desenfocadas por nosotros
 - [ ] Medir el desenfoque más barato (hoy, 86 ms por página) antes de meterlo en el paquete
 - [x] Comprobarlo con fotos reales: el desenfoque ayuda (+1,6 ± 0,6 en 43 fotos), el movimiento no se ve (+0,9 ± 1,0 en 48)
-- [ ] Acortar los 6,9 puntos que nos saca PP-OCRv6 small en WildReceipt: separar cuánto es encontrar los renglones y cuánto leerlos
-- [ ] Difusión que redibuja la letra pequeña con ayuda del resto de la página (`lens.py`)
+- [x] Separar encontrar y leer en los 6,9 puntos que nos saca PP-OCRv6 small en WildReceipt: 6,5 son del lector y 1,0 del detector
+- [ ] Lector que estudia con 1.889 archivos de letra abiertos en vez de 105 (`gfonts.py`)
+- [ ] Añadir £ y otros signos al alfabeto
+- [x] Difusión que redibuja la letra pequeña con ayuda del resto de la página: empeora 4,4 puntos, se cierra
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta
 - [x] Ajustar a cada recibo las estadísticas internas del lector, sin entrenar: ayuda en movidas y resta en el resto. No entra
 - [x] Tipografías inventadas mezclando dos fuentes. No mejoran

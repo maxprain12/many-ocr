@@ -2,6 +2,42 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 24-12-2026 · Lo que nos saca PP-OCRv6 small es leer, no encontrar los renglones; y la difusión que redibuja letras falla
+
+**¿Encontrar o leer?** (`gapwhy.py`). En WildReceipt, PP-OCRv6 small nos sacaba casi 7 puntos. Para saber por qué, cruzamos detectores y lectores en 423 fotos de su lista de entrenamiento, que no habíamos usado para comparar con rivales. Textos anotados que aparecen enteros:
+
+| Renglones encontrados por | Leídos por nosotros (modo rápido) | Leídos por PP-OCRv6 small | Diferencia |
+|---|---|---|---|
+| Nuestro detector | 78,9 % | 85,3 % | 6,4 ± 0,5 |
+| El de PP-OCRv6 small | 79,7 % | 86,4 % | 6,7 ± 0,5 |
+| Las personas que anotaron las fotos | 77,3 % | 86,3 % | 9,0 ± 0,5 |
+
+- **El lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3.** Nuestro detector pierde poco: lo que hay que mejorar es el lector.
+- De los 1.779 textos que PP-OCRv6 small acierta y nosotros no, 1.268 fallan en una sola letra: T por I, O por D, A por R, 7 por 1. La coma leída como punto sale 106 veces.
+- El signo £ no está en nuestro alfabeto. Es al menos 45 de esas letras falladas.
+
+**No es el tamaño de la red** (`wildread.py`). Cada lector solo, sin segunda mirada ni corrector, en las mismas fotos:
+
+| Lector | Encontrados | Contra el pequeño publicado |
+|---|---|---|
+| Pequeño publicado (0,7 M de parámetros) | 75,5 % | |
+| Grande publicado | 74,5 % | −1,1 ± 0,4 |
+| Pequeño que además estudió fotos de CORU sin etiquetar | 76,4 % | +0,9 ± 0,2 |
+| Pequeño que además estudió textos con 12 tipografías nuevas | 76,3 % | +0,7 ± 0,2 |
+
+El grande no lee mejor que el pequeño, y dos fuentes de datos que habíamos descartado mirando solo CORD aquí sí ayudan. Son ocho comparaciones a la vez con el pequeño, así que lo tomamos como pista, no como resultado.
+
+**La difusión que redibuja la letra pequeña no funciona** (`lens.py`). Una red pequeña vuelve a dibujar cada renglón de menos de 18 píxeles antes de leerlo. Dos semillas:
+
+| Fotos | Sin tocar | Difusión, 3 pasos | Misma red sin difusión | Difusión − control |
+|---|---|---|---|---|
+| Recibos reducidos a un tercio (265) | 55,1 | 50,5 | 54,9 | **−4,4 ± 0,5** |
+| WildReceipt que ya venían pequeñas (178) | 74,4 | 69,6 | 74,7 | **−5,2 ± 0,4** |
+
+La difusión empeora la lectura y su control la deja igual (−0,1 ± 0,3 y +0,3 ± 0,3). Mirar otros renglones de la misma página tampoco le ayuda a la difusión (−0,2 ± 0,3). Con un solo paso no estropea, pero tampoco mejora. Se cierra.
+
+**En marcha: tipografías** (`gfonts.py`). Todas nuestras líneas sintéticas se dibujaron con las 105 tipografías de un ordenador con Windows. Ahora el lector pequeño estudia 100.000 líneas dibujadas con 1.889 archivos de letra abiertos de Google Fonts. El control son los mismos textos con las 105 de siempre.
+
 ## 24-12-2026 · Fotos reales: deshacer el desenfoque ayuda, el movimiento no se ve, y seguimos lejos de PP-OCRv6 small
 
 **Una red que mide movimiento y desenfoque a la vez** (`move3.py`) no pasa el listón escrito. En 265 recibos de validación estropeados por nosotros, modo rápido, F1 de palabras:

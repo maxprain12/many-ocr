@@ -72,13 +72,14 @@
   "**Mezclar los pesos viejos con un 75 % de los nuevos** (`blend.py`): con semillas nuevas no se confirma. En el modo rápido, +0,8 ± 0,6 en fotos estropeadas. Se cierra.",
   "**Una impresora térmica simulada punto a punto** (`printer.py`): −0,21 ± 0,14 en CORD contra los mismos textos con letra normal, y −0,32 ± 0,07 en los tickets españoles generados. No entra.",
   "**Un lector que se ajusta a cada recibo antes de leerlo** (`norm_page.py`), sin entrenar: +2,9 ± 0,8 en fotos movidas, pero −0,7 ± 0,2 en las fotos nuevas tal cual. No entra.",
-  "**Deshacer el movimiento o el desenfoque de la foto antes de leerla** (`move2.py`, `move3.py`, `realshake.py`): en fotos estropeadas por nosotros suma 9,1 ± 1,0 y 2,7 ± 0,5 puntos. En fotos reales, +1,6 ± 0,6 en las 43 desenfocadas y +0,9 ± 1,0, dentro del ruido, en las 48 movidas. Cuesta 86 ms más por página. No entra todavía."
+  "**Deshacer el movimiento o el desenfoque de la foto antes de leerla** (`move2.py`, `move3.py`, `realshake.py`): en fotos estropeadas por nosotros suma 9,1 ± 1,0 y 2,7 ± 0,5 puntos. En fotos reales, +1,6 ± 0,6 en las 43 desenfocadas y +0,9 ± 1,0, dentro del ruido, en las 48 movidas. Cuesta 86 ms más por página. No entra todavía.",
+  "**Difusión que vuelve a dibujar la letra pequeña antes de leerla** (`lens.py`): −4,4 ± 0,5 puntos contra la misma red sin difusión en recibos reducidos y −5,2 ± 0,4 en fotos reales pequeñas. Se cierra."
  ],
  "table_srd": "| 193 fotos, nunca entrenadas | Palabras, F1 | Importes, F1 | Segundos por foto |\n|---|---|---|---|\n| many-ocr-16 | 88,4 | 95,4 | 0,21 |\n| many-ocr-12 | 87,3 | 95,1 | 0,13 |\n| PP-OCRv6 small | 90,1 | 95,9 | 1,58 |\n| PP-OCRv6 tiny | 84,6 | 95,3 | 0,27 |\n| Tesseract 5 | 66,2 | 62,8 | 0,10 |",
  "readme_field": "**Qué esperar.** En 193 fotos de tickets con las que no hemos entrenado, many-ocr-16 consigue 88,4 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados.",
  "next": [
-  "**Recibos más variados.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 %. La distancia es parecida con letra grande y pequeña. Falta separar cuánto es encontrar los renglones y cuánto leerlos.",
-  "**Letra con pocos píxeles** (`lens.py`): una difusión que vuelve a dibujar el renglón con ayuda del resto de la página, contra la misma red sin difusión: en marcha.",
+  "**Recibos más variados.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 %. Ya sabemos por qué: su lector explica 6,5 puntos y su detector 1,0.",
+  "**Tipografías** (`gfonts.py`): el lector estudia con 1.889 archivos de letra abiertos en vez de 105, contra los mismos textos con las de siempre: en marcha.",
   "**Tickets españoles reales.** Hacen falta al menos 50 fotos para saber si sirve aquí. Las tuyas valdrían, sin subirlas a GitHub.",
   "**Linux y Mac.** El paquete solo está probado en Windows 11."
  ]
