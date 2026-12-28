@@ -30,7 +30,7 @@ def make(name, big, calib, tag):
         def __init__(s): s.i = iter(lines(300, 7, big))
         def get_next(s): x = next(s.i, None); return None if x is None else {"x": x}
     pre = OUT / f"{name}_pre.onnx"; quant_pre_process(str(OUT / f"{name}.onnx"), str(pre), skip_symbolic_shape=True)
-    quantize_static(str(pre), str(OUT / f"{name}_{tag}.onnx"), Feed(), quant_format=QuantFormat.QDQ, per_channel=True, activation_type=QuantType.QUInt8, weight_type=QuantType.QInt8, op_types_to_quantize=["Conv", "Add", "Relu"],
+    quantize_static(str(pre), str(OUT / f"{name}_{tag}.onnx"), Feed(), quant_format=QuantFormat.QDQ, per_channel=True, activation_type=QuantType.QUInt8, weight_type=QuantType.QInt8, op_types_to_quantize=["Conv", "Add", "Relu"] + (["MatMul"] if tag == "q8m" else []),
                     calibrate_method=CalibrationMethod.Percentile if calib == "percentile" else CalibrationMethod.MinMax, extra_options={"CalibPercentile": 99.99} if calib == "percentile" else {})
     pre.unlink(); a, b = (OUT / f"{name}.onnx").stat().st_size, (OUT / f"{name}_{tag}.onnx").stat().st_size; print("MADE", name, tag, f"{a / 1e6:.2f} -> {b / 1e6:.2f} MB", flush=True)
 

@@ -43,8 +43,11 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Separar encontrar y leer en los 6,9 puntos que nos saca PP-OCRv6 small en WildReceipt: 6,5 son del lector y 1,0 del detector
 - [x] Lector que estudia con 1.889 archivos de letra abiertos en vez de 105 (`gfonts.py`): +0,2 ± 0,2 contra los mismos textos con las de siempre, no se distingue
 - [x] Textos y letras nuevas más fotos de CORU sin etiquetar: +1,1 ± 0,2 en WildReceipt para el lector pequeño. Falta confirmarlo en otras fotos
-- [ ] Estudiar las líneas que el propio lector falla, contra el mismo número al azar (`hard.py`)
-- [ ] El lector grande con esos mismos datos
+- [x] Estudiar las líneas que el propio lector falla, contra el mismo número al azar (`hard.py`): +0,1 ± 0,1, no entra
+- [x] El lector grande con esos mismos datos: +1,0 ± 0,2. El modo rápido con los dos pierde 0,6 en recibos estropeados y no se publica
+- [ ] Lector que ve la línea entera, con atención, contra bloques normales que tardan lo mismo (`globalread.py`)
+- [ ] Estropear también las líneas nuevas para no perder en recibos estropeados
+- [ ] Entrenar con fotos corrientes de TextOCR (CC BY 4.0)
 - [ ] Añadir £ y otros signos al alfabeto
 - [x] Difusión que redibuja la letra pequeña con ayuda del resto de la página: empeora 4,4 puntos, se cierra
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta

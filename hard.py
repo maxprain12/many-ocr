@@ -1,6 +1,6 @@
 """H4 and H113: study what you fail. gfonts.py draws lines faster than a reader studies them, so the reader can choose. A pool of new lines (Google typefaces, texts of
 gfonts.py, other dice) is read once, clean, by a reader that never saw it (gx_10).
-  python hard.py build N REPO [NAME]     data/ghard.npz  half of its lines are ones the reader got wrong by one or two letters, half are drawn at random from the pool
+  python hard.py build N REPO [NAME]     data/ghard.npz  44,009 of its 100,000 lines are ones the reader got wrong by one or two letters, the rest are drawn at random from the pool
                                          data/gmore.npz  the control: the same number of lines, all at random from the same pool
 Left out of the failures: I, l and | for each other, and capitals for the same small letter: in many typefaces they are the same drawing, and the label teaches nothing.
 No WildReceipt, CORD or SROIE line takes part in the choice.

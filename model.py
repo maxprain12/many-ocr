@@ -31,7 +31,7 @@ class DS(nn.Module):
 
 class Reader(nn.Module):
     """1x32xW image -> W/4 frames."""
-    def __init__(s, w=(24, 48, 96, 160), n=(1, 2, 3, 4), ncls=NCLS):
+    def __init__(s, w=(24, 48, 96, 160), n=(1, 2, 3, 4), ncls=NCLS, more=0, far=0):
         super().__init__()
         a, b, c, d = w
         L = [cbn(1, a, (3, 3), (2, 2)), nn.ReLU()]
@@ -41,12 +41,18 @@ class Reader(nn.Module):
         s.cnn = nn.Sequential(*L)
         s.squeeze = nn.Sequential(nn.Conv2d(d, d, (2, 1), bias=False), nn.BatchNorm2d(d), nn.ReLU())
         s.ctx = nn.Sequential(*[DS(d, d, k=(1, 9)) for _ in range(n[3])])
+        if more: s.more = nn.Sequential(*[DS(d, d, k=(1, 9)) for _ in range(more)]); [nn.init.zeros_(m.f[-1][1].weight) for m in s.more]     # start as "no change"
+        if far: s.far = nn.Sequential(*[Block(d) for _ in range(far)]); [nn.init.zeros_(p) for m in s.far for l in (m.conv, m.o, m.ff[-1]) for p in l.parameters()]
+        s.nm, s.nf = more, far                              # globalread.py: extra local blocks, or blocks where every frame sees the whole line
         s.head = nn.Linear(d, ncls)
         s.d = d + 4 * c                                     # size of the features handed to the refiner
 
     def forward(s, x):
         m = s.cnn[:-1](x)                                   # 4 rows per frame: accents and dots are still visible
-        h = s.ctx(s.squeeze(s.cnn[-1](m))).squeeze(2).transpose(1, 2)
+        h = s.ctx(s.squeeze(s.cnn[-1](m)))
+        if s.nm: h = s.more(h)
+        h = h.squeeze(2).transpose(1, 2)
+        if s.nf: h = s.far(h)
         return torch.cat([h, m.flatten(1, 2).transpose(1, 2)], 2), s.head(h)
 
 
@@ -99,7 +105,7 @@ def doubt(P):
     return torch.where(a > 0, torch.maximum(amb, 1 - peak), amb), a
 
 
-READERS = {"small": dict(), "small_long": dict(), "big": dict(w=(32, 64, 128, 208), n=(1, 2, 4, 6))}
+READERS = {"small": dict(), "small_long": dict(), "big": dict(w=(32, 64, 128, 208), n=(1, 2, 4, 6)), "far1": dict(far=1), "far2": dict(far=2), **{f"more{k}": dict(more=k) for k in range(1, 17)}}
 
 
 def load_reader(path, arch="small"):

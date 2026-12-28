@@ -2,6 +2,27 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 28-12-2026 · Estudiar lo que falla no gana; el lector grande sí mejora con datos nuevos
+
+**Estudiar las líneas falladas** (`hard.py`, dos semillas). Un lector leyó 550.000 líneas nuevas y otro estudió 100.000 de ellas: 44.009 que el primero había fallado por una o dos letras y el resto al azar. El control estudió 100.000 al azar. En 423 fotos de WildReceipt la diferencia es de +0,11 ± 0,14, y habíamos pedido dos errores típicos. En 800 recibos de CORD sí se ve algo (+0,22 ± 0,08), pero no era la medida elegida. No entra.
+
+**El lector grande con los textos, letras y fotos nuevas** (dos semillas): +0,98 ± 0,23 contra el grande publicado en las 423 fotos. Aun así, el pequeño con los mismos datos sigue encontrando más: 76,7 % frente a 75,5 %.
+
+**Los dos juntos en el modo rápido** (`blend.py`, con el corrector de siempre, validación):
+
+| Fotos | Contra el modo rápido publicado |
+|---|---|
+| CORD (800) | **+1,2 ± 0,3** |
+| Fotos nuevas (193) | +0,4 ± 0,2 |
+| SROIE (60) | +0,1 ± 0,3 |
+| Recibos estropeados a propósito (256) | **−0,6 ± 0,3** |
+
+Antes de mirar pedimos que ningún juego bajara más de 0,3, y los recibos estropeados bajan 0,6. No se publica. El siguiente intento con estos datos tendrá que estropear también las líneas nuevas.
+
+**En marcha: un lector que ve la línea entera** (`globalread.py`). Hoy cada franja de la imagen solo ve unas pocas letras a su alrededor. El nuevo añade dos bloques de atención, donde cada franja mira a todas las demás. Hay dos versiones: una se entrena como hasta ahora y otra lleva además un segundo lector, letra a letra, que solo existe durante el entrenamiento. El control son diez bloques de los de siempre, que tardan lo mismo: unos 1,14 ms por línea en un núcleo, frente a 0,78 del lector actual.
+
+**Fuente nueva: TextOCR**. Son fotos corrientes de Open Images con el texto de cada palabra anotado. Las anotaciones son CC BY 4.0 y las fotos figuran como CC BY 2.0. Trae letra fotografiada de carteles, envases y pantallas, no recibos. Todavía no se ha entrenado con ella.
+
 ## 24-12-2026 · Más letras y más textos: el lector pequeño mejora, pero sobre todo por los textos
 
 **Tipografías** (`gfonts.py`, dos semillas). El lector pequeño estudió 100.000 líneas dibujadas con 1.889 archivos de letra abiertos de Google Fonts. El control estudió los mismos textos dibujados con las 105 de Windows. Lector solo, sin segunda mirada ni corrector, en 423 fotos de WildReceipt:

@@ -24,7 +24,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from data import D, STOI
+from data import D, NCLS, STOI
 from model import MASK, READERS, Reader, Refiner, load_reader, nparams
 from symbols import NSYM, recode
 from train import NVAL, augment, make_state
@@ -72,6 +72,17 @@ def foil(Y, how):
     return r, Z.scatter(1, at, new)
 
 
+class Guide(torch.nn.Module):
+    """Attention decoder: next letter from the letters before and all the frames. Label 0 ends the line and also starts it."""
+    def __init__(s, d, lmax=130):
+        super().__init__(); s.d = d; s.e, s.p, s.fp = torch.nn.Embedding(NCLS, d), torch.nn.Embedding(lmax, d), torch.nn.Embedding(128, d)
+        s.l = torch.nn.TransformerDecoderLayer(d, 4, 2 * d, 0.1, batch_first=True, norm_first=True); s.n, s.o = torch.nn.LayerNorm(d), torch.nn.Linear(d, NCLS)
+
+    def forward(s, f, Y):
+        y = F.pad(Y, (1, 0)); n = y.shape[1]; r = torch.arange(max(n, f.shape[1]), device=y.device)
+        return s.o(s.n(s.l(s.e(y) + s.p(r[:n]), f + s.fp(r[:f.shape[1]]), tgt_mask=torch.ones(n, n, dtype=torch.bool, device=y.device).triu(1))))
+
+
 def main(a):
     torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); torch.backends.cudnn.benchmark = False
     z = np.load(D / "train.npz"); P = [tuple(z[k] for k in "XWYL")]; n0 = len(P[0][1]) - NVAL
@@ -98,13 +109,17 @@ def main(a):
     for b in list(pix): pix[b] = torch.cat(pix[b])
     row, B = np.concatenate(rows), np.concatenate(Bs); n = len(L); Y, L = torch.from_numpy(Y).to(dev), torch.from_numpy(L).to(dev)
     net = Reader(**READERS[a.arch], **(dict(ncls=NSYM) if a.sym else {})).to(dev)
-    if a.init: net.load_state_dict(torch.load(CK / a.init))
+    if a.init:
+        miss, extra = net.load_state_dict(torch.load(CK / a.init), strict=False); assert not extra and all(k.startswith(("more.", "far.")) for k in miss), (miss, extra)
+    gd = Guide(net.head.in_features).to(dev) if getattr(a, "guide", 0) else None
     tea = load_reader(CK / f"{a.teacher}.pt", "big").to(dev) if a.teacher else None
     par = load_reader(CK / f"{a.boost}.pt", "small").to(dev) if getattr(a, "boost", "") not in ("", "self") else None
     head = Refiner(net.d).to(dev) if a.aux else None
     ps = list(net.parameters()) + (list(head.parameters()) if head else [])
     ema = {k: v.detach().clone().float() for k, v in net.state_dict().items()}
-    opt = torch.optim.AdamW(ps, a.lr, weight_decay=0.02, fused=True); sc = torch.amp.GradScaler()
+    new = [p for k, p in net.named_parameters() if k.startswith(("more.", "far."))] + (list(gd.parameters()) if gd else []); ids = {id(p) for p in new}
+    gr = [dict(params=[p for p in ps if id(p) not in ids], mul=1.)] + ([dict(params=new, mul=4.)] if new else []); ps += list(gd.parameters()) if gd else []      # blocks born today learn faster
+    opt = torch.optim.AdamW(gr, a.lr, weight_decay=0.02, fused=True); sc = torch.amp.GradScaler()
     print(json.dumps(dict(vars(a), params=nparams(net), lines=n)), flush=True); aug = photo if a.photo else augment
     last = torch.full((n,), 1e9, device=dev); t0, step, seen, done = time.time(), 0, 0, 0.
     for ep in range(a.epochs):
@@ -119,7 +134,7 @@ def main(a):
         for q, j in enumerate(rng.permutation(len(bat))):
             b, idx = bat[j]; i = torch.from_numpy(idx).to(dev, non_blocking=True)
             f = done + (q / len(bat)) / a.epochs; warm = min(1, (step + 1) / 500)
-            for g in opt.param_groups: g["lr"] = a.lr * warm * (0.5 + 0.5 * math.cos(math.pi * f)) + 1e-6
+            for g in opt.param_groups: g["lr"] = g["mul"] * a.lr * warm * (0.5 + 0.5 * math.cos(math.pi * f)) + 1e-6
             x = aug(pix[b][torch.from_numpy(row[idx])].pin_memory().to(dev, non_blocking=True)); l = L[i]
             with torch.autocast("cuda", torch.float16): h, lg = net(x)
             lp = lg.float().log_softmax(-1).transpose(0, 1)
@@ -148,6 +163,10 @@ def main(a):
                 with torch.no_grad(), torch.autocast("cuda", torch.float16): tl = tea(x)[1]
                 q_ = tl.float().log_softmax(-1); q_ = merge_spaces(q_.transpose(0, 1), (i >= n - nx)[None]).transpose(0, 1) if getattr(a, "blind", False) else q_; kd = (q_.exp() * (q_ - lp.transpose(0, 1))).sum(-1).sum(1) / l     # per character, like the CTC loss
                 kd = (1 - a.kdw) * loss + a.kdw * (kd * wt[i]).mean(); ta += (kd - loss).detach(); loss = kd
+            if gd is not None:                                              # a letter-by-letter reader on the same features, thrown away afterwards
+                with torch.autocast("cuda", torch.float16): lw = gd(h[..., :gd.d], Y[i])
+                T_ = Y.shape[1] + 1; tg = F.pad(Y[i], (0, 1)); at = torch.arange(T_, device=dev)[None]; m = (at <= l[:, None]) & (i < n - (nx if getattr(a, "blind", False) else 0))[:, None]
+                ce = F.cross_entropy(lw.float().transpose(1, 2), tg, reduction="none"); la = (ce * m).sum() / m.sum().clamp(min=1); loss = loss + a.guide * la; ta += la.detach()
             if head is not None and step >= a.auxfrom and step % a.auxevery == 0:      # alignments mean nothing before the reader can read
                 with torch.no_grad(): s, gt = make_state(lg.detach(), Y[i], l)
                 if a.aux == "plain": s = torch.full_like(s, MASK)
@@ -175,6 +194,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("name"); p.add_argument("--arch", default="small"); p.add_argument("--rcptfile", default="rcpt"); p.add_argument("--epochs", type=int, default=6)
     p.add_argument("--bs", type=int, default=256); p.add_argument("--lr", type=float, default=2e-3); p.add_argument("--prune", type=float, default=0.5)
     p.add_argument("--real", type=int, default=3); p.add_argument("--rcpt", action="store_true"); p.add_argument("--photo", action="store_true"); p.add_argument("--sym", action="store_true")
+    p.add_argument("--guide", type=float, default=0.)
     p.add_argument("--aux", choices=["", "diffusion", "plain"], default=""); p.add_argument("--auxw", type=float, default=0.3)
     p.add_argument("--auxfrom", type=int, default=600); p.add_argument("--auxevery", type=int, default=2)
     p.add_argument("--boost", default=""); p.add_argument("--boostg", type=float, default=4.)
