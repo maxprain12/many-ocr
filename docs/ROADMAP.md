@@ -45,9 +45,11 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Textos y letras nuevas más fotos de CORU sin etiquetar: +1,1 ± 0,2 en WildReceipt para el lector pequeño. Falta confirmarlo en otras fotos
 - [x] Estudiar las líneas que el propio lector falla, contra el mismo número al azar (`hard.py`): +0,1 ± 0,1, no entra
 - [x] El lector grande con esos mismos datos: +1,0 ± 0,2. El modo rápido con los dos pierde 0,6 en recibos estropeados y no se publica
-- [ ] Lector que ve la línea entera, con atención, contra bloques normales que tardan lo mismo (`globalread.py`)
-- [ ] Estropear también las líneas nuevas para no perder en recibos estropeados
-- [ ] Entrenar con fotos corrientes de TextOCR (CC BY 4.0)
+- [x] Lector que ve la línea entera, con atención, contra bloques normales que tardan lo mismo (`globalread.py`): +0,7 ± 0,2 en WildReceipt
+- [ ] Averiguar por qué el lector con atención acierta menos importes en CORD (`amounts.py`)
+- [ ] Confirmar el modo rápido nuevo en 844 fotos no usadas para elegir
+- [ ] Estropear también las líneas nuevas para no perder en recibos estropeados (`textocr.py`, en marcha)
+- [ ] Entrenar con fotos corrientes de TextOCR (CC BY 4.0) (`textocr.py`, en marcha)
 - [ ] Añadir £ y otros signos al alfabeto
 - [x] Difusión que redibuja la letra pequeña con ayuda del resto de la página: empeora 4,4 puntos, se cierra
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta

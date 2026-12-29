@@ -2,6 +2,39 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Un lector que ve la línea entera gana, pero hay que vigilar los importes
+
+**La atención gana a su control** (`globalread.py`, dos semillas). El lector lleva dos bloques donde cada franja de la línea mira a todas las demás. El control lleva diez bloques de los de siempre y tarda lo mismo: 1,12 ms por línea en un núcleo, frente a 1,11. El lector anterior con los mismos datos tarda 0,77.
+
+| Lector solo, 423 fotos de WildReceipt | Textos encontrados | Contra el control |
+|---|---|---|
+| Lector anterior, mismos datos | 76,7 % | −0,3 ± 0,1 |
+| Control: diez bloques normales | 77,0 % | |
+| **Dos bloques de atención** | **77,8 %** | **+0,7 ± 0,2** |
+| Atención y un segundo lector, letra a letra, al entrenar | 77,7 % | +0,7 ± 0,2 |
+
+- Habíamos pedido 0,4 puntos y 2,5 errores típicos antes de mirar. Se cumple.
+- El segundo lector que solo existe al entrenar no añade nada. Se deja fuera.
+- Parte de la ventaja viene de que la atención pierde menos al pasar a enteros de 8 bits. Sin ese paso la diferencia es de +0,5 ± 0,1.
+
+**En el modo rápido** (`blend.py`, validación, con el lector grande reentrenado y el corrector de siempre), contra el modo rápido publicado:
+
+| Fotos | Palabras (F1) | Solo importes (F1) |
+|---|---|---|
+| CORD (800) | **+1,0 ± 0,2** | −2,3 ± 1,7 |
+| Fotos nuevas (193) | **+0,9 ± 0,2** | +0,1 ± 0,2 |
+| Recibos estropeados a propósito (256) | +0,8 ± 0,3 | −0,9 ± 0,5 |
+| SROIE (60) | +0,2 ± 0,3 | −0,2 ± 0,2 |
+
+Ningún juego baja en palabras, tampoco los estropeados, que era lo que frenaba la versión anterior de esta mezcla. Los importes son otra cosa (`amounts.py`): en CORD el lector con atención queda 6,3 ± 1,7 puntos por debajo del mismo modo rápido sin atención. No sabemos por qué. No se publica todavía.
+
+Regla nueva, escrita antes de ver la siguiente cola: una versión no sale si pierde importes por más de dos errores típicos contra la publicada en algún juego. Y antes del examen tiene que ganar en 844 fotos que no hemos usado para elegir.
+
+**En marcha** (`textocr.py`), los dos sobre el lector con atención y con dos semillas:
+
+- **100.000 líneas de TextOCR**, letra fotografiada en carteles, libros y envases. El control repite 100.000 líneas de las que ya tenía.
+- **Los datos nuevos también estropeados**: el 40 % de esas líneas, movidas, borrosas o con pocos píxeles. El control son las mismas líneas intactas.
+
 ## 28-12-2026 · Estudiar lo que falla no gana; el lector grande sí mejora con datos nuevos
 
 **Estudiar las líneas falladas** (`hard.py`, dos semillas). Un lector leyó 550.000 líneas nuevas y otro estudió 100.000 de ellas: 44.009 que el primero había fallado por una o dos letras y el resto al azar. El control estudió 100.000 al azar. En 423 fotos de WildReceipt la diferencia es de +0,11 ± 0,14, y habíamos pedido dos errores típicos. En 800 recibos de CORD sí se ve algo (+0,22 ± 0,08), pero no era la medida elegida. No entra.
