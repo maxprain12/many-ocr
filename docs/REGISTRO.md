@@ -2,6 +2,37 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Los tickets turcos enseñan a leer tickets turcos, no los demás
+
+**No pasa el listón** (`turk.py`, dos semillas). El lector estudió 12.260 recortes de tickets turcos, cuatro veces cada uno. El control repitió el mismo número de líneas reales de SROIE. Decidían 423 fotos de WildReceipt, a 2,5 errores típicos.
+
+| | Contra el control | Contra el lector sin estos datos |
+|---|---|---|
+| Textos encontrados, WildReceipt (decide) | +0,26 ± 0,16 | +0,48 ± 0,15 |
+| Líneas de 3.000 recortes turcos nuevos | +12,35 ± 0,82 | +11,8 (sin error calculado) |
+| Importes con miles, 743 recibos de CORD | +1,48 ± 0,29 | no comparado |
+| Recibos estropeados, modo rápido | +0,1 (sin error calculado) | +0,02 ± 0,18 |
+
+- La diferencia que decidía se queda en 1,6 errores típicos. No hay versión nueva.
+- En casa sube mucho: de 75,6 % a 87,9 % de líneas sin ningún error. Las tiendas pueden repetirse entre entrenamiento y prueba, así que parte de esa subida puede ser memoria.
+- Los importes con miles de CORD suben 5 errores típicos, pero esa tabla no era la que decidía. Es una pista, no una mejora demostrada.
+
+**Las versiones publicadas ante un país nuevo.** Para many-ocr-12 y para los otros OCR esos 3.000 recortes son nuevos, y nadie ha elegido nada con ellos. Son líneas ya recortadas, de un solo país, sin las que llevan letras que no tenemos (una de cada cuatro).
+
+| Lector | Líneas exactas | Importes con coma (1.237) |
+|---|---|---|
+| PP-OCRv6 small | 87,9 % | 91,4 % |
+| PP-OCRv5 latin mobile | 85,8 % | 86,2 % |
+| PP-OCRv6 tiny | 76,6 % | 79,1 % |
+| El lector de many-ocr-17, media de dos semillas | 76,1 % | 72,2 % |
+| many-ocr-12 | 76,0 % | 73,5 % |
+| Tesseract 5 (español e inglés, sin turco) | 46,2 % | 47,1 % |
+
+- PP-OCRv6 small nos saca 12,0 ± 1,0 puntos. Con PP-OCRv6 tiny empatamos en líneas y perdemos en importes con coma (5,7 ± 1,9).
+- De los 721 fallos de many-ocr-12, 342 son solo de signos: lee `*12.50` donde pone `*12,50`. Es el mismo problema que vimos en el ticket español.
+
+**En marcha** (`few.py`): ¿cuántos tickets reales hacen falta para aprender un país? El mismo lector estudia unos 10, 50 o 200 tickets turcos, repetidos hasta el mismo número de líneas, contra el mismo control. Se mide en otros 3.000 recortes que esos lectores no han visto. Así sabremos si pedir 50 tickets españoles tiene sentido.
+
 ## 29-12-2026 · Mirar la línea entera solo donde hay duda no llega al listón
 
 **Negativo** (`v46_prep.py`, dos semillas). La línea entera solo opinaba en las franjas donde el lector duda. El control repartía la misma cantidad de mirada por toda la línea, sin saber dónde está la duda. Decidían los importes con miles de 800 recibos de CORD, a 2,5 errores típicos.

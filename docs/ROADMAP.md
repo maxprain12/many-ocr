@@ -50,7 +50,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Confirmar el modo rápido nuevo en 844 fotos no usadas para elegir: +0,72 ± 0,19
 - [x] Examen de ese modo rápido (many-ocr-17): CORD +0,5 ± 0,6, no sustituye a la 12
 - [x] Lector con atención que mira la línea entera solo donde duda: +0,39 ± 0,22 en importes con miles, no llega al listón, se cierra (`v46_prep.py`)
-- [ ] Entrenar con tickets turcos reales, con coma decimal, y medir las versiones publicadas en 3.000 recortes nuevos (`turk.py`, en marcha)
+- [x] Entrenar con tickets turcos reales: +12,4 ± 0,8 en tickets turcos nuevos, +0,26 ± 0,16 en WildReceipt, no llega al listón (`turk.py`)
+- [ ] Cuántos tickets reales hacen falta para aprender un país: 10, 50 o 200 (`few.py`, en marcha)
 - [x] Difusión como maestra del lector que ve la línea entera, solo al entrenar: −0,06 ± 0,11 contra su control, se cierra (`v45_prep.py`)
 - [x] Leer varios renglones a la vez en un núcleo: ahorra entre un 8 y un 15 % en el mejor caso, no compensa (`batch_ms.py`)
 - [x] Estropear también las líneas nuevas: +0,37 ± 0,17 en recibos estropeados, no llega al listón (`textocr.py`)

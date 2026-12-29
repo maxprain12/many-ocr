@@ -25,6 +25,8 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **En recibos más variados la distancia crece.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %. La diferencia está en leer, no en encontrar los renglones: el lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3 (`gapwhy.py`, 423 fotos). Con textos, letras y fotos nuevas, un lector pequeño en pruebas sube 1,1 ± 0,2 en esas 423; aún no está en el paquete. Con él y el lector grande reentrenado, el modo rápido gana 1,2 ± 0,3 en CORD (validación), pero pierde 0,6 ± 0,3 en recibos estropeados, y por eso no se publica. Con un lector que además ve la línea entera (`globalread.py`) gana 0,7 ± 0,2 en 844 fotos nunca usadas para elegir. Es many-ocr-17, que fue al examen y no pasó el listón en CORD (+0,5 ± 0,6): el modo rápido sigue siendo la 12.
 
+**En un país nuevo, también.** En 3.000 recortes de tickets turcos que nunca había visto, many-ocr-12 lee sin errores el 76,0 % y PP-OCRv6 small el 87,9 %. Casi la mitad de nuestros fallos son solo de signos, sobre todo la coma decimal leída como punto. Un lector que estudia tickets de ese país sube 12,4 ± 0,8 puntos ahí, pero en otras fotos solo 0,3 ± 0,2: no hay versión nueva (`turk.py`).
+
 ![193 fotos, nunca entrenadas](docs/pruebas-fotos.svg)
 
 ![Acierto frente a latencia](docs/pareto.svg)

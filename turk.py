@@ -17,7 +17,7 @@ ADOPT also asks tk - fr at 2 there, and not below -0.3 on CORD 800, srd, SROIE a
 On the 3,000 pieces tk is at home: that number only says what is learnt of that source. For many-ocr-12 (now), 17 (fr) and the engines of others these pieces are new, nobody chose
 anything with them: their order there is a fair check of the published versions, reported whatever it says. Limit: single lines, one country, letters of ours only.
 """
-import io, json, random, re, shutil, sys, zipfile
+import io, json, os, random, re, shutil, sys, zipfile
 from multiprocessing import Pool
 from collections import Counter
 from pathlib import Path
@@ -51,21 +51,21 @@ def lines(c):
         yield n.rsplit("/", 1)[1], o, w, s, im.height
 
 
-ROOT = Path(__file__).resolve().parent; TEST, GAP = 3000, 60; COMMA = re.compile(r"^\*?\d{1,3}(?:\.?\d{3})*,\d\d$")
+ROOT = Path(__file__).resolve().parent; TEST, GAP = 3000, 60; SET = os.environ.get("TURKSET", "turk_test.json"); TAG = "_val" if "val" in SET else ""; COMMA = re.compile(r"^\*?\d{1,3}(?:\.?\d{3})*,\d\d$")
 
 
 def job(a):
     lo, names = a; import cv2; cv2.setNumThreads(1)
     from bench_real import prep
     from many_ocr import Reader
-    T = json.load(open(ROOT / "turk_test.json", encoding="utf-8"))[lo:lo + 100]; z = zipfile.ZipFile(RAW); d = "Receipt-Dataset-main/OCR Dataset/"
+    T = json.load(open(ROOT / SET, encoding="utf-8"))[lo:lo + 100]; z = zipfile.ZipFile(RAW); d = "Receipt-Dataset-main/OCR Dataset/"
     X = [prep(np.asarray(Image.open(io.BytesIO(z.read(d + n))).convert("L"), np.uint8)) for n, _ in T]; out = {}
     for n in names: m = Reader("fast", models=ROOT / f"models_x/{n}").m[0]; out[n] = [m(x)[0] for x in X]
     return out
 
 
 def show(F, names):
-    T = [t for _, t in json.load(open(ROOT / "turk_test.json", encoding="utf-8"))]; R = {}
+    T = [t for _, t in json.load(open(ROOT / SET, encoding="utf-8"))]; R = {}
     for f in F: R.update(json.load(open(ROOT / f, encoding="utf-8")))
     n = len(T); g = np.arange(n) // 20; k = g.max() + 1; b = np.random.default_rng(0).integers(0, k, (4000, k))                 # a receipt is about twenty pieces: blocks, not lines, are drawn
     for what, ok in (("all lines", np.ones(n, bool)), ("amounts with a comma", np.array([bool(COMMA.match(t)) for t in T]))):
@@ -88,7 +88,7 @@ def main():
     if sys.argv[1] == "read":
         with Pool(8) as p: Q = p.map(job, [(i, sys.argv[3:]) for i in range(0, TEST, 100)], chunksize=1)
         json.dump({n: [x for q in Q for x in q[n]] for n in sys.argv[3:]}, open(ROOT / sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False); print("TURKREAD"); return
-    if sys.argv[1] == "show": show([f for f in ("results_turk.json", "results_turk_ref.json") if (ROOT / f).exists()], sys.argv[2:]); return
+    if sys.argv[1] == "show": show([f for f in (f"results_turk{TAG}.json", f"results_turk_ref{TAG}.json") if (ROOT / f).exists()], sys.argv[2:]); return
     c = Counter(); R = list(lines(c)); print(dict(c.most_common(40)))
     print("median height", np.median([r[4] for r in R]), "different texts", len({r[3] for r in R}), "with letters", sum(any(v.isalpha() for v in r[3]) for r in R),
           "comma between digits", sum(bool(re.search(r"\d,\d", r[3])) for r in R), "point between digits", sum(bool(re.search(r"\d\.\d", r[3])) for r in R))
