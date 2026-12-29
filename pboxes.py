@@ -63,6 +63,9 @@ def job(a):
         for w in b.to_pylist():
             i += 1
             if lo <= i < hi: T.append(w["words"])
+    if os.environ.get("PBOX_WHOLE"):                     # H146: the labels of the parquet are cut at the first comma
+        from sroie_full import full
+        K = pq.ParquetFile(D / "real/sroie/train.parquet").read(columns=["key"]).to_pylist(); F = full()["train"]; T = [F[r["key"]] for r in K[lo:hi]]
     for k, ((im, Q), t) in enumerate(zip(sroie_pages(lo, hi), T)):
         assert len(Q) == len(t); base = [strip(cut(im, q)) for q in Q]
         for s in range(SHOTS):

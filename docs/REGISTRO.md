@@ -2,6 +2,55 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Corrección: SROIE nos llegaba cortado en la primera coma
+
+**La ventaja de casi 5 puntos en recibos escaneados era sobre todo un error de las etiquetas.** Usamos una [copia de SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) que corta cada transcripción en su primera coma. En la foto pone «No.2, Jalan Temenggung 19/9,» y la etiqueta dice «NO.2». En 53.012 líneas no hay ni una coma; en las transcripciones completas, 2.652 líneas la llevan y falta el 5 % de las palabras. [Otro proyecto](https://github.com/levantolabs/extract-bench/blob/main/datasets/sroie/CARD.md) ya había visto lo mismo en la parte de examen.
+
+Nos afectó dos veces: el examen contaba como fallo leer la línea entera, y nuestros lectores habían aprendido de esas etiquetas a pararse en la coma. Los rivales, que no, salían perjudicados.
+
+Hemos recuperado las transcripciones completas y corregido otra vez **las mismas lecturas guardadas**, sin leer nada de nuevo (`sroie_full.py`, `sroie_rescore.py`, `whole_tables.py`). Páginas enteras del examen, F1:
+
+| Lector | SROIE, etiquetas cortadas | SROIE, etiquetas completas | Diferencia con PP-OCRv6 small, corregida |
+|---|---|---|---|
+| many-ocr-11 | 88,6 | 88,9 | +0,8 ± 0,3 |
+| many-ocr-16 | 88,6 | 88,9 | +0,8 ± 0,3 |
+| many-ocr-17 | 88,5 | 88,5 | +0,4 ± 0,3 |
+| many-ocr-12 | 87,9 | 88,2 | +0,1 ± 0,3 |
+| PP-OCRv6 small | 83,7 | 88,1 | |
+| PP-OCRv6 tiny | 75,4 | 79,0 | −9,0 ± 0,3 |
+| Tesseract 5 | 70,1 | 74,2 | −13,9 ± 0,7 |
+
+- **many-ocr-12 empata con PP-OCRv6 small en SROIE; antes decíamos que ganaba por 4,2 puntos.** La 11 y la 16 ganan por 0,8, no por 4,9.
+- **Los tiempos no cambian:** la 12 tarda 150 ms por página y PP-OCRv6 small, 3.235.
+- **En recibos estropeados del examen ya no hay empate:** many-ocr-16 pierde contra PP-OCRv6 small por 2,6 ± 0,5 (68,0 frente a 70,6). `results/worn_exam.csv` conserva las notas antiguas.
+- **En líneas sueltas** la 12 acierta el 87,0 %, PP-OCRv5 latin el 85,0 % y OCRia el 84,1 %. De las 155 líneas que estaban cortadas, la 12 lee entera el 24 %, PP-OCRv6 small el 69 % y OCRia el 70 %.
+- **CORD, WildReceipt y las demás fotos no cambian:** no usan esas etiquetas al medir.
+- many-ocr-16 no guardó sus lecturas de líneas, así que ahí no tiene nota corregida.
+
+Las entradas anteriores conservan sus números de SROIE, medidos con las etiquetas cortadas. Las tablas del README y las gráficas llevan los corregidos.
+
+**Qué sigue.** Dos lectores iguales, uno con etiquetas cortadas y otro con las completas, para saber cuánto costó el error al aprender (`whole.py`).
+
+## 29-12-2026 · Más fotos: mejora pequeña que no llega al listón
+
+**No pasa.** Dos lectores estudian 28 millones de líneas cada uno: `lo_10` con los datos de siempre y `lb_10` con más (6.024 fotos de recibos, tickets portugueses y 400.000 líneas dibujadas). Decidía WildReceipt (423 fotos) a 3 errores típicos: **+0,61 ± 0,27**, de 82,4 % a 83,0 %. Son 2,3.
+
+| Millones de líneas | Datos de siempre | Con más datos |
+|---|---|---|
+| 4 | 81,47 % | 82,85 % |
+| 8 | 82,09 % | 83,42 % |
+| 12 | 82,63 % | 83,67 % |
+| 16 | 82,92 % | 83,55 % |
+| 20 | 82,97 % | 83,05 % |
+| 24 | 82,60 % | 82,98 % |
+| 28 (el que decide) | 82,37 % | 82,98 % |
+
+- **Con más datos va por delante en toda la curva, pero las dos dejan de subir hacia la mitad.** La variedad nueva no evita el tope. Las copias intermedias vienen del mismo entrenamiento: no son pruebas independientes.
+- **En CORD (800 páginas)** el lector con más datos saca 87,3 y el otro 86,3; no decidía.
+- **En SROIE parecía perder 1,9 puntos.** Al buscar el motivo apareció el corte en la coma. Con las etiquetas completas la diferencia es +0,28 ± 0,32.
+
+**Límites.** Una semilla por lector. Las líneas dibujadas nuevas también usan textos de Wikipedia. No hay versión nueva, y la mejora no viene de la difusión.
+
 ## 29-12-2026 · Más horas ayudan, pero el tope llega pronto
 
 **Pasa el listón fijado antes de mirar, con una sola semilla** (`long.py`, `v53_prep.py`). El mismo lector estudia 28 millones de líneas en lugar de unos 3,5 millones, con los datos de siempre. Decidía WildReceipt (423 fotos de validación) a 3 errores típicos: **+1,41 ± 0,25**, de 81,0 % a 82,4 % de textos encontrados.

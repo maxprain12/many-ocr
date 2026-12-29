@@ -29,6 +29,8 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Más horas ayudan, con un tope.** Con 28 millones de líneas en lugar de 3,5, sube otros 1,4 ± 0,3 puntos en las mismas fotos. Desde los 12 millones ya no sube con claridad. También es una sola semilla (`long.py`).
 
+**Más fotos, de momento, no pasan el listón.** Con 6.024 fotos de recibos más, tickets portugueses y 400.000 líneas dibujadas sube 0,6 ± 0,3 a igual entrenamiento; pedíamos 3 errores típicos. Una semilla (`big.py`).
+
 **En un país nuevo, también.** En 3.000 recortes de tickets turcos que nunca había visto, many-ocr-12 lee sin errores el 76,0 % y PP-OCRv6 small el 87,9 %. Casi la mitad de nuestros fallos son solo de signos, sobre todo la coma decimal leída como punto. Un lector que estudia tickets de ese país sube 12,4 ± 0,8 puntos ahí, pero en otras fotos solo 0,3 ± 0,2: no hay versión nueva (`turk.py`).
 
 **Y se aprende con pocos tickets.** Estudiar unos 50 tickets turcos sube 10,1 ± 0,9 puntos en otros tickets turcos; con 200 no se nota más. En las otras fotos no cambia casi nada. PP-OCRv6 small sigue 3,3 ± 1,2 puntos por delante ahí, sin haberlos estudiado (`few.py`).
@@ -45,24 +47,26 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
-| **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | **86,4 %** | 77,2 % | 85,2 % | 2,1 |
-| many-ocr-17, con un lector que ve la línea entera (3,76 M) | 87,1 % | 78,1 % | 85,0 % | 2,8 |
-| many-ocr-16, el jurado de páginas leyendo líneas sueltas (8,2 M) | 86,9 % | 78,0 % | 86,4 % | 4,8 |
-| many-ocr-14, la 12 mirando otra vez cada coma (3,44 M) | 86,4 % | 77,1 % | 85,2 % | 2,2 |
-| many-ocr-13, con fotos etiquetadas por nuestro jurado (3,35 M) | 86,2 % | 77,6 % | 84,7 % | 2,1 |
-| many-ocr-09, entrenado con fotos reales y nuestros recortes (3,35 M) | 86,3 % | 76,8 % | 85,4 % | 3,2 |
-| many-ocr-08, corrige las letras dudosas (3,35 M) | 85,4 % | 72,1 % | 85,3 % | 3,2 |
-| many-ocr-07, decide letra a letra (2,35 M) | 83,4 % | 69,8 % | 87,0 % | 2,8 |
-| many-ocr-06, el grande si hay duda (2,35 M) | 82,3 % | 68,3 % | 85,1 % | 3,1 |
-| many-ocr-05, dos miradas (0,72 M) | 81,4 % | 67,5 % | 83,2 % | 2,2 |
-| many-ocr-04, solo lector (0,72 M) | 80,4 % | 62,5 % | 82,4 % | **1,2** |
-| many-ocr-03, solo lector | 80,6 % | 49,6 % | 82,6 % | 1,2 |
-| many-ocr-02 (lector + difusión) | 51,0 % | 38,9 % | 83,7 % | 1,8 |
-| OCRia-nano-1.5, lector latino | 80,5 % | **85,8 %** | 87,0 % | 3,4 |
-| Tesseract 5 (spa+eng) | 63,6 % | 52,3 % | 73,0 % | 3,2 |
-| PP-OCRv6 tiny | 71,5 % | 60,5 % | 69,7 % | 5,1 |
-| PP-OCRv5 latin mobile | 81,7 % | 64,6 % | 86,0 % | 22,9 |
-| PP-OCRv6 small | 81,1 % | 66,4 % | **87,4 %** | 24,3 |
+| **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | **87,0 %** | 77,2 % | 85,2 % | 2,1 |
+| many-ocr-17, con un lector que ve la línea entera (3,76 M) | 87,6 % | 78,1 % | 85,0 % | 2,8 |
+| many-ocr-16, el jurado de páginas leyendo líneas sueltas (8,2 M) | sin recalcular | 78,0 % | 86,4 % | 4,8 |
+| many-ocr-14, la 12 mirando otra vez cada coma (3,44 M) | 86,9 % | 77,1 % | 85,2 % | 2,2 |
+| many-ocr-13, con fotos etiquetadas por nuestro jurado (3,35 M) | 86,8 % | 77,6 % | 84,7 % | 2,1 |
+| many-ocr-09, entrenado con fotos reales y nuestros recortes (3,35 M) | 86,7 % | 76,8 % | 85,4 % | 3,2 |
+| many-ocr-08, corrige las letras dudosas (3,35 M) | 85,7 % | 72,1 % | 85,3 % | 3,2 |
+| many-ocr-07, decide letra a letra (2,35 M) | 84,1 % | 69,8 % | 87,0 % | 2,8 |
+| many-ocr-06, el grande si hay duda (2,35 M) | 82,9 % | 68,3 % | 85,1 % | 3,1 |
+| many-ocr-05, dos miradas (0,72 M) | 81,8 % | 67,5 % | 83,2 % | 2,2 |
+| many-ocr-04, solo lector (0,72 M) | 80,6 % | 62,5 % | 82,4 % | **1,2** |
+| many-ocr-03, solo lector | 81,2 % | 49,6 % | 82,6 % | 1,2 |
+| many-ocr-02 (lector + difusión) | 52,0 % | 38,9 % | 83,7 % | 1,8 |
+| OCRia-nano-1.5, lector latino | 84,1 % | **85,8 %** | 87,0 % | 3,4 |
+| Tesseract 5 (spa+eng) | 66,0 % | 52,3 % | 73,0 % | 3,2 |
+| PP-OCRv6 tiny | 74,1 % | 60,5 % | 69,7 % | 5,1 |
+| PP-OCRv5 latin mobile | 85,0 % | 64,6 % | 86,0 % | 22,9 |
+| PP-OCRv6 small | 84,7 % | 66,4 % | **87,4 %** | 24,3 |
+
+**Corrección del 29-12-2026.** Hasta ese día las notas de SROIE usaban unas etiquetas cortadas en la primera coma, que perjudicaban a los rivales. La columna de SROIE de las dos tablas y las gráficas ya están corregidas: many-ocr-12 empata con PP-OCRv6 small en páginas (+0,1 ± 0,3; antes decíamos +4,2). Las diferencias en SROIE que citan los textos de abajo son las antiguas. Nuestros lectores publicados aprendieron con esas etiquetas y a veces se paran en la coma. El detalle está en [docs/REGISTRO.md](docs/REGISTRO.md).
 
 **Cómo leerlo sin engañarse**
 
@@ -98,19 +102,19 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 
 | Lector | SROIE | CORD | ms por página (mediana) |
 |---|---|---|---|
-| **detector propio + many-ocr-16** | **88,6** | 84,9 | 312 |
-| detector propio + many-ocr-11 | **88,6** | 85,2 | 310 |
-| detector propio + many-ocr-10 | 88,5 | 84,9 | 417 |
-| detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
-| detector propio + many-ocr-12 | 87,9 | 82,7 | **150** |
+| **detector propio + many-ocr-16** | **88,9** | 84,9 | 312 |
+| detector propio + many-ocr-11 | **88,9** | 85,2 | 310 |
+| detector propio + many-ocr-10 | 88,8 | 84,9 | 417 |
+| detector propio + many-ocr-09 | 88,2 | 82,6 | 208 |
+| detector propio + many-ocr-12 | 88,2 | 82,7 | **150** |
 | detector propio + many-ocr-17 | 88,5 | 83,3 | 193 (la 12, ese mismo día: 173) |
-| detector propio + many-ocr-15 | 88,6 | 85,3 | 323 |
-| detector propio + many-ocr-14 | 87,9 | 83,2 | 158 |
-| detector propio + many-ocr-13 | 87,7 | 83,5 | 156 |
+| detector propio + many-ocr-15 | 88,8 | 85,3 | 323 |
+| detector propio + many-ocr-14 | 88,2 | 83,2 | 158 |
+| detector propio + many-ocr-13 | 88,5 | 83,5 | 156 |
 | detector propio + many-ocr-08 | 87,3 | 80,9 | 201 |
-| PP-OCRv6 small | 83,7 | 84,6 | 3.235 |
-| PP-OCRv6 tiny | 75,4 | 78,6 | 618 |
-| Tesseract 5 | 70,1 | 45,7 | 232 |
+| PP-OCRv6 small | 88,1 | 84,6 | 3.235 |
+| PP-OCRv6 tiny | 79,0 | 78,6 | 618 |
+| Tesseract 5 | 74,2 | 45,7 | 232 |
 
 Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí many-ocr-11 empata con PP-OCRv6 small (+0,6 ± 1,0) y tarda unas diez veces menos. PP-OCR va con sus ajustes de fábrica; nuestro corte de duda se eligió con recibos de validación de CORD. Falta comparar con otros lectores de páginas completos, como LiteParse con OCRia.
 
@@ -118,7 +122,7 @@ Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la c
 
 No es por resolución: OCRia pierde 0,3 puntos si le damos la línea a 32 píxeles, como a nosotros. La tabla completa está en [results/pages.csv](results/pages.csv).
 
-**many-ocr-16** es la 11 con otra segunda pareja: cuando los dos primeros lectores no coinciden, opinan dos que estudiaron fotos movidas y borrosas. En los recibos del examen, estropeados a propósito, gana a la 11 por 0,46 ± 0,07 y empata con PP-OCRv6 small en conjunto (−0,0 ± 0,5), pero pierde contra él en CORD (−2,4 ± 0,8) y en las fotos movidas (−4,3 ± 1,0). En los recibos limpios no mejora: −0,04 ± 0,06 en SROIE y −0,30 ± 0,24 en CORD.
+**many-ocr-16** es la 11 con otra segunda pareja: cuando los dos primeros lectores no coinciden, opinan dos que estudiaron fotos movidas y borrosas. En los recibos del examen, estropeados a propósito, gana a la 11 por 0,5 y pierde contra PP-OCRv6 small por 2,6 ± 0,5 (corregido el 29-12; antes decíamos que empataba). En los recibos limpios no mejora: −0,04 ± 0,06 en SROIE y −0,30 ± 0,24 en CORD.
 
 **many-ocr-11** son los lectores de la 10 en enteros de 8 bits, con un voto letra a letra donde las lecturas discrepan. Sin entrenar nada, tarda una cuarta parte menos y no pierde acierto. A los rivales no les hemos aplicado los 8 bits.
 
@@ -197,6 +201,7 @@ pip install torch numpy pillow onnx onnxruntime onnxscript rapidfuzz pyarrow
 python data.py                                        # líneas sintéticas
 get_real.cmd                                          # descarga SROIE y CORD
 python real.py                                        # recorta las líneas reales
+#   SROIE completo: esa copia corta los textos en la primera coma. antes de las páginas y del examen: sroie_txt.py ../sroie-full/txt, sroie_full.py build y whole.py texts
 python train2.py base --epochs 4                      # lector inicial
 python real32.py base                                 # corrige las mayúsculas de SROIE (*)
 python train2.py v3_real --epochs 8 --prune 0.5 --real 3

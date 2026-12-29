@@ -1,17 +1,17 @@
 system,set,recall,precision,f1,ms_page_median
-many-ocr-17,sroie,89.55,87.43,88.48,193
-many-ocr-16,sroie,88.95,88.17,88.56,312
-many-ocr-15,sroie,88.94,88.18,88.56,323
-many-ocr-14,sroie,89.29,86.57,87.91,158
-many-ocr-13,sroie,89.08,86.42,87.73,156
-many-ocr-12,sroie,89.33,86.61,87.948,150
-many-ocr-11,sroie,88.98,88.21,88.6,310
-many-ocr-10,sroie,88.96,87.98,88.47,417
-many-ocr-09,sroie,89.25,86.51,87.86,208
-many-ocr-08,sroie,88.53,86.08,87.29,201
-PP-OCRv6 small,sroie,83.98,83.43,83.7,3235
-PP-OCRv6 tiny,sroie,74.08,76.83,75.43,618
-Tesseract 5,sroie,72.32,67.99,70.09,232
+many-ocr-17,sroie,87.17,89.76,88.45,193
+many-ocr-16,sroie,86.94,90.88,88.86,312
+many-ocr-15,sroie,86.91,90.87,88.85,323
+many-ocr-14,sroie,87.2,89.16,88.17,158
+many-ocr-13,sroie,87.5,89.52,88.5,156
+many-ocr-12,sroie,87.23,89.2,88.2,150
+many-ocr-11,sroie,86.95,90.9,88.88,310
+many-ocr-10,sroie,87.01,90.76,88.85,417
+many-ocr-09,sroie,87.21,89.14,88.17,208
+many-ocr-08,sroie,86.23,88.43,87.31,201
+PP-OCRv6 small,sroie,86.07,90.19,88.08,3235
+PP-OCRv6 tiny,sroie,75.66,82.74,79.04,618
+Tesseract 5,sroie,74.47,73.83,74.15,232
 many-ocr-17,cord,83.78,82.78,83.27,193
 many-ocr-16,cord,83.44,86.4,84.9,312
 many-ocr-15,cord,83.78,86.97,85.34,323

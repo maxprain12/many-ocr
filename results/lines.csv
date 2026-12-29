@@ -1,47 +1,46 @@
 system,set,line_acc,cer,ms
-Tesseract 5 spa+eng,sroie,63.57,13.73,3.21
+Tesseract 5 spa+eng,sroie,66.03,6.16,3.21
 Tesseract 5 spa+eng,cord,52.32,24.82,3.21
-Tesseract 5 spa+eng (x48),sroie,62.43,13.69,3.49
+Tesseract 5 spa+eng (x48),sroie,65.2,6.05,3.49
 Tesseract 5 spa+eng (x48),cord,53.1,24.29,3.49
-PP-OCRv6 tiny,sroie,71.47,11.27,5.13
+PP-OCRv6 tiny,sroie,74.07,3.83,5.13
 PP-OCRv6 tiny,cord,60.53,8.03,5.13
-PP-OCRv6 small,sroie,81.1,9.35,24.33
+PP-OCRv6 small,sroie,84.67,1.85,24.33
 PP-OCRv6 small,cord,66.41,5.76,24.33
-PP-OCRv5 latin mobile,sroie,81.67,9.42,22.91
+PP-OCRv5 latin mobile,sroie,84.97,1.87,22.91
 PP-OCRv5 latin mobile,cord,64.55,7.9,22.91
-many-ocr reader S,sroie,50.4,17.92,1.23
+many-ocr reader S,sroie,51.37,10.22,1.23
 many-ocr reader S,cord,38.16,32.41,1.23
-many-ocr reader B,sroie,54.23,16.2,2.37
+many-ocr reader B,sroie,55.37,8.58,2.37
 many-ocr reader B,cord,40.94,30.61,2.37
-many-ocr-02,sroie,51.0,17.74,1.78
+many-ocr-02,sroie,52.0,10.05,1.78
 many-ocr-02,cord,38.85,31.61,1.78
-"many-ocr S + refiner, no diffusion",sroie,52.63,17.34,2.03
+"many-ocr S + refiner, no diffusion",sroie,53.93,9.63,2.03
 "many-ocr S + refiner, no diffusion",cord,39.55,31.37,2.03
-many-ocr-03 reader,sroie,80.6,8.82,1.23
+many-ocr-03 reader,sroie,81.23,4.95,1.23
 many-ocr-03 reader,cord,49.61,20.99,1.23
-many-ocr-04 reader,sroie,80.37,8.72,1.23
+many-ocr-04 reader,sroie,80.63,5.2,1.23
 many-ocr-04 reader,cord,62.46,17.07,1.23
-many-ocr-05,sroie,81.37,9.18,2.16
+many-ocr-05,sroie,81.77,3.96,2.16
 many-ocr-05,cord,67.49,13.09,2.16
-many-ocr-06,sroie,82.3,8.88,3.09
+many-ocr-06,sroie,82.9,3.56,3.09
 many-ocr-06,cord,68.27,12.05,3.09
-many-ocr-07,sroie,83.4,8.57,2.77
+many-ocr-07,sroie,84.07,3.57,2.77
 many-ocr-07,cord,69.81,11.08,2.77
-many-ocr-08,sroie,85.4,7.79,3.17
+many-ocr-08,sroie,85.7,3.57,3.17
 many-ocr-08,cord,72.06,9.83,3.17
-many-ocr-09,sroie,86.27,7.6,3.18
+many-ocr-09,sroie,86.67,3.17,3.18
 many-ocr-09,cord,76.78,5.74,3.18
-many-ocr-12,sroie,86.43,7.57,2.14
+many-ocr-12,sroie,87.0,3.17,2.14
 many-ocr-12,cord,77.24,5.89,2.14
-many-ocr-13,sroie,86.23,7.9,2.09
+many-ocr-13,sroie,86.8,2.82,2.09
 many-ocr-13,cord,77.63,5.53,2.09
-many-ocr-14,sroie,86.37,7.58,2.22
+many-ocr-14,sroie,86.93,3.18,2.22
 many-ocr-14,cord,77.09,5.89,2.22
-many-ocr-16,sroie,86.87,7.53,4.81
 many-ocr-16,cord,78.02,5.61,4.81
-many-ocr-17,sroie,87.1,7.24,2.79
+many-ocr-17,sroie,87.63,3.15,2.79
 many-ocr-17,cord,78.1,5.55,2.79
-OCRia-nano-1.5 latin,sroie,80.47,9.47,3.39
+OCRia-nano-1.5 latin,sroie,84.1,1.89,3.39
 OCRia-nano-1.5 latin,cord,85.84,2.56,3.39
 Tesseract 5 spa+eng,synthetic,73.02,8.1,4.27
 PP-OCRv6 tiny,synthetic,69.65,5.75,5.76

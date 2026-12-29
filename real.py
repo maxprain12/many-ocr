@@ -59,7 +59,8 @@ def save(name, parts, cap=None):
 
 def load(name):
     z = np.load(D / f"{name}.npz"); sh = z["shape"].astype(np.int64); o = np.r_[0, np.cumsum(sh.prod(1))]; p = z["pix"]
-    return [p[o[i]:o[i + 1]].reshape(sh[i]) for i in range(len(sh))], [str(t) for t in z["text"]], z["src"]
+    f = D / f"{name}_whole.json"; T = json.load(open(f, encoding="utf-8")) if f.exists() else [str(t) for t in z["text"]]      # H146: whole transcripts (whole.py texts)
+    return [p[o[i]:o[i + 1]].reshape(sh[i]) for i in range(len(sh))], T, z["src"]
 
 
 if __name__ == "__main__":
