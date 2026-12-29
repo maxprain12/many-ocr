@@ -25,7 +25,9 @@ SETS["wild"] = ("wj_b10", "pf_10", "wj_b11", "pf_11", "wj_bb", "pf_b", "fd_diff_
 SETS["foil"] = ("sc_b10", "pf_10", "sc_b11", "pf_11", "sc_bb", "pf_b", "fd_diff_s0", "pf_diff_s0")
 # "shk": the second pair (B, F) also studied shaken and blurred lines (shake.py). many-ocr-16 is "shk+"
 SETS["shk"] = ("pb_10", "pf_10", "hz_11", "hy_11", "pb_b", "pf_b", "pb_diff_s0", "pf_diff_s0")
-SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"), ("foilplain", "foil"))}; ALONE = {"solo": "team", "soloplain": "plain", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain", "csolo": "foil", "csoloplain": "foilplain"}
+# "far": the first member is many-ocr-17: its small reader sees the whole line (globalread.py), its big one knows more fonts (gfonts.py). Alone, "far17"
+SETS["far"] = ("fr_10", "pf_10", "hz_11", "hy_11", "gx_b", "pf_b", "pb_diff_s0", "pf_diff_s0")
+SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"), ("foilplain", "foil"))}; ALONE = {"far17": "far", "solo": "team", "soloplain": "plain", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain", "csolo": "foil", "csoloplain": "foilplain"}
 
 
 # "e" before a name: the eye (eye.py) looks again at every comma or dot between digits. "lsolo", the control: the readers' own odds plus a constant (chosen on CORD validation)

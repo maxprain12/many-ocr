@@ -101,7 +101,7 @@ def main(a):
         rows.append(row); Bs.append(B)
     Y, L = (np.concatenate([p[j] for p in P]).astype(np.int64) for j in (2, 3)); del P, z, T
     if getattr(a, "blind", False):
-        assert a.extra and not a.aux and not a.sym
+        assert a.extra and not a.sym
         for i in range(len(L) - nx, len(L)): k = Y[i, :L[i]]; k = k[k != SP]; Y[i] = 0; Y[i, :len(k)] = k; L[i] = len(k)
         assert L.min() > 0
     if a.sym:                                               # val_ema is then strict: right text cut into other groups counts as wrong
@@ -171,7 +171,7 @@ def main(a):
                 with torch.no_grad(): s, gt = make_state(lg.detach(), Y[i], l)
                 if a.aux == "plain": s = torch.full_like(s, MASK)
                 with torch.autocast("cuda", torch.float16): lr = head(h, s)
-                ce = F.cross_entropy(lr.float().transpose(1, 2), gt, reduction="none"); m = (s == MASK).float()
+                ce = F.cross_entropy(lr.float().transpose(1, 2), gt, reduction="none"); m = (s == MASK).float() * (i < n - (nx if getattr(a, "blind", False) else 0))[:, None]      # CORU: its spaces are not reliable
                 la = (ce * m).sum() / m.sum().clamp(min=1); loss = loss + a.auxw * la; ta += la.detach()
             opt.zero_grad(set_to_none=False); sc.scale(loss).backward(); sc.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(ps, 2.0); sc.step(opt); sc.update()

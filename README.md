@@ -23,7 +23,7 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Qué esperar.** En 193 fotos de tickets con las que no hemos entrenado, many-ocr-16 consigue 88,4 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados. El informe está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
-**En recibos más variados la distancia crece.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %. La diferencia está en leer, no en encontrar los renglones: el lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3 (`gapwhy.py`, 423 fotos). Con textos, letras y fotos nuevas, un lector pequeño en pruebas sube 1,1 ± 0,2 en esas 423; aún no está en el paquete. Con él y el lector grande reentrenado, el modo rápido gana 1,2 ± 0,3 en CORD (validación), pero pierde 0,6 ± 0,3 en recibos estropeados, y por eso no se publica. Un lector que además ve la línea entera (`globalread.py`) ya no pierde ahí: +0,8 ± 0,3 en estropeados y +1,0 ± 0,2 en CORD. Falta confirmarlo en fotos no usadas y aclarar por qué acierta menos importes en CORD (−2,3 ± 1,7).
+**En recibos más variados la distancia crece.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %. La diferencia está en leer, no en encontrar los renglones: el lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3 (`gapwhy.py`, 423 fotos). Con textos, letras y fotos nuevas, un lector pequeño en pruebas sube 1,1 ± 0,2 en esas 423; aún no está en el paquete. Con él y el lector grande reentrenado, el modo rápido gana 1,2 ± 0,3 en CORD (validación), pero pierde 0,6 ± 0,3 en recibos estropeados, y por eso no se publica. Con un lector que además ve la línea entera (`globalread.py`) gana 0,7 ± 0,2 en 844 fotos nunca usadas para elegir. Es many-ocr-17, que fue al examen y no pasó el listón en CORD (+0,5 ± 0,6): el modo rápido sigue siendo la 12.
 
 ![193 fotos, nunca entrenadas](docs/pruebas-fotos.svg)
 
@@ -36,6 +36,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
 | **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | **86,4 %** | 77,2 % | 85,2 % | 2,1 |
+| many-ocr-17, con un lector que ve la línea entera (3,76 M) | 87,1 % | 78,1 % | 85,0 % | 2,8 |
 | many-ocr-16, el jurado de páginas leyendo líneas sueltas (8,2 M) | 86,9 % | 78,0 % | 86,4 % | 4,8 |
 | many-ocr-14, la 12 mirando otra vez cada coma (3,44 M) | 86,4 % | 77,1 % | 85,2 % | 2,2 |
 | many-ocr-13, con fotos etiquetadas por nuestro jurado (3,35 M) | 86,2 % | 77,6 % | 84,7 % | 2,1 |
@@ -66,6 +67,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 - La versión 12 son los pesos de la 09 con los lectores en enteros de 8 bits: acierta lo mismo (diferencias dentro del ruido) y tarda una tercera parte menos por línea. Es más rápida que todos los rivales medidos, a los que no les hemos aplicado los 8 bits.
 - La versión 13 es la red de la 12 entrenada además con recibos doblados y fotos reales que transcribió nuestro jurado. En el examen no mejora con claridad: +0,4 ± 0,8 puntos en CORD y −0,2 ± 0,4 en SROIE. Recomendamos la 12, y la 13 no sale en las gráficas.
 - La versión 14 añade a la 12 una red mínima que vuelve a mirar cada coma o punto entre cifras. En líneas no mejora, y en páginas de CORD la mejora no llega a dos errores típicos (+0,5 ± 0,3). Seguimos recomendando la 12; la 14 no sale en las gráficas.
+- La versión 17 cambia los dos lectores de la 12: el pequeño ve la línea entera y el grande conoce más tipos de letra. Gana en páginas de SROIE (+0,53 ± 0,10), pero en CORD la mejora no llega a dos errores típicos (+0,54 ± 0,59) y tarda un 12 % más por página. Seguimos recomendando la 12; la 17 no sale en las gráficas. Sus 2,8 ms por línea se midieron un día en que la 12 tardó 2,6.
 - Ocho recibos del examen de SROIE son la misma imagen que uno de entrenamiento. Están dentro de esta tabla, en todas las versiones, y fuera de la de páginas. Sin ellos, many-ocr-09 pasa de 86,3 % a 86,4 % y el orden no cambia.
 - Cada cifra de la tabla es de un único entrenamiento. Diferencias de un punto pueden ser ruido.
 - Esta tabla solo mide leer líneas ya recortadas. Las páginas enteras van aparte, más abajo.
@@ -91,6 +93,7 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 | detector propio + many-ocr-10 | 88,5 | 84,9 | 417 |
 | detector propio + many-ocr-09 | 87,9 | 82,6 | 208 |
 | detector propio + many-ocr-12 | 87,9 | 82,7 | **150** |
+| detector propio + many-ocr-17 | 88,5 | 83,3 | 193 (la 12, ese mismo día: 173) |
 | detector propio + many-ocr-15 | 88,6 | 85,3 | 323 |
 | detector propio + many-ocr-14 | 87,9 | 83,2 | 158 |
 | detector propio + many-ocr-13 | 87,7 | 83,5 | 156 |
@@ -239,6 +242,11 @@ python shake.py hy_11 --init v8_long.pt --rcpt --epochs 1 --lr 5e-4 --extra coru
 python int8.py make hz_11 hy_11
 python exam16.py clean && python team.py test results_16_exam.json team+ shk+
 python exam16.py worn && python exam16.py rivals && python exam16.py show
+
+# many-ocr-17: lector con atención y lector grande con más letras; confirmación y examen
+python nearby.py near fr_10 --arch far2 --init v8_long.pt --rcpt --epochs 1 --lr 5e-4 --extra corux4 --blind --also comma,pbox,gface,wild --seed 10
+python confirm17.py read results_c17.json && python confirm17.py show results_c17.json
+python exam17.py && python team.py test results_17_exam.json solo far17
 
 # deshacer el movimiento de la foto (en validación)
 python move2.py data && python move2.py train && python move2.py tune

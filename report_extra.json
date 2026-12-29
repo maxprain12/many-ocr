@@ -80,7 +80,7 @@
  "readme_field": "**Qué esperar.** En 193 fotos de tickets con las que no hemos entrenado, many-ocr-16 consigue 88,4 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados.",
  "next": [
   "**Recibos más variados.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 %. Ya sabemos por qué: su lector explica 6,5 puntos y su detector 1,0.",
-  "**El lector que ve la línea entera** (`globalread.py`): gana 0,7 ± 0,2 puntos a su control en WildReceipt. Falta saber por qué acierta menos importes en CORD y confirmarlo en fotos no usadas. En marcha: entrenarlo con letra fotografiada de TextOCR.",
+  "**El lector que ve la línea entera** (many-ocr-17): gana 0,7 ± 0,2 puntos en 844 fotos nunca usadas para elegir, pero en el examen de CORD se queda en +0,5 ± 0,6. El modo rápido sigue siendo la 12. En marcha: difusión como maestra de ese lector, solo al entrenar.",
   "**Tickets españoles reales.** Hacen falta al menos 50 fotos para saber si sirve aquí. Las tuyas valdrían, sin subirlas a GitHub.",
   "**Linux y Mac.** El paquete solo está probado en Windows 11."
  ]

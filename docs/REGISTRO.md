@@ -2,6 +2,44 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · many-ocr-17: gana en todo lo anterior y el examen no lo confirma
+
+**many-ocr-17** es el modo rápido con el lector que ve la línea entera y el lector grande reentrenado. El detector y el corrector no cambian. Llegó al examen por una regla escrita antes de mirar, y **no sustituye a la 12**.
+
+**1. La confirmación, sí.** En 844 fotos de WildReceipt que no habían servido para elegir ningún lector (`confirm17.py`), modo rápido completo:
+
+| | Textos encontrados | Tríos de letras (F1) |
+|---|---|---|
+| Modo rápido publicado (12) | 78,4 % | 82,2 |
+| **Candidata (17)** | **79,1 %** (+0,72 ± 0,19) | 82,6 (+0,47 ± 0,10) |
+| Otra semilla | 79,2 % (+0,77 ± 0,18) | 82,6 (+0,47 ± 0,10) |
+
+Pedíamos tres errores típicos; hay 3,8.
+
+**2. El examen, no.** Una sola vez (`exam17.py`). Para sustituir a la 12 tenía que ganar en páginas de CORD, con cuyos recibos nunca entrenamos, por dos errores típicos:
+
+| | many-ocr-12 | many-ocr-17 | Diferencia |
+|---|---|---|---|
+| Páginas de CORD (100), F1 | 82,7 | 83,3 | +0,54 ± 0,59 |
+| Páginas de SROIE (353), F1 | 87,9 | 88,5 | **+0,53 ± 0,10** |
+| Líneas de CORD (1.292) | 77,2 % | 78,1 % | +0,9 ± 0,8 |
+| Líneas de SROIE (3.000) | 86,4 % | 87,1 % | +0,7 ± 0,4 |
+| Líneas sintéticas (4.000) | 85,2 % | 85,0 % | −0,3 ± 0,4 |
+| ms por página, mediana, medidas por turnos | 173 | 193 | +12 % |
+
+- Cien recibos de CORD son pocos: en 800 de validación la mejora era de +1,0 ± 0,2, y el examen no la contradice, pero tampoco la demuestra. El listón estaba escrito y no se mueve.
+- La mejora clara, la de SROIE, es en recibos parecidos a los de entrenamiento.
+- Ese día la 12 tardó 173 ms por página; en su propio examen, 150. Solo se pueden comparar los tiempos medidos por turnos.
+
+**Los importes, explicados a medias** (`amounts_why.py`). La caída de 2,3 ± 1,7 contra la 12 se apoyaba en muy poco: en los 800 recibos solo hay 385 importes con dos decimales, en 79 recibos. La 17 acierta casi los mismos (274 y 261 según la semilla, frente a 268) e imprime más falsos. En los 5.016 precios con miles, lo normal en Indonesia, gana 0,9 ± 0,3. Esa segunda cuenta la elegimos después de mirar. Contra el mismo modo rápido sin atención sí pierde en los dos tipos: 6,3 ± 1,7 y 0,8 ± 0,2. La atención ayuda con palabras y cuesta algo en cifras.
+
+**Los dos experimentos de datos sobre ese lector** (`textocr.py`, dos semillas), los dos negativos:
+
+- **Letra fotografiada de TextOCR, 100.000 líneas: empeora.** −0,95 ± 0,18 en las 423 fotos contra repetir 100.000 líneas de las que ya tenía. Carteles y portadas no enseñan a leer recibos.
+- **Estropear también las líneas nuevas: no llega.** +0,37 ± 0,17 en recibos estropeados, y pedíamos 2,5 errores típicos.
+
+**En marcha: la difusión como maestra, segundo y último intento** (`train3.py --aux`, `v45_prep.py`). Una cabeza de difusión reconstruye letras tapadas mientras el lector se entrena, y después se tira: leer cuesta lo mismo. La primera vez el lector solo veía unas pocas letras alrededor de cada una y no podía aprovecharlo; este ve la línea entera. El control es la misma cabeza con todo tapado, es decir, sin difusión.
+
 ## 29-12-2026 · Un lector que ve la línea entera gana, pero hay que vigilar los importes
 
 **La atención gana a su control** (`globalread.py`, dos semillas). El lector lleva dos bloques donde cada franja de la línea mira a todas las demás. El control lleva diez bloques de los de siempre y tarda lo mismo: 1,12 ms por línea en un núcleo, frente a 1,11. El lector anterior con los mismos datos tarda 0,77.

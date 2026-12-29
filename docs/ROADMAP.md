@@ -46,10 +46,13 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Estudiar las líneas que el propio lector falla, contra el mismo número al azar (`hard.py`): +0,1 ± 0,1, no entra
 - [x] El lector grande con esos mismos datos: +1,0 ± 0,2. El modo rápido con los dos pierde 0,6 en recibos estropeados y no se publica
 - [x] Lector que ve la línea entera, con atención, contra bloques normales que tardan lo mismo (`globalread.py`): +0,7 ± 0,2 en WildReceipt
-- [ ] Averiguar por qué el lector con atención acierta menos importes en CORD (`amounts.py`)
-- [ ] Confirmar el modo rápido nuevo en 844 fotos no usadas para elegir
-- [ ] Estropear también las líneas nuevas para no perder en recibos estropeados (`textocr.py`, en marcha)
-- [ ] Entrenar con fotos corrientes de TextOCR (CC BY 4.0) (`textocr.py`, en marcha)
+- [x] Importes del lector con atención en CORD (`amounts_why.py`): la caída contra la 12 venía de 79 recibos; contra el mismo modo sin atención sí pierde algo en cifras
+- [x] Confirmar el modo rápido nuevo en 844 fotos no usadas para elegir: +0,72 ± 0,19
+- [x] Examen de ese modo rápido (many-ocr-17): CORD +0,5 ± 0,6, no sustituye a la 12
+- [ ] Lector con atención que no pierda en cifras
+- [ ] Difusión como maestra del lector que ve la línea entera, solo al entrenar (`v45_prep.py`, en marcha)
+- [x] Estropear también las líneas nuevas: +0,37 ± 0,17 en recibos estropeados, no llega al listón (`textocr.py`)
+- [x] Entrenar con fotos corrientes de TextOCR (CC BY 4.0): −0,95 ± 0,18 contra su control, se cierra (`textocr.py`)
 - [ ] Añadir £ y otros signos al alfabeto
 - [x] Difusión que redibuja la letra pequeña con ayuda del resto de la página: empeora 4,4 puntos, se cierra
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta
