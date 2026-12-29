@@ -31,7 +31,7 @@ class DS(nn.Module):
 
 class Reader(nn.Module):
     """1x32xW image -> W/4 frames."""
-    def __init__(s, w=(24, 48, 96, 160), n=(1, 2, 3, 4), ncls=NCLS, more=0, far=0):
+    def __init__(s, w=(24, 48, 96, 160), n=(1, 2, 3, 4), ncls=NCLS, more=0, far=0, gate=""):
         super().__init__()
         a, b, c, d = w
         L = [cbn(1, a, (3, 3), (2, 2)), nn.ReLU()]
@@ -43,7 +43,7 @@ class Reader(nn.Module):
         s.ctx = nn.Sequential(*[DS(d, d, k=(1, 9)) for _ in range(n[3])])
         if more: s.more = nn.Sequential(*[DS(d, d, k=(1, 9)) for _ in range(more)]); [nn.init.zeros_(m.f[-1][1].weight) for m in s.more]     # start as "no change"
         if far: s.far = nn.Sequential(*[Block(d) for _ in range(far)]); [nn.init.zeros_(p) for m in s.far for l in (m.conv, m.o, m.ff[-1]) for p in l.parameters()]
-        s.nm, s.nf = more, far                              # globalread.py: extra local blocks, or blocks where every frame sees the whole line
+        s.nm, s.nf, s.gate = more, far, gate                              # globalread.py: extra local blocks, or blocks where every frame sees the whole line
         s.head = nn.Linear(d, ncls)
         s.d = d + 4 * c                                     # size of the features handed to the refiner
 
@@ -52,7 +52,13 @@ class Reader(nn.Module):
         h = s.ctx(s.squeeze(s.cnn[-1](m)))
         if s.nm: h = s.more(h)
         h = h.squeeze(2).transpose(1, 2)
-        if s.nf: h = s.far(h)
+        if s.nf:
+            f = s.far(h)
+            if s.gate:                                      # v46_prep.py: the whole line only has a say where the local reading doubts
+                g = ((1 - s.head(h).softmax(-1).amax(-1, keepdim=True)) * 2).clamp(max=1).detach()
+                if s.gate == "line": g = g.mean(1, keepdim=True)
+                f = h + g * (f - h)
+            h = f
         return torch.cat([h, m.flatten(1, 2).transpose(1, 2)], 2), s.head(h)
 
 
@@ -105,7 +111,7 @@ def doubt(P):
     return torch.where(a > 0, torch.maximum(amb, 1 - peak), amb), a
 
 
-READERS = {"small": dict(), "small_long": dict(), "big": dict(w=(32, 64, 128, 208), n=(1, 2, 4, 6)), "far1": dict(far=1), "far2": dict(far=2), **{f"more{k}": dict(more=k) for k in range(1, 17)}}
+READERS = {"small": dict(), "small_long": dict(), "big": dict(w=(32, 64, 128, 208), n=(1, 2, 4, 6)), "far1": dict(far=1), "far2": dict(far=2), "fard2": dict(far=2, gate="own"), "farl2": dict(far=2, gate="line"), **{f"more{k}": dict(more=k) for k in range(1, 17)}}
 
 
 def load_reader(path, arch="small"):

@@ -2,6 +2,32 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · La difusión tampoco sirve como maestra
+
+**Segundo y último intento, negativo** (`v45_prep.py`, dos semillas). Mientras el lector que ve la línea entera se entrena, una cabeza de difusión reconstruye letras tapadas; después se tira. El control es la misma cabeza con todo tapado, es decir, sin difusión.
+
+| 423 fotos de WildReceipt | Textos encontrados | Contra el control |
+|---|---|---|
+| Cabeza con difusión | 78,10 % | −0,06 ± 0,11 |
+| Cabeza sin difusión (control) | 78,16 % | |
+| Sin cabeza | 77,76 % | −0,40 ± 0,14 |
+
+- Pedíamos ganar al control por dos errores típicos, y empata. En el modo rápido completo pasa lo mismo: en CORD, −0,02 puntos entre una y otra.
+- La cabeza en sí parece ayudar algo al lector suelto, con difusión o sin ella. Es una comparación secundaria, y en el modo rápido completo no se nota en CORD (−0,1 ± 0,1). No da para una versión.
+- Con este son dos fallos: la vía se cierra.
+
+**Leer varios renglones a la vez ahorra poco** (`batch_ms.py`, sin entrenar). Una página pide decenas de lecturas sueltas. En un núcleo, con renglones del mismo ancho, que es el caso más favorable:
+
+| ms por renglón | De uno en uno | De ocho en ocho | Ahorro |
+|---|---|---|---|
+| Lector pequeño | 0,74 | 0,65 | 12 % |
+| Lector pequeño que ve la línea entera | 1,04 | 0,88 | 15 % |
+| Lector grande | 1,47 | 1,36 | 8 % |
+
+En una página los renglones miden distinto y habría que rellenarlos, así que el ahorro real sería menor. No seguimos por ahí.
+
+**En marcha: mirar la línea entera solo donde hay duda** (`v46_prep.py`). El lector que ve la línea entera gana palabras, pero pierde cifras frente al mismo lector sin esa mirada. Una cifra no se deduce del resto del renglón, así que ahora la línea solo opina en las franjas donde el lector duda. El control reparte la misma cantidad de mirada por toda la línea, sin saber dónde está la duda.
+
 ## 29-12-2026 · many-ocr-17: gana en todo lo anterior y el examen no lo confirma
 
 **many-ocr-17** es el modo rápido con el lector que ve la línea entera y el lector grande reentrenado. El detector y el corrector no cambian. Llegó al examen por una regla escrita antes de mirar, y **no sustituye a la 12**.

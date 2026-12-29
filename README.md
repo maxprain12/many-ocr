@@ -58,7 +58,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 - many-ocr-03 a 09 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
 - CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
-- La difusión todavía no aporta una mejora medible a ninguna versión publicada. El corrector de la 08 se entrenó con difusión y lee en una pasada; su gemelo sin difusión acierta lo mismo. Las versiones 03 a 07 no la incluyen.
+- La difusión todavía no aporta una mejora medible a ninguna versión publicada. Como maestra, solo al entrenar, tampoco: dos intentos, y los dos empatan con su control. El corrector de la 08 se entrenó con difusión y lee en una pasada; su gemelo sin difusión acierta lo mismo. Las versiones 03 a 07 no la incluyen.
 - La versión 05 son los pesos de la 04, que lee otra vez, más ancha, la línea en la que duda. La mejora se repite con dos entrenamientos en validación. A los rivales no les hemos aplicado el mismo truco.
 - La versión 06 deja la segunda mirada a un lector mayor.
 - La versión 07 alinea las dos lecturas y decide cada desacuerdo por separado, con un lector pequeño entrenado más tiempo. En el examen gana a la 06 por 1,1 ± 0,4 puntos en SROIE y 1,5 ± 0,8 en CORD. En SROIE supera a PP-OCRv5 por 1,7 ± 0,7 y tarda ocho veces menos; en CORD pierde contra OCRia por 16.
