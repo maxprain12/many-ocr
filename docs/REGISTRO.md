@@ -2,6 +2,29 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Un lector sin textos de Wikipedia acierta lo mismo
+
+**Pasa el criterio escrito antes de mirar.** Las líneas dibujadas usaban textos de Wikipedia (CC BY-SA). Las hemos vuelto a dibujar con 140 libros antiguos de Gutenberg, 146 leyes del BOE y 80 documentos del Federal Register, con el mismo código, las mismas letras y el mismo número de líneas (`pd_texts.py`, `pd.py`). Cuatro lectores contra cuatro, con la receta de many-ocr-17. Decidía WildReceipt (423 fotos de validación): **+0,20 ± 0,16**, de 77,68 % a 77,88 %. Se aceptaba si la diferencia menos 2 errores típicos quedaba por encima de −1,0; queda en −0,12.
+
+| Validación | Con Wikipedia | Sin Wikipedia | Diferencia |
+|---|---|---|---|
+| WildReceipt, textos encontrados (decide) | 77,68 | 77,88 | +0,20 ± 0,16 |
+| CORD, 800 páginas, F1 | 84,81 | 84,67 | −0,14 ± 0,13 |
+| SROIE, 60 páginas, F1 | 90,21 | 90,23 | +0,02 ± 0,19 |
+| Fotos de tickets (srd), F1 | 87,63 | 87,37 | −0,26 ± 0,13 |
+| Recibos estropeados por nosotros, F1 | 68,63 | 67,95 | −0,67 ± 0,18 |
+| Líneas dibujadas con Wikipedia | 87,43 | 85,92 | −1,52 ± 0,21 |
+| Líneas dibujadas con los textos nuevos | 86,79 | 87,84 | +1,05 ± 0,20 |
+
+- **Aceptado no quiere decir mejor.** En fotos reales no se distinguen.
+- **En recibos estropeados baja 0,67, y no sabemos si es por los textos.** Cada lado sale de dos entrenamientos desde cero. Con Wikipedia uno da 69,5 y el otro 67,7; sin ella, 68,3 y 67,6. El error de la tabla solo cuenta el azar de las fotos, no el del entrenamiento.
+- **Cada lado gana en sus propias líneas dibujadas,** como se esperaba.
+- **Comprobado en las líneas nuevas:** entre el 0,04 y el 0,2 % de las que tienen tres palabras seguidas coinciden con trozos que están en Wikipedia y no en los textos nuevos. En las antiguas eran entre el 45 y el 94 %.
+
+**Qué versiones usaron Wikipedia: todas, de many-ocr-01 a many-ocr-17.** También las tres cuyos pesos se han podido descargar: la 11, la 12 y la 16.
+
+**Límites.** Solo se ha rehecho el lector pequeño. Las páginas de CORD, SROIE, srd y recibos estropeados se leyeron con la ayuda del mismo lector grande en los dos lados, y ese sí estudió Wikipedia; WildReceipt y las líneas miden el lector solo. También la usaron el detector, el corrector y los lectores que etiquetaron las fotos de CORU. No hay versión nueva, y nada de esto viene de la difusión.
+
 ## 29-12-2026 · Corrección: SROIE nos llegaba cortado en la primera coma
 
 **La ventaja de casi 5 puntos en recibos escaneados era sobre todo un error de las etiquetas.** Usamos una [copia de SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) que corta cada transcripción en su primera coma. En la foto pone «No.2, Jalan Temenggung 19/9,» y la etiqueta dice «NO.2». En 53.012 líneas no hay ni una coma; en las transcripciones completas, 2.652 líneas la llevan y falta el 5 % de las palabras. [Otro proyecto](https://github.com/levantolabs/extract-bench/blob/main/datasets/sroie/CARD.md) ya había visto lo mismo en la parte de examen.

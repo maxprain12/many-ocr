@@ -106,7 +106,9 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] 28 millones de líneas con los datos de siempre: +1,41 ± 0,25 en WildReceipt, una semilla, sin subida clara desde los 12 millones (en validación)
 - [x] 28 millones de líneas con más fotos: +0,61 ± 0,27 en WildReceipt, no llega al listón de 3 errores típicos (en validación)
 - [x] Corregir SROIE: las etiquetas estaban cortadas en la primera coma, al medir y al entrenar
-- [ ] Etiquetas completas contra cortadas, y más fotos con otra semilla, 16 millones de líneas (en cola)
+- [x] Lector pequeño sin textos de Wikipedia (`pd.py`): +0,20 ± 0,16 en WildReceipt, acierta lo mismo (en validación)
+- [ ] Lo mismo con el lector grande, el corrector, el detector y las etiquetas de CORU: sin decidir
+- [ ] Etiquetas completas contra cortadas, y más fotos con otra semilla, 16 millones de líneas (en marcha)
 - [ ] Limpiar acentos y comas en las etiquetas de los tickets portugueses
 
 ## Rivales
