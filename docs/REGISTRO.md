@@ -2,6 +2,28 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Mirar la línea entera solo donde hay duda no llega al listón
+
+**Negativo** (`v46_prep.py`, dos semillas). La línea entera solo opinaba en las franjas donde el lector duda. El control repartía la misma cantidad de mirada por toda la línea, sin saber dónde está la duda. Decidían los importes con miles de 800 recibos de CORD, a 2,5 errores típicos.
+
+| | Contra el control | Contra el lector sin puerta |
+|---|---|---|
+| Importes con miles, CORD (decide) | +0,39 ± 0,22 | +0,50 ± 0,24 |
+| Importes con dos decimales, CORD (79 recibos) | −2,26 ± 1,27 | +1,83 ± 1,37 |
+| Textos encontrados, 423 fotos de WildReceipt | +0,65 ± 0,14 | +0,15 ± 0,12 |
+| Recibos estropeados, modo rápido | no comparado | −0,45 ± 0,14 |
+
+- La diferencia que decidía se queda en 1,8 errores típicos. Como estaba escrito antes de mirar, la vía se cierra.
+- Saber dónde está la duda sí vale más que repartir la mirada a ciegas: se ve en WildReceipt. Pero contra no poner puerta no gana ahí, y en recibos estropeados pierde.
+- Con esto son tres rondas sin mejora. Toca buscar datos nuevos, no más arquitectura.
+
+**Fuente nueva: tickets turcos fotografiados con el móvil** ([Turkish Receipt Dataset](https://github.com/SCU-CENG/Receipt-Dataset)). Son 21.315 recortes de 1.068 tickets con su texto. Los importes llevan coma decimal, como en España: hay 4.928 recortes con coma entre cifras. Nuestro alfabeto puede escribir 15.320 recortes; el resto lleva sobre todo la İ, la Ş o la Ğ. La licencia es MIT según su página. El archivo de licencia que incluyen conserva el nombre de otra empresa, copiado de otro proyecto, y lo dejamos dicho. No publicamos ninguna de sus imágenes.
+
+**En marcha** (`turk.py`), con dos semillas:
+
+- El lector que ve la línea entera estudia también 12.260 de esos recortes, cuatro veces cada uno. El control repite el mismo número de líneas reales de SROIE. Decide WildReceipt: ¿los tickets turcos enseñan a leer **otros** tickets?
+- Los 3.000 últimos recortes quedan aparte y nunca se entrena con ellos. Para las versiones publicadas y para los otros OCR son fotos nuevas, con las que nadie ha elegido nada. Ahí se comparan la 12, la 17, PP-OCR y Tesseract.
+
 ## 29-12-2026 · La difusión tampoco sirve como maestra
 
 **Segundo y último intento, negativo** (`v45_prep.py`, dos semillas). Mientras el lector que ve la línea entera se entrena, una cabeza de difusión reconstruye letras tapadas; después se tira. El control es la misma cabeza con todo tapado, es decir, sin difusión.

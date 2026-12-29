@@ -49,7 +49,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Importes del lector con atención en CORD (`amounts_why.py`): la caída contra la 12 venía de 79 recibos; contra el mismo modo sin atención sí pierde algo en cifras
 - [x] Confirmar el modo rápido nuevo en 844 fotos no usadas para elegir: +0,72 ± 0,19
 - [x] Examen de ese modo rápido (many-ocr-17): CORD +0,5 ± 0,6, no sustituye a la 12
-- [ ] Lector con atención que no pierda en cifras: mirar la línea entera solo donde duda (`v46_prep.py`, en marcha)
+- [x] Lector con atención que mira la línea entera solo donde duda: +0,39 ± 0,22 en importes con miles, no llega al listón, se cierra (`v46_prep.py`)
+- [ ] Entrenar con tickets turcos reales, con coma decimal, y medir las versiones publicadas en 3.000 recortes nuevos (`turk.py`, en marcha)
 - [x] Difusión como maestra del lector que ve la línea entera, solo al entrenar: −0,06 ± 0,11 contra su control, se cierra (`v45_prep.py`)
 - [x] Leer varios renglones a la vez en un núcleo: ahorra entre un 8 y un 15 % en el mejor caso, no compensa (`batch_ms.py`)
 - [x] Estropear también las líneas nuevas: +0,37 ± 0,17 en recibos estropeados, no llega al listón (`textocr.py`)

@@ -290,6 +290,7 @@ El código es [MIT](LICENSE). Los pesos de `many_ocr/models` son nuestros y tamb
 - [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (ICDAR 2019, Huang et al.), CC BY 4.0.
 - [CORD v2](https://github.com/clovaai/cord) (Clova AI), CC BY 4.0.
 - [CORU / ReceiptSense](https://huggingface.co/datasets/abdoelsayed/CORU) ([Abdallah et al.](https://arxiv.org/abs/2406.04493)), CC BY 4.0: líneas de fotos de recibos, se usan desde many-ocr-09. Las fotos enteras solo están en experimentos.
+- [Turkish Receipt Dataset](https://github.com/SCU-CENG/Receipt-Dataset), MIT según su página: recortes de tickets turcos. Solo en experimentos (`turk.py`); ninguna versión publicada los ha visto.
 - Textos de [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), CC BY-SA, para generar líneas.
 - [OCRia-nano-1.5](https://huggingface.co/llamaindex/OCRia-nano-1) tiene licencia propia, que permite evaluarlo y publicar los resultados.
 - [Fotos de tickets de Auad et al.](https://zenodo.org/records/13688441), CC BY 4.0: solo para la prueba de campo. No se redistribuyen.
