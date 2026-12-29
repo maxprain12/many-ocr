@@ -63,7 +63,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 **Cómo leerlo sin engañarse**
 
 - many-ocr-03 a 09 entrenaron con recibos de SROIE (los de entrenamiento, no los del examen) y con líneas sintéticas del mismo tipo que las de prueba. De los demás no sabemos con qué datos entrenaron.
-- CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
+- CORD es la prueba de generalización: many-ocr nunca entrena con él, y ahí OCRia-nano-1.5 nos gana con claridad. **Ojo con esta comparación:** el [artículo de OCRia-nano-1](https://arxiv.org/abs/2611.38018) cita CORD entre sus datos de entrenamiento. No aclara qué parte usó ni si vale para la 1.5, pero su ventaja en CORD probablemente no mide solo cómo lee recibos nuevos. La mejora de la versión 04 viene de líneas sintéticas de recibo cuyos formatos se escribieron mirando fallos de su validación.
 - La difusión todavía no aporta una mejora medible a ninguna versión publicada. Como maestra, solo al entrenar, tampoco: dos intentos, y los dos empatan con su control. El corrector de la 08 se entrenó con difusión y lee en una pasada; su gemelo sin difusión acierta lo mismo. Las versiones 03 a 07 no la incluyen.
 - La versión 05 son los pesos de la 04, que lee otra vez, más ancha, la línea en la que duda. La mejora se repite con dos entrenamientos en validación. A los rivales no les hemos aplicado el mismo truco.
 - La versión 06 deja la segunda mirada a un lector mayor.
@@ -296,6 +296,7 @@ El código es [MIT](LICENSE). Los pesos de `many_ocr/models` son nuestros y tamb
 - [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (ICDAR 2019, Huang et al.), CC BY 4.0.
 - [CORD v2](https://github.com/clovaai/cord) (Clova AI), CC BY 4.0.
 - [CORU / ReceiptSense](https://huggingface.co/datasets/abdoelsayed/CORU) ([Abdallah et al.](https://arxiv.org/abs/2406.04493)), CC BY 4.0: líneas de fotos de recibos, se usan desde many-ocr-09. Las fotos enteras solo están en experimentos.
+- Facturas y recibos portugueses de Cruz y Castelli ([1](https://zenodo.org/records/7213544), [2](https://zenodo.org/records/6371710)), CC BY 4.0: solo en experimentos. No se redistribuyen.
 - [Turkish Receipt Dataset](https://github.com/SCU-CENG/Receipt-Dataset), MIT según su página: recortes de tickets turcos. Solo en experimentos (`turk.py`); ninguna versión publicada los ha visto.
 - Textos de [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), CC BY-SA, para generar líneas.
 - [OCRia-nano-1.5](https://huggingface.co/llamaindex/OCRia-nano-1) tiene licencia propia, que permite evaluarlo y publicar los resultados.

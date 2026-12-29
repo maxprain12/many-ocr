@@ -2,6 +2,44 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Segunda semana: más entrenamiento y más datos
+
+El experimento sigue una semana más, hasta el 6 de enero. Se prueban dos cosas por separado: entrenar más tiempo y entrenar con más fotos.
+
+**Por qué.** `fit.py` lee, sin estropearlas, líneas que el lector ya ha estudiado. Falla el 5,5 % de las de SROIE y el 38 % de las de CORU, y el lector grande falla lo mismo. No parece cuestión de tamaño.
+
+**Qué entrena** (`long.py`, criterio escrito antes de mirar). Dos lectores iguales, con el mismo punto de partida y 28 millones de líneas leídas cada uno, ocho veces más que la prueba larga anterior:
+
+- El primero usa las líneas de siempre: 618.248 distintas. Contra la prueba de 3,5 millones dice si ayuda el **tiempo**.
+- El segundo añade datos nuevos. Contra el primero dice si ayudan los **datos**.
+
+**Datos nuevos** (`big.py`):
+
+- 6.024 fotos de recibos de CORU / ReceiptSense (CC BY 4.0) que no se habían usado. Su página anuncia 12.600; el archivo trae 6.024.
+- Facturas y tickets portugueses de Cruz y Castelli (CC BY 4.0), con coma decimal, como los españoles.
+- 400.000 líneas dibujadas nuevas, con 76.285 trozos más de Wikipedia, la mitad en español.
+
+Las fotos las recorta nuestro detector y las lee nuestro jurado. Una línea entra solo si PP-OCRv6 small, por su cuenta, lee casi lo mismo (menos del 15 % de las letras distintas). La regla es la del [artículo de OCRia](https://arxiv.org/abs/2611.38018).
+
+**Fuera a propósito:** las colecciones IDL y PDFA de Pixparse, con millones de páginas. Sus fichas no indican una licencia que permita entrenar y publicar.
+
+**Límites.** Una sola semilla de cada uno. Si algo gana, se repite con otra antes de publicar versión.
+
+## 29-12-2026 · Se puede aprender un país en un solo núcleo, en doce minutos y medio
+
+La receta lenta de la entrada anterior, repetida con cuatro sorteos nuevos de unos 50 tickets turcos (`quick.py`).
+
+| Lector | 3.000 recortes turcos, contra el de partida | WildReceipt, contra el de partida |
+|---|---|---|
+| La receta, en tarjeta gráfica | +10,94 ± 0,76 | −0,52 ± 0,19 |
+| **La misma, en un núcleo** | +10,77 ± 0,78 | −0,78 ± 0,19 |
+| Parche pequeño (36.117 números) | +10,27 ± 0,71 | −1,39 ± 0,21 |
+| Solo la última capa | +9,43 ± 0,66 | −1,37 ± 0,20 |
+
+- **Un núcleo vale.** Contra la tarjeta gráfica pierde 0,17 ± 0,18, dentro de lo permitido. Los 400 pasos tardan 752 segundos.
+- **El parche no pasa.** Gana a mover solo la última capa por 0,85 ± 0,28, justo por encima de 3 errores típicos, pero olvida bastante más que la receta completa.
+- **El olvido sale peor que la primera vez.** Con los sorteos nuevos la receta baja 0,52 ± 0,19 en WildReceipt; con los anteriores bajaba 0,22 ± 0,21. La cifra buena era en parte suerte.
+
 ## 29-12-2026 · Aprender más despacio evita casi todo el olvido
 
 **Pasa todo lo que se había fijado antes de mirar** (`quick.py`, los mismos cuatro sorteos de unos 50 tickets turcos). Dos remedios contra el olvido, por separado: aprender tres veces más despacio, o pedir al lector que en las líneas antiguas siga diciendo lo que decía antes. Decidía WildReceipt (423 fotos), cada remedio contra el ajuste rápido de la entrada anterior, a 3 errores típicos.
