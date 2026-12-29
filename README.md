@@ -29,6 +29,8 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Y se aprende con pocos tickets.** Estudiar unos 50 tickets turcos sube 10,1 ± 0,9 puntos en otros tickets turcos; con 200 no se nota más. En las otras fotos no cambia casi nada. PP-OCRv6 small sigue 3,3 ± 1,2 puntos por delante ahí, sin haberlos estudiado (`few.py`).
 
+**En menos de un minuto de tarjeta gráfica, con un precio.** Partiendo del lector ya entrenado, 50 tickets turcos y un repaso de líneas antiguas suben 11,3 ± 0,9 puntos en tickets turcos nuevos, pero quitan 0,7 ± 0,2 en otras fotos. Sin el repaso sube 12,9 ± 1,0 y olvida el resto (−12,2 ± 0,5). Aprendiendo tres veces más despacio conserva +10,8 ± 0,8 y en WildReceipt la pérdida queda dentro del error (−0,2 ± 0,2), aunque baja 0,6 ± 0,2 en recibos estropeados. Falta repetirlo con otros tickets. No hay versión nueva (`quick.py`).
+
 ![193 fotos, nunca entrenadas](docs/pruebas-fotos.svg)
 
 ![Acierto frente a latencia](docs/pareto.svg)

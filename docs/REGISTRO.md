@@ -2,6 +2,48 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Aprender más despacio evita casi todo el olvido
+
+**Pasa todo lo que se había fijado antes de mirar** (`quick.py`, los mismos cuatro sorteos de unos 50 tickets turcos). Dos remedios contra el olvido, por separado: aprender tres veces más despacio, o pedir al lector que en las líneas antiguas siga diciendo lo que decía antes. Decidía WildReceipt (423 fotos), cada remedio contra el ajuste rápido de la entrada anterior, a 3 errores típicos.
+
+| Lector | WildReceipt, contra el ajuste rápido | WildReceipt, contra el de partida | 3.000 recortes turcos, contra el de partida | CORD, 800 páginas |
+|---|---|---|---|---|
+| Ajuste rápido | | −0,68 ± 0,20 | +11,30 ± 0,85 | −0,23 ± 0,16 |
+| **Tres veces más despacio** | +0,46 ± 0,11 | −0,22 ± 0,21 | +10,75 ± 0,77 | +0,41 ± 0,17 |
+| Conservar lo que decía | +0,21 ± 0,10 | −0,47 ± 0,18 | +11,47 ± 0,82 | +0,07 ± 0,15 |
+
+- Aprender más despacio cumple las tres condiciones: recupera WildReceipt, no baja en CORD y conserva casi toda la mejora en tickets turcos. Sigue costando menos de un minuto de tarjeta gráfica (RTX 2060).
+- Conservar lo que decía no llega al listón.
+- **No es gratis del todo.** Más despacio baja 0,56 ± 0,19 en recibos estropeados y 0,28 ± 0,10 en 193 fotos de otros recibos. No eran condiciones, pero están ahí. En WildReceipt, los tríos de letras seguidas también bajan un poco (−0,22 ± 0,09).
+- PP-OCRv6 small sigue por delante en esos recortes turcos: 75,6 % contra 72,9 %, sin haberlos estudiado.
+
+**Límites.** Es el mejor de dos remedios, medido en sorteos y fotos ya usados, así que hay que repetirlo. Un solo país y líneas ya cortadas. No hay versión nueva.
+
+**En marcha:** la misma receta con cuatro sorteos nuevos, y dos preguntas. ¿Basta con mover 36.117 números de 1.132.717, como un parche pequeño por país? Su control mueve solo la última capa. ¿Y se puede aprender sin tarjeta gráfica, en un solo núcleo de procesador, y en cuántos minutos?
+
+## 29-12-2026 · Aprender un país en menos de un minuto funciona, pero el lector olvida
+
+**Pasa lo que decidía y falla la segunda condición** (`quick.py`, cuatro sorteos de unos 50 tickets turcos). El lector ya terminado estudia 400 pasos más en la tarjeta gráfica (RTX 2060): menos de un minuto, en vez de seis. El control hace los mismos pasos con el mismo número de líneas de SROIE. Decidía «50 tickets con repaso contra el control», a 3 errores típicos: sale +12,20 ± 0,83.
+
+| Lector | 3.000 recortes turcos | Contra el de partida | WildReceipt | CORD, 800 páginas |
+|---|---|---|---|---|
+| De partida | 62,1 % | | | |
+| Control: SROIE con repaso | 61,2 % | −0,90 ± 0,35 | −0,70 ± 0,17 | no medido |
+| **50 tickets con repaso (decide)** | 73,4 % | +11,30 ± 0,85 | −0,68 ± 0,20 | −0,23 ± 0,16 |
+| 50 tickets y nada más | 75,1 % | +12,93 ± 0,95 | −12,24 ± 0,47 | −1,68 ± 0,26 |
+| Media de pesos entre el de partida y el anterior | 71,8 % | +9,64 ± 0,69 | −0,53 ± 0,23 | +0,72 ± 0,18 (dos sorteos) |
+| El entrenamiento largo con 50 tickets | 72,3 % | +10,15 ± 0,86 | no comparado | no comparado |
+| PP-OCRv6 small | 75,6 % | +13,48 ± 1,34 | | |
+
+- Con los 50 tickets y nada más, el lector se queda a medio punto de PP-OCRv6 small en tickets turcos. Él sí los ha estudiado y PP-OCRv6 small no.
+- Ese mismo lector se estropea para lo demás: pierde 12 puntos en WildReceipt. Sirve para quien solo lea tickets de un país, no como lector general.
+- Repasar líneas antiguas evita casi todo el olvido, pero no todo: 0,68 puntos en WildReceipt, más de los 2 errores típicos permitidos. El control pierde lo mismo, así que olvida por el entrenamiento corto, no por los tickets turcos. También baja 1,16 ± 0,21 en recibos estropeados.
+- No es solo memoria: sin los recortes cuyo texto ya estaba en los 50 tickets, gana 9,86 ± 0,87 con repaso.
+
+**Límites.** Son los mismos 3.000 recortes de la entrada anterior, líneas ya cortadas y un solo país. Los tiempos son de tarjeta gráfica: en procesador no está medido. No hay versión nueva.
+
+**En marcha:** dos remedios contra el olvido, con los mismos sorteos: aprender tres veces más despacio, o pedir al lector que en las líneas antiguas siga diciendo lo que decía antes.
+
 ## 29-12-2026 · Con unos 50 tickets basta para aprender un país
 
 **Pasa el listón** (`few.py`, dos semillas, cada una con tickets distintos). El mismo lector estudió unos 10, 50 o 200 tickets turcos, repetidos hasta el mismo número de líneas. El control repitió líneas reales de SROIE. Se mide en 3.000 recortes de otros tickets turcos. Decidía «50 tickets contra el control», a 3 errores típicos.

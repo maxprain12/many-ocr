@@ -68,7 +68,7 @@ if __name__ == "__main__":
         G = {"wear2": lambda r: r["set"] == "wear2", **{k: (lambda r, k=k: r["set"] == "wear2" and r["how"] == k) for k in KINDS}, "srd": lambda r: r["set"] == "srd", "cord800": lambda r: r["how"] == "cord800", "sroie60": lambda r: r["how"] == "sroie"}; keep = {}
         for m in ("fast", "accurate"):
             N = [k for k in Q[0]["read"] if k.endswith("|" + m)]; A = {}
-            for k in N: n = k.split("|")[0]; A.setdefault(n[:-3] if n[-3:] in ("_10", "_11", "_12", "_13") else n, []).append(k)
+            for k in N: n = k.split("|")[0]; A.setdefault(n[:-3] if n[-3:] in ("_10", "_11", "_12", "_13", "_14", "_15", "_16", "_17") else n, []).append(k)
             if base not in A: continue
             for g, ok in G.items():
                 P = [r for r in Q if ok(r)]; u = (lambda x: [w.upper() for w in x]) if g == "sroie60" else (lambda x: x); W = [u(r["words"]) for r in P]; n_ = len({r["file"] for r in P}) if P[0]["set"] == "wear2" else len(P); b = np.random.default_rng(0).integers(0, n_, (4000, n_)); V = {}

@@ -51,7 +51,7 @@ def lines(c):
         yield n.rsplit("/", 1)[1], o, w, s, im.height
 
 
-ROOT = Path(__file__).resolve().parent; TEST, GAP = 3000, 60; SET = os.environ.get("TURKSET", "turk_test.json"); TAG = "_val" if "val" in SET else ""; COMMA = re.compile(r"^\*?\d{1,3}(?:\.?\d{3})*,\d\d$")
+ROOT = Path(__file__).resolve().parent; TEST, GAP = 3000, 60; SEEDS = [int(v) for v in os.environ.get("TURKSEEDS", "10,11,12,13").split(",")]; SET = os.environ.get("TURKSET", "turk_test.json"); TAG = "_val" if "val" in SET else ""; COMMA = re.compile(r"^\*?\d{1,3}(?:\.?\d{3})*,\d\d$")
 
 
 def job(a):
@@ -71,7 +71,7 @@ def show(F, names):
     for what, ok in (("all lines", np.ones(n, bool)), ("amounts with a comma", np.array([bool(COMMA.match(t)) for t in T]))):
         m = np.bincount(g, ok, k); V = {}
         for a in names:
-            s = [q for q in (a, *(f"{a}_{v}" for v in (10, 11, 12, 13))) if q in R]; h = np.mean([[x.strip() == t for x, t in zip(R[q], T)] for q in s], 0) * ok; c = np.bincount(g, h, k); V[a] = (100 * c.sum() / m.sum(), 100 * c[b].sum(1) / m[b].sum(1), len(s))
+            s = [q for q in (a, *(f"{a}_{v}" for v in SEEDS)) if q in R] or [q for q in (f"{a}_{v}" for v in (10, 11, 12, 13)) if q in R]; h = np.mean([[x.strip() == t for x, t in zip(R[q], T)] for q in s], 0) * ok; c = np.bincount(g, h, k); V[a] = (100 * c.sum() / m.sum(), 100 * c[b].sum(1) / m[b].sum(1), len(s))
         for a, v in V.items(): print(f"{what:22s}{int(ok.sum()):5d}  {a:22s} {v[0]:.2f}  {v[0] - V[names[0]][0]:+.2f}+-{(v[1] - V[names[0]][1]).std():.2f}  readers {v[2]}")
     print("TURKSHOW")
 
