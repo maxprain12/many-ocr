@@ -2,6 +2,32 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Al lector le faltaba entrenamiento
+
+**Pasa el listón fijado antes de mirar, con una sola semilla** (`v52_prep.py`). El mismo lector, con las mismas líneas, estudia las líneas nuevas ocho veces en lugar de una y con pasos el doble de grandes. Decidía WildReceipt (423 fotos) a 3 errores típicos. Diferencias contra el lector de una pasada:
+
+| Prueba (validación) | Ocho pasadas | Ocho pasadas y guía letra a letra |
+|---|---|---|
+| WildReceipt, textos encontrados | **+3,27 ± 0,26** (de 77,7 % a 81,0 %) | +3,71 ± 0,28 |
+| CORD, 800 páginas | +0,89 ± 0,20 | +0,88 ± 0,23 |
+| SROIE, 60 páginas | +1,21 ± 0,26 | +0,95 ± 0,21 |
+| 193 fotos de otros recibos | +0,77 ± 0,17 | +0,63 ± 0,17 |
+| Recibos estropeados | +2,53 ± 0,28 | +3,05 ± 0,28 |
+
+- **Sube en todas las pruebas, sin perder en ninguna.** No cuesta nada al leer: el lector es igual de grande. El tiempo por página no se ha vuelto a medir.
+- **La guía no llega al listón.** Es un segundo lector, letra a letra, que solo existe al entrenar. Suma 0,44 ± 0,21 en WildReceipt; hacían falta 3 errores típicos.
+- **También memoriza mejor lo difícil.** De las fotos de CORU ya estudiadas lee sin errores el 74,7 %; antes, el 62 %.
+- **Ideas en duda.** Varias ideas anteriores se cerraron tras una sola pasada. Si la mejora se repite, habrá que volver a probarlas.
+
+**Límites.** Una semilla, y dos cambios a la vez: más pasadas y pasos más grandes. No hay versión nueva. La mejora no viene de la difusión.
+
+**Las etiquetas de las fotos nuevas tienen dos defectos** (`label_look.py`), anotados antes de ver qué lector gana:
+
+- En los tickets portugueses se pierden acentos: 6 líneas dicen «Incluído» y 167 «Incluido». En la muestra que hemos mirado, la foto sí lleva el acento.
+- En esos mismos tickets, 3.322 líneas tienen punto antes de dos cifras finales y 3.955 tienen coma. Algunos puntos son de verdad; en la muestra, al menos uno era una coma mal leída.
+
+Si los datos nuevos no ayudan, esta es una explicación posible y habrá que probarla limpiando las etiquetas.
+
 ## 29-12-2026 · Segunda semana: más entrenamiento y más datos
 
 El experimento sigue una semana más, hasta el 6 de enero. Se prueban dos cosas por separado: entrenar más tiempo y entrenar con más fotos.

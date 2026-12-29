@@ -101,6 +101,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] many-ocr-09 en INT8: mismo acierto, 2,1 ms por línea y 150 ms por página (many-ocr-12)
 - [ ] Aligerar lo que no son lectores: detector, correctores y recortes
 - [ ] Generador que fabrica más líneas del tipo que más falla
+- [x] Ocho pasadas en lugar de una: +3,27 ± 0,26 en WildReceipt, una semilla (en validación)
+- [ ] Repetirlo con otra semilla
+- [ ] 28 millones de líneas, con los datos de siempre y con más fotos (en marcha)
+- [ ] Limpiar acentos y comas en las etiquetas de los tickets portugueses
 
 ## Rivales
 - [x] Tesseract 5, PP-OCRv5 y v6
