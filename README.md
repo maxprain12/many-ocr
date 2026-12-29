@@ -27,6 +27,8 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Le faltaba entrenamiento.** El mismo lector, con ocho pasadas en lugar de una, sube 3,3 ± 0,3 puntos en 423 fotos de WildReceipt y mejora en las otras cuatro pruebas de validación. Es una sola semilla y aún no está en el paquete (`v52_prep.py`).
 
+**Más horas ayudan, con un tope.** Con 28 millones de líneas en lugar de 3,5, sube otros 1,4 ± 0,3 puntos en las mismas fotos. Desde los 12 millones ya no sube con claridad. También es una sola semilla (`long.py`).
+
 **En un país nuevo, también.** En 3.000 recortes de tickets turcos que nunca había visto, many-ocr-12 lee sin errores el 76,0 % y PP-OCRv6 small el 87,9 %. Casi la mitad de nuestros fallos son solo de signos, sobre todo la coma decimal leída como punto. Un lector que estudia tickets de ese país sube 12,4 ± 0,8 puntos ahí, pero en otras fotos solo 0,3 ± 0,2: no hay versión nueva (`turk.py`).
 
 **Y se aprende con pocos tickets.** Estudiar unos 50 tickets turcos sube 10,1 ± 0,9 puntos en otros tickets turcos; con 200 no se nota más. En las otras fotos no cambia casi nada. PP-OCRv6 small sigue 3,3 ± 1,2 puntos por delante ahí, sin haberlos estudiado (`few.py`).

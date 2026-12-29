@@ -1,5 +1,5 @@
 """Synthetic text-line data (es/en). Splits are disjoint in BOTH documents and font files."""
-import json, random, re, string, sys, time, urllib.parse, urllib.request
+import json, os, random, re, string, sys, time, urllib.parse, urllib.request
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).parent
-D = ROOT / "data"
+D = ROOT / os.environ.get("OCR_DATA", "data")          # OCR_DATA=data_pd: the drawn lines without Wikipedia (pd.py)
 H, WMAX, LMAX = 32, 384, 40
 CHARS = string.digits + string.ascii_letters + string.punctuation + " " + "áéíóúüñÁÉÍÓÚÜÑ¿¡ºª€çÇ"
 BLANK = 0                                   # 0 = CTC blank, 1..N = characters

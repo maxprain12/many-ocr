@@ -2,6 +2,28 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Más horas ayudan, pero el tope llega pronto
+
+**Pasa el listón fijado antes de mirar, con una sola semilla** (`long.py`, `v53_prep.py`). El mismo lector estudia 28 millones de líneas en lugar de unos 3,5 millones, con los datos de siempre. Decidía WildReceipt (423 fotos de validación) a 3 errores típicos: **+1,41 ± 0,25**, de 81,0 % a 82,4 % de textos encontrados.
+
+Copias guardadas durante el mismo entrenamiento, comparadas con el lector de 3,5 millones:
+
+| Líneas estudiadas | Textos encontrados | Diferencia | Validación interna |
+|---|---|---|---|
+| 4 millones | 81,47 % | +0,51 ± 0,22 | 0,908 |
+| 8 millones | 82,09 % | +1,13 ± 0,22 | 0,921 |
+| 12 millones | 82,63 % | +1,67 ± 0,23 | 0,931 |
+| 16 millones | 82,92 % | +1,96 ± 0,23 | 0,937 |
+| 20 millones | 82,97 % | +2,01 ± 0,24 | 0,938 |
+| 24 millones | 82,60 % | +1,64 ± 0,26 | 0,943 |
+| 28 millones (el que decide) | 82,37 % | +1,41 ± 0,25 | 0,946 |
+
+- **Desde los 12 millones ya no sube con claridad en fotos.** La validación interna, en cambio, sigue subiendo hasta el final.
+- **Quizá al final empeora.** El lector final queda 0,59 ± 0,18 por debajo de la copia de 20 millones, pero esa copia se señala después de ver la tabla: es una pista, no una prueba. Podría estar aprendiéndose de memoria sus datos; no lo hemos comprobado.
+- **No elegimos la copia de 20 millones.** La regla era juzgar la última.
+
+**Límites.** Una semilla. Faltan las otras pruebas de validación (CORD, SROIE, recibos estropeados) y el tiempo por página. No hay versión nueva. La mejora no viene de la difusión.
+
 ## 29-12-2026 · Al lector le faltaba entrenamiento
 
 **Pasa el listón fijado antes de mirar, con una sola semilla** (`v52_prep.py`). El mismo lector, con las mismas líneas, estudia las líneas nuevas ocho veces en lugar de una y con pasos el doble de grandes. Decidía WildReceipt (423 fotos) a 3 errores típicos. Diferencias contra el lector de una pasada:
