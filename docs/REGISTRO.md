@@ -2,6 +2,29 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 29-12-2026 · Con unos 50 tickets basta para aprender un país
+
+**Pasa el listón** (`few.py`, dos semillas, cada una con tickets distintos). El mismo lector estudió unos 10, 50 o 200 tickets turcos, repetidos hasta el mismo número de líneas. El control repitió líneas reales de SROIE. Se mide en 3.000 recortes de otros tickets turcos. Decidía «50 tickets contra el control», a 3 errores típicos.
+
+| Lector | Líneas exactas | Contra el control | Importes con coma (767) |
+|---|---|---|---|
+| Control, sin tickets turcos | 62,2 % | | 44,4 % |
+| Con unos 10 tickets | 69,8 % | +7,58 ± 0,70 | 61,2 % |
+| **Con unos 50 (decide)** | 72,3 % | **+10,10 ± 0,89** | 65,1 % |
+| Con unos 200 | 72,6 % | +10,40 ± 0,84 | 64,0 % |
+| PP-OCRv6 small | 75,6 % | +13,43 ± 1,34 | 73,1 % |
+| PP-OCRv6 tiny | 60,9 % | −1,27 ± 1,32 | 57,9 % |
+| Tesseract 5 (español e inglés, sin turco) | 43,4 % | −18,73 ± 1,61 | 35,2 % |
+
+- De 50 a 200 tickets no se nota diferencia (0,30 ± 0,35). De 10 a 50, sí (2,52 ± 0,43).
+- No es solo memoria: quitando los recortes cuyo texto ya estaba en los 50 tickets, sigue ganando 9,12 ± 0,92 al lector sin tickets turcos (`quick.py leak`). Las tiendas sí pueden repetirse.
+- Fuera de casa no cambia casi nada con 50 tickets: WildReceipt +0,05 ± 0,15, CORD +0,14 ± 0,13. En las 60 páginas de SROIE baja 0,35 ± 0,14.
+- PP-OCRv6 small sigue 3,33 ± 1,22 puntos por delante, sin haber estudiado estos tickets.
+
+**Límites.** Los datos no dicen dónde acaba cada ticket: «un ticket» es aquí un bloque de 14 recortes seguidos, así que la cuenta es aproximada. Son líneas ya recortadas, de un solo país y sin las que llevan letras que no tenemos. Los porcentajes no se comparan con los de los otros 3.000 recortes de la entrada anterior. No hay versión nueva: esto dice que pedir 50 tickets españoles tiene sentido, no cuánto se ganaría con ellos.
+
+**En marcha** (`quick.py`): aprender un país sin repetir el entrenamiento largo. El lector ya terminado estudia solo los 50 tickets durante 400 pasos, con o sin repaso de líneas antiguas. El control hace los mismos pasos con SROIE. Cuatro sorteos de tickets. También mide cuánto olvida.
+
 ## 29-12-2026 · Los tickets turcos enseñan a leer tickets turcos, no los demás
 
 **No pasa el listón** (`turk.py`, dos semillas). El lector estudió 12.260 recortes de tickets turcos, cuatro veces cada uno. El control repitió el mismo número de líneas reales de SROIE. Decidían 423 fotos de WildReceipt, a 2,5 errores típicos.

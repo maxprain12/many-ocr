@@ -71,7 +71,7 @@ def show(F, names):
     for what, ok in (("all lines", np.ones(n, bool)), ("amounts with a comma", np.array([bool(COMMA.match(t)) for t in T]))):
         m = np.bincount(g, ok, k); V = {}
         for a in names:
-            s = [q for q in (a, a + "_10", a + "_11") if q in R]; h = np.mean([[x.strip() == t for x, t in zip(R[q], T)] for q in s], 0) * ok; c = np.bincount(g, h, k); V[a] = (100 * c.sum() / m.sum(), 100 * c[b].sum(1) / m[b].sum(1), len(s))
+            s = [q for q in (a, *(f"{a}_{v}" for v in (10, 11, 12, 13))) if q in R]; h = np.mean([[x.strip() == t for x, t in zip(R[q], T)] for q in s], 0) * ok; c = np.bincount(g, h, k); V[a] = (100 * c.sum() / m.sum(), 100 * c[b].sum(1) / m[b].sum(1), len(s))
         for a, v in V.items(): print(f"{what:22s}{int(ok.sum()):5d}  {a:22s} {v[0]:.2f}  {v[0] - V[names[0]][0]:+.2f}+-{(v[1] - V[names[0]][1]).std():.2f}  readers {v[2]}")
     print("TURKSHOW")
 
