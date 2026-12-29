@@ -59,10 +59,17 @@ def texts():
     (D / "corpus2.json").write_text(json.dumps(o, ensure_ascii=False), encoding="utf-8"); print("TEXTSDONE", len(o))
 
 
+def ours(p):
+    """the second opinion in our alphabet, or None if it saw a letter we cannot write: a line must never teach that such a letter is a blank"""
+    from data import STOI, clean
+    p = "".join(chr(ord(c) - 0xFEE0) if "\uff01" <= c <= "\uff5e" else c for c in p)
+    return clean(p) if all(c in STOI or c.isspace() or c in "\u201c\u201d\u00ab\u00bb\u2019\u2018\u2013\u2014" for c in p) else None
+
+
 def build(name="wbig"):
     RAWOUT, SEC = SETS[name][1:]
     from rapidfuzz.distance import Levenshtein as Lv
-    from data import D, LMAX, STOI, WMAX, clean
+    from data import D, LMAX, STOI
     from outside import SURE, blend
     from wild import fine
     bare = lambda t: t.replace(" ", ""); c, seen, X, W, T = Counter(), Counter(), [], [], []; photos = set()
@@ -71,7 +78,7 @@ def build(name="wbig"):
         z = np.load(f, allow_pickle=True); R = json.loads((SEC / (f.stem + ".json")).read_text(encoding="utf-8")); assert len(R) == len(z["T"]), f
         x_, w_ = z["X"], z["W"]
         for i, (t, (p, s)) in enumerate(zip(z["T"], R)):
-            j, conf = t[1], t[2]; p = clean(p); c["cut"] += 1
+            j, conf = t[1], t[2]; p = ours(p); c["cut"] += 1
             if not (fine(j) and p): c["cannot be written"] += 1; continue
             if conf <= -.2: c["the jury does not trust it"] += 1; continue
             d = Lv.normalized_distance(bare(j).lower(), bare(p).lower())
