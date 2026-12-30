@@ -29,6 +29,8 @@ SETS["shk"] = ("pb_10", "pf_10", "hz_11", "hy_11", "pb_b", "pf_b", "pb_diff_s0",
 SETS["far"] = ("fr_10", "pf_10", "hz_11", "hy_11", "gx_b", "pf_b", "pb_diff_s0", "pf_diff_s0")
 # "far18": many-ocr-18, the same with the small reader trained for 16 million lines on whole labels (long.py, whole.py). Alone, "long18"
 SETS["far18"] = ("lfo_11",) + SETS["far"][1:]
+# "tp0", "tp1", "tw1": the jury of many-ocr-11 made again from nothing, one per stack (stack.py, H148)
+for _k in ("p0", "p1", "w1"): SETS["t" + _k] = tuple(f"{_k}_{x}" for x in ("pb10", "pf10", "pb11", "pf11", "pbb", "pfb", "pbd", "pfd"))
 SETS |= {a: tuple(x.replace("diff", "plain") for x in SETS[b]) for a, b in (("plain", "team"), ("foldplain", "fold"), ("wildplain", "wild"), ("foilplain", "foil"))}; ALONE = {"long18": "far18", "far17": "far", "solo": "team", "soloplain": "plain", "solo15": "team", "fsolo": "fold", "fsoloplain": "foldplain", "wsolo": "wild", "wsoloplain": "wildplain", "csolo": "foil", "csoloplain": "foilplain"}
 
 

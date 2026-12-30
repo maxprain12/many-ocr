@@ -2,6 +2,26 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 30-12-2026 · El modo rápido entero sin Wikipedia: empata, menos en CORD
+
+Hemos rehecho desde cero el detector, los lectores, el corrector y las etiquetas de las fotos de CORU con los textos de dominio público (`stack.py`). Dos entrenamientos independientes por lado. **Cumple el criterio escrito antes de entrenar, pero salta la alarma en CORD.** No hay versión nueva y el examen no se ha abierto.
+
+| Validación | Con (la 18) | Con, 2.º | Sin, 1.º | Sin, 2.º | Diferencia |
+|---|---|---|---|---|---|
+| **WildReceipt, 423 fotos** | 83,92 | 84,11 | 83,86 | 84,43 | +0,13 ± 0,36 |
+| **Recibos estropeados** | 73,92 | 73,52 | 73,95 | 73,79 | +0,15 ± 0,35 |
+| Fotos de tickets (srd) | 89,58 | 89,59 | 89,53 | 89,21 | −0,22 ± 0,21 |
+| CORD, 800 páginas | 87,39 | 87,59 | 85,72 | 85,88 | −1,69 ± 0,34 |
+| SROIE, 60 páginas | 94,11 | 94,81 | 94,74 | 94,76 | +0,29 ± 0,38 |
+
+Deciden las dos primeras. El error suma el azar de las fotos y el de los entrenamientos.
+
+- **Casi todo lo de CORD son recibos leídos boca abajo** (`turned.py`, mirado después del resultado). El programa gira por error 20 y 26 recibos derechos de 800 con las piezas nuevas; con las antiguas, 2 y 2. Sin girar nunca, la diferencia baja a −0,38 ± 0,16 (solo azar de las fotos).
+- **La 18 publicada tiene el mismo fallo**, en 2 recibos de CORD y en 2 de las 256 fotos estropeadas. Quitar el giro no vale: hace falta para las fotos tumbadas, y eso está sin medir.
+- **Un corrector de otro entrenamiento cuesta entre 0,7 y 1,6 puntos** en las cinco pruebas, en un solo caso. Cada lector debe ir con el suyo.
+
+**Límites.** Dos entrenamientos por lado son pocos. La receta se ajustó con el que dio la 18, y eso favorece a Wikipedia. Los detectores nuevos dieron 5.456 y 6.383 pasos frente a 6.606 y 6.655; el que casi los iguala falla igual en CORD. Queda un rastro indirecto: las mayúsculas de las etiquetas de SROIE y el recorte de algunos renglones salieron de modelos antiguos.
+
 ## 30-12-2026 · Las pruebas de PP-OCRv6, con nuestros recibos
 
 Repetimos las cuatro pruebas de acierto de su informe (`ppbench.py`). En 423 fotos variadas PP-OCRv6 small encuentra mejor el texto (Hmean 74,1 y 72,0) y lee mejor los trozos recortados (84,6 y 80,5). En líneas escaneadas de SROIE leemos mejor nosotros: 94,6 y 91,8. En CORD la diferencia no concluye. Ninguno de los dos cambia palabras raras por palabras conocidas.

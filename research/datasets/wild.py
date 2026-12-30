@@ -15,7 +15,7 @@ import numpy as np
 from data import D, H, LMAX, ROOT, STOI, WMAX
 from pboxes import strip
 
-RAW = ROOT.parent / "coru-raw"; OUT = ROOT / "wild_raw"; Z = ("receipt_val.zip", "receipt_test.zip")
+RAW = ROOT.parent / "coru-raw"; OUT = ROOT / os.environ.get("WILD_RAW", "wild_raw"); TEAM, DET = os.environ.get("WILD_TEAM", "team"), os.environ.get("WILD_DET", "det2"); Z = ("receipt_val.zip", "receipt_test.zip")
 
 
 def names():
@@ -33,7 +33,7 @@ def job(a):
     from cordbig import grow
     from detect import Detect, cut
     from team import MARGINS, make, settle
-    R = make(["team"])["team"]; d = Detect(sess("det2")); X, W, T = [], [], []; zs = {z: zipfile.ZipFile(RAW / z) for z in Z}
+    R = make([TEAM])[TEAM]; d = Detect(sess(DET)); X, W, T = [], [], []; zs = {z: zipfile.ZipFile(RAW / z) for z in Z}
     for k, (z, n) in enumerate(names()[lo:hi], lo):
         g = cv2.imdecode(np.frombuffer(zs[z].read(n), np.uint8), cv2.IMREAD_GRAYSCALE)
         if g is None: continue

@@ -107,7 +107,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] 28 millones de líneas con más fotos: +0,61 ± 0,27 en WildReceipt, no llega al listón de 3 errores típicos (en validación)
 - [x] Corregir SROIE: las etiquetas estaban cortadas en la primera coma, al medir y al entrenar
 - [x] Lector pequeño sin textos de Wikipedia (`pd.py`): +0,20 ± 0,16 en WildReceipt, acierta lo mismo (en validación)
-- [ ] Lo mismo con el lector grande, el corrector, el detector y las etiquetas de CORU: sin decidir
+- [x] El modo rápido entero sin Wikipedia (`stack.py`): empata en WildReceipt y en recibos estropeados, −1,69 ± 0,34 en CORD (en validación)
+- [ ] Decidir mejor si una foto está girada: de ahí sale casi toda esa pérdida (`turned.py`)
 - [x] Más fotos, segunda semilla: −0,22 ± 0,25 en WildReceipt (validación); se cierra
 - [x] Etiquetas completas de SROIE: −0,42 ± 0,22 en WildReceipt; se quedan por ser las correctas
 - [x] Examen del lector de 16 millones de líneas (many-ocr-18): SROIE 92,7, CORD 84,7 en páginas
