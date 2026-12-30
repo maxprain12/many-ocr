@@ -1,5 +1,7 @@
 Trained weights of many-ocr-12 (fast) and many-ocr-16 (accurate), MIT like the code. Trained on SROIE and CORU / ReceiptSense (both CC BY 4.0) and on synthetic lines; CORD was never trained on.
 
+The synthetic lines of many-ocr-12 and many-ocr-16 were drawn with texts from [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), which are licensed [CC BY-SA](https://en.wikipedia.org/wiki/Wikipedia:Copyrights).
+
 | File | Research name | SHA-256 |
 |---|---|---|
 | lines.onnx | det2 | 6f7d34ea8f5a072fa53565407a1922c4ced84fc82fe34f096351be94816560e9 |
