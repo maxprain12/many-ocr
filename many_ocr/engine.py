@@ -3,7 +3,7 @@
 These are the same steps, weights and thresholds that were measured in the research scripts (detect.py, correct.py, slots.py, juror.py, team.py);
 tests/test_same.py checks that both give the same text.
 
-  fast      many-ocr-12: one small reader, a bigger one only when it doubts, a corrector for the doubtful letters
+  fast      many-ocr-18: one small reader, a bigger one only when it doubts, a corrector for the doubtful letters
   accurate  many-ocr-16: two such readings of two cuts of the line; if they differ, two more by readers that also studied shaken and blurred photos, and a vote letter by letter
 """
 import math
@@ -26,7 +26,7 @@ NCLS = len(CHARS) + 1; MASK, NL = NCLS, NCLS + 1
 SURE, LT, DROP = -.06, np.log(.9), -.2                  # second look below SURE; a letter is doubtful below LT; a line below DROP is not printed
 SHR, LONG, WLIM = .22, 1280, 960
 # small and big reader of the first cut, of the second cut; correctors
-FAST = ("read_a", "big_a", "fix_a"); JURY = (("read_a", "big_a", "fix_a", 0), ("read_c", "big_b", "fix_b", 1), ("read_b", "big_a", "fix_a", 0), ("read_d", "big_b", "fix_b", 1))
+FAST = ("read_e", "big_c", "fix_a"); JURY = (("read_a", "big_a", "fix_a", 0), ("read_c", "big_b", "fix_b", 1), ("read_b", "big_a", "fix_a", 0), ("read_d", "big_b", "fix_b", 1))
 CUTS = ((-.08, -.08), (-.12, 0.))
 
 

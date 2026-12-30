@@ -111,8 +111,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Más fotos, segunda semilla: −0,22 ± 0,25 en WildReceipt (validación); se cierra
 - [x] Etiquetas completas de SROIE: −0,42 ± 0,22 en WildReceipt; se quedan por ser las correctas
 - [x] Examen del lector de 16 millones de líneas (many-ocr-18): SROIE 92,7, CORD 84,7 en páginas
+- [x] many-ocr-18 en el modo rápido del paquete, versión 0.3.0 (`pack18.py`)
+- [ ] Modo preciso: la 18 rápida ya lee igual o mejor que la 16; rehacerlo con lectores nuevos o retirarlo
 - [x] Dos vistas de la misma línea que deben coincidir (`long.py --twin`): −5,29 ± 0,29 en WildReceipt, −0,64 ± 0,23 a igual proporción de líneas; se deja
-- [ ] Preentreno sin etiquetas tipo JEPA, dos nacimientos con control (`jepa.py`, en marcha)
+- [x] Preentreno sin etiquetas tipo JEPA (`jepa.py`): −0,51 ± 0,16 en WildReceipt a igual tiempo de tarjeta, dos nacimientos; se deja
 - [ ] Limpiar acentos y comas en las etiquetas de los tickets portugueses
 
 ## Rivales

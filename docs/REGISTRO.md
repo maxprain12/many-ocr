@@ -2,6 +2,40 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 30-12-2026 · El paquete 0.3.0 lleva many-ocr-18 en el modo rápido
+
+Lo que instala la gente lee ahora con many-ocr-18 en el modo rápido; antes era la 12. Cambian dos redes, el lector pequeño y el grande (`read_e.onnx` y `big_c.onnx`). El detector y el corrector son los mismos. La condición, escrita antes de medir: pasar las pruebas del paquete y no bajar más de 0,3 puntos en las 193 fotos de tickets (`pack18.py`). **Pasa.**
+
+| 193 fotos de tickets | Palabras, F1 | Importes, F1 | Mediana por foto |
+|---|---|---|---|
+| many-ocr-18, rápido nuevo | 89,6 | 95,6 | 0,15 s |
+| many-ocr-12, rápido de antes | 87,3 | 95,1 | 0,15 s |
+| many-ocr-16, modo preciso | 88,4 | 95,4 | 0,25 s |
+| PP-OCRv6 small | 90,1 | 95,9 | 1,58 s, otro día |
+
+- **Contra la 12:** +2,28 ± 0,28 en palabras y +0,53 ± 0,27 en importes, en el mismo tiempo (146 y 150 ms, por turnos en un núcleo).
+- **Contra PP-OCRv6 small:** −0,47 ± 0,35 en palabras. La diferencia era de 2,75.
+- **El modo preciso no ha cambiado** (193 de 193 fotos, texto idéntico) **y ya no es el más preciso:** en estas fotos la 18 le gana por 1,14 ± 0,28, en recibos estropeados del examen por 4,36 ± 0,25, y en páginas de CORD quedan 84,7 y 84,9. Cuesta más tiempo y hoy no vemos una razón medida para usarlo.
+- **Pruebas:** 9 de 9 de uso, y el mismo texto que el código de investigación en 160 de 160 recibos, en los dos modos.
+
+**Límites.** Ningún lector se entrenó con estas 193 fotos, pero las hemos mirado muchas veces en validación: no son un examen nuevo. No hemos repetido con la 18 los tickets españoles ni la tabla completa de fotos estropeadas de [PRUEBAS.md](PRUEBAS.md). En fotos variadas de recibos hay que seguir contando con que PP-OCRv6 small lee mejor. Los textos dibujados con los que aprendió la 18 salen de Wikipedia (CC BY-SA), igual que los de la 12 y la 16.
+
+## 30-12-2026 · Estudiar primero fotos sin etiqueta (JEPA) no ayuda
+
+La idea, de Yann LeCun: antes de aprender a leer, la red estudia fotos sin saber qué pone y predice lo que falta de una línea tapada, en su propia representación y no en píxeles (`jepa.py`). Le dimos 25 minutos de eso y 6 millones de líneas con etiqueta. El control gastó el mismo tiempo de tarjeta solo en líneas con etiqueta: 9,15 millones. Dos nacimientos por brazo. Pedíamos ganar por 3 errores típicos en WildReceipt y en los dos nacimientos. **No pasa.** Todo es validación.
+
+| Validación, media de dos | Control | Con JEPA | Diferencia |
+|---|---|---|---|
+| WildReceipt, textos encontrados (decide) | 83,22 | 82,71 | −0,51 ± 0,16 |
+| CORD, 800 páginas, F1 | 86,17 | 86,36 | +0,20 ± 0,15 |
+| SROIE, 60 páginas, F1 | 94,19 | 94,20 | +0,01 ± 0,19 |
+| Fotos de tickets (srd), F1 | 88,77 | 88,79 | +0,02 ± 0,14 |
+| Recibos estropeados, F1 | 71,92 | 71,58 | −0,34 ± 0,24 |
+
+Por nacimientos, en WildReceipt: −0,14 ± 0,22 y −0,89 ± 0,22. A igual proporción de líneas impresas da lo mismo, −0,50 ± 0,16 (`samekeep.py`).
+
+**Qué dice y qué no.** Con 25 minutos, este tamaño de lector y nuestros datos etiquetados, ese tiempo rinde más leyendo líneas con etiqueta. El lector con JEPA casi empata habiendo visto un tercio menos de líneas etiquetadas, así que algo aprende. No contesta qué pasaría con muchas más fotos sin etiqueta o con muy pocas etiquetas. Los errores cuentan la suerte de las fotos, no la de los nacimientos, y son solo dos.
+
 ## 30-12-2026 · Exigir la misma lectura en dos copias de la línea no ayuda
 
 En cada paso, el lector veía la misma línea dos veces, con distinto desgaste y distintas franjas tapadas, y las dos lecturas tenían que coincidir ([CR-CTC](https://arxiv.org/abs/2410.05101), `long.py --twin 0.2`). El control es el lector de la 18: mismas pasadas de línea, mismos pasos y casi el mismo reloj (7.613 s y 7.571 s). Pedíamos ganar por 3 errores típicos en WildReceipt. **No pasa.** Todo es validación, una semilla.

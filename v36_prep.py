@@ -14,7 +14,8 @@ def onnx(names):
 
 def folder(n, swap):
     p = Path("models_x") / n; shutil.copytree("many_ocr/models", p, dirs_exist_ok=True)
-    for k, v in swap.items(): shutil.copyfile(f"onnx/{v}_q8.onnx", p / f"{k}.onnx")
+    from many_ocr.engine import FAST                                      # read_a and big_a here mean "of the fast mode", whatever file it uses today
+    for k, v in swap.items(): shutil.copyfile(f"onnx/{v}_q8.onnx", p / f"{dict(read_a=FAST[0], big_a=FAST[1]).get(k, k)}.onnx")
     print("FOLDER", n, swap, flush=True)
 
 

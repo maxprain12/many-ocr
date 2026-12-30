@@ -8,22 +8,22 @@ OCR de líneas diseñado para **un solo núcleo de CPU**: un lector pequeño lee
 
 ```
 pip install "git+https://github.com/maxprain12/many-ocr"
-many-ocr ticket.jpg                      # rápido: many-ocr-12
-many-ocr ticket.jpg --accurate           # más preciso: many-ocr-16
+many-ocr ticket.jpg                      # rápido: many-ocr-18
+many-ocr ticket.jpg --accurate           # cuatro lectores y voto: many-ocr-16
 many-ocr ticket.jpg --decimal ,          # tickets con coma decimal, como los españoles
 many-ocr carpeta --json --out salida     # texto, confianza y posición de cada renglón
 ```
 
 ```python
 import many_ocr
-print(many_ocr.read("ticket.jpg", "accurate").text)
+print(many_ocr.read("ticket.jpg").text)
 ```
 
-Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los modelos van dentro (17 MB).
+Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los modelos van dentro (20 MB).
 
-**Qué esperar.** En 193 fotos de tickets con las que no hemos entrenado, many-ocr-16 consigue 88,4 de F1 en palabras y PP-OCRv6 small 90,1: PP-OCRv6 small lee mejor (1,6 ± 0,4 puntos) y tarda unas 7 veces más. En el único ticket español real que hemos podido probar fallan la mayoría de los importes, así que revisa los resultados. El informe está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+**Qué esperar.** En 193 fotos de tickets con las que no hemos entrenado, el modo rápido (many-ocr-18) consigue 89,6 de F1 en palabras y PP-OCRv6 small 90,1 (0,5 ± 0,4 puntos más). many-ocr tarda 0,15 s por foto en un núcleo; PP-OCRv6 small, medido otro día en el mismo equipo, 1,58 s. **Usa el modo rápido:** el preciso (many-ocr-16) es anterior, tarda más y en estas fotos lee 1,1 ± 0,3 puntos peor. En el único ticket español real que hemos podido probar, con las versiones 12 y 16, fallaban la mayoría de los importes, así que revisa los resultados. El informe de aquellas versiones está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
-**En recibos más variados la distancia crece.** En 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %. La diferencia está en leer, no en encontrar los renglones: el lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3 (`gapwhy.py`, 423 fotos). Con textos, letras y fotos nuevas, un lector pequeño en pruebas sube 1,1 ± 0,2 en esas 423; aún no está en el paquete. Con él y el lector grande reentrenado, el modo rápido gana 1,2 ± 0,3 en CORD (validación), pero pierde 0,6 ± 0,3 en recibos estropeados, y por eso no se publica. Con un lector que además ve la línea entera (`globalread.py`) gana 0,7 ± 0,2 en 844 fotos nunca usadas para elegir. Es many-ocr-17, que fue al examen y no pasó el listón en CORD (+0,5 ± 0,6): el modo rápido sigue siendo la 12.
+**En recibos más variados la distancia crece.** Medido con la 12: en 472 fotos de WildReceipt, el modo rápido encuentra el 79,2 % de los textos anotados y PP-OCRv6 small el 86,0 % (6,9 ± 0,6 puntos más). PP-OCRv6 tiny queda en 78,4 %. La diferencia está en leer, no en encontrar los renglones: el lector explica 6,5 ± 0,5 puntos y el detector 1,0 ± 0,3 (`gapwhy.py`, 423 fotos). Con textos, letras y fotos nuevas, un lector pequeño en pruebas sube 1,1 ± 0,2 en esas 423; aún no está en el paquete. Con él y el lector grande reentrenado, el modo rápido gana 1,2 ± 0,3 en CORD (validación), pero pierde 0,6 ± 0,3 en recibos estropeados, y por eso no se publica. Con un lector que además ve la línea entera (`globalread.py`) gana 0,7 ± 0,2 en 844 fotos nunca usadas para elegir. Es many-ocr-17, que fue al examen y no pasó el listón en CORD (+0,5 ± 0,6) y no se publicó.
 
 **Le faltaba entrenamiento.** El mismo lector, con ocho pasadas en lugar de una, sube 3,3 ± 0,3 puntos en 423 fotos de WildReceipt y mejora en las otras cuatro pruebas de validación. Es una sola semilla y aún no está en el paquete (`v52_prep.py`).
 
@@ -33,7 +33,9 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Exigir la misma lectura en dos copias de cada línea no ayuda.** −5,3 ± 0,3 en WildReceipt (validación, una semilla), casi todo porque el lector duda más y el corte de confianza le quita líneas; a igual proporción de líneas, −0,6 ± 0,2 (`long.py --twin`, `samekeep.py`).
 
-**many-ocr-18: esas horas, en el examen.** El lector de 16 millones de líneas saca 92,7 de F1 en páginas de SROIE y 84,7 en CORD (PP-OCRv6 small: 88,1 y 84,6). En recibos estropeados gana a PP-OCRv6 small por 1,8 ± 0,4, donde la 16 perdía por 2,6. Todavía no está en el paquete (`exam18.py`, `worn18.py`).
+**many-ocr-18: esas horas, en el examen.** El lector de 16 millones de líneas saca 92,7 de F1 en páginas de SROIE y 84,7 en CORD (PP-OCRv6 small: 88,1 y 84,6). En recibos estropeados gana a PP-OCRv6 small por 1,8 ± 0,4, donde la 16 perdía por 2,6. Desde el 30-12 es el modo rápido del paquete: +2,3 ± 0,3 sobre la 12 en las 193 fotos de arriba, en el mismo tiempo (`exam18.py`, `worn18.py`, `pack18.py`).
+
+**Estudiar antes fotos sin etiqueta (JEPA) no ayuda.** Con el mismo tiempo de tarjeta, −0,5 ± 0,2 en WildReceipt (validación, dos nacimientos) contra gastarlo todo en líneas con etiqueta (`jepa.py`).
 
 **En un país nuevo, también.** En 3.000 recortes de tickets turcos que nunca había visto, many-ocr-12 lee sin errores el 76,0 % y PP-OCRv6 small el 87,9 %. Casi la mitad de nuestros fallos son solo de signos, sobre todo la coma decimal leída como punto. Un lector que estudia tickets de ese país sube 12,4 ± 0,8 puntos ahí, pero en otras fotos solo 0,3 ± 0,2: no hay versión nueva (`turk.py`).
 
@@ -52,7 +54,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
 | **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | 87,0 % | 77,2 % | 85,2 % | 2,1 |
-| **many-ocr-18, la 17 entrenada más horas** (3,76 M; sin descarga) | **91,6 %** | 83,5 % | **89,6 %** | 2,2 |
+| **many-ocr-18, la 17 entrenada más horas** (3,76 M; modo rápido del paquete) | **91,6 %** | 83,5 % | **89,6 %** | 2,2 |
 | many-ocr-17, con un lector que ve la línea entera (3,76 M) | 87,6 % | 78,1 % | 85,0 % | 2,8 |
 | many-ocr-16, el jurado de páginas leyendo líneas sueltas (8,2 M) | sin recalcular | 78,0 % | 86,4 % | 4,8 |
 | many-ocr-14, la 12 mirando otra vez cada coma (3,44 M) | 86,9 % | 77,1 % | 85,2 % | 2,2 |
@@ -112,7 +114,7 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 | detector propio + many-ocr-10 | 88,8 | 84,9 | 417 |
 | detector propio + many-ocr-09 | 88,2 | 82,6 | 208 |
 | detector propio + many-ocr-12 | 88,2 | 82,7 | **150** |
-| detector propio + many-ocr-18 (sin descarga) | 92,7 | 84,7 | 163 (la 12, ese mismo día: 177) |
+| detector propio + many-ocr-18 (modo rápido del paquete) | 92,7 | 84,7 | 163 (la 12, ese mismo día: 177) |
 | detector propio + many-ocr-17 | 88,5 | 83,3 | 193 (la 12, ese mismo día: 173) |
 | detector propio + many-ocr-15 | 88,8 | 85,3 | 323 |
 | detector propio + many-ocr-14 | 88,2 | 83,2 | 158 |

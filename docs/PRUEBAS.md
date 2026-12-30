@@ -2,6 +2,8 @@
 
 24 de diciembre de 2026. Qué pasa cuando many-ocr sale del laboratorio: instalado en limpio, con fotos que no sirvieron para entrenar y con fotos estropeadas a propósito.
 
+**Aviso del 30-12-2026:** este informe es de la versión 0.2.0, con la 12 en el modo rápido. La 0.3.0 lleva many-ocr-18, que en las 193 fotos del punto 1 consigue 89,6 en palabras y 95,6 en importes (la 12: 87,3 y 95,1) y tarda lo mismo. El resto de las tablas no se ha repetido con ella. Detalle en el [registro](REGISTRO.md).
+
 **En una frase:** se instala y funciona sin nube ni GPU, es unas 7 veces más rápido que PP-OCRv6 small, pero en fotos nuevas PP-OCRv6 small lee mejor (−1,6 ± 0,4 puntos de F1 para nosotros).
 
 ## 1. Examen nuevo: 193 fotos reales
