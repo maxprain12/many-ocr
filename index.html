@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>many-ocr: read a receipt in your browser</title>
+<meta name="description" content="Photo of a receipt in, text out. It runs inside your browser: the photo is never uploaded.">
+<meta property="og:title" content="many-ocr: read a receipt in your browser">
+<meta property="og:description" content="Photo of a receipt in, text out. The photo never leaves your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 3h18v26l-3-2-3 2-3-2-3 2-3-2-3 2z' fill='%23fff' stroke='%231f3a5f' stroke-width='2'/%3E%3Cpath d='M11 10h10M11 15h10M11 20h6' stroke='%23d3206f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="name">many-ocr</p>
+  <nav>
+    <a href="https://github.com/maxprain12/many-ocr" data-t="code">Code</a>
+    <button type="button" id="lang" lang="es">Español</button>
+  </nav>
+</header>
+
+<main>
+  <section class="counter" aria-labelledby="title">
+    <h1 id="title" data-t="title">Read a receipt without uploading it</h1>
+    <p class="lead" data-t="lead">Choose a photo and get its text. The reading happens in this tab, on your own device.</p>
+
+    <div id="drop" class="drop">
+      <input id="file" type="file" accept="image/*">
+      <label for="file" class="main" data-t="choose">Choose a photo</label>
+      <p class="hint" data-t="hint">You can also drop it here or paste it.</p>
+      <p class="samples"><span data-t="or">No receipt at hand? Try</span>
+        <button type="button" data-sample="samples/cafe.jpg" data-t="s1">a café in Madrid</button> <span data-t="or2">or</span>
+        <button type="button" data-sample="samples/super.jpg" data-t="s2">an invented supermarket</button>
+      </p>
+    </div>
+
+    <p id="state" role="status" aria-live="polite"></p>
+    <div id="bar" hidden><i></i></div>
+    <figure id="photo" hidden><img id="img" alt=""><svg id="over" aria-hidden="true"></svg></figure>
+  </section>
+
+  <section class="roll" aria-labelledby="papertitle">
+    <h2 id="papertitle" class="sr" data-t="papertitle">What it read</h2>
+    <div id="paper" class="paper empty">
+      <ol id="lines"></ol>
+      <p id="none" data-t="none">The text will come out here.</p>
+    </div>
+    <div id="after" hidden>
+      <p id="facts"></p>
+      <p id="doubt" hidden data-t="doubt">The lines marked in pink are the ones it is least sure of.</p>
+      <div class="actions">
+        <button type="button" id="copy" data-t="copy">Copy text</button>
+        <button type="button" id="json" data-t="json">Download JSON</button>
+        <a id="report" target="_blank" rel="noopener" data-t="report">Tell us how it did</a>
+      </div>
+      <p class="hint" data-t="reporthint">The message opens on GitHub, which is public. Leave out names, card numbers and anything private.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <h2 data-t="f1">What to expect</h2>
+    <p data-t="f1p">It is built for printed receipts, not for other documents or handwriting. Small or distant photos are its weakest point. Always check the amounts.</p>
+  </div>
+  <div>
+    <h2 data-t="f2">Your photo stays here</h2>
+    <p data-t="f2p">The first visit downloads the reader (about 13 MB). After that you can go offline and it still reads while this tab is open.</p>
+  </div>
+  <div>
+    <h2 data-t="f3">What is running</h2>
+    <p><span data-t="f3p">many-ocr-18, the same model as the Python package, on one core through</span> <a href="https://onnxruntime.ai/docs/tutorials/web/">ONNX Runtime Web</a> (MIT). <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/resultados.md" data-t="f3l">Results against other readers</a></p>
+  </div>
+  <p class="credits"><span data-t="credits">Sample photos:</span> <a href="https://commons.wikimedia.org/wiki/File:-sablazosmadrid_%27Caf%C3%A9_%26_Te%27--_%22en_fin_de_semana_cobramos_el_desayuno_por_separado%22_-haztefan_pero_no_vayas_%286225790880%29.jpg">Stéphane M. Grueso</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://huggingface.co/datasets/Sr-Carlos/tickets-de-la-compra">Sr-Carlos/tickets-de-la-compra</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
+</footer>
+<noscript>This page needs JavaScript: the reader runs inside your browser.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
