@@ -31,6 +31,8 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Más fotos no pasan el listón.** Con 6.024 fotos de recibos más, tickets portugueses y 400.000 líneas dibujadas, a igual entrenamiento, +0,6 ± 0,3 con una semilla y −0,2 ± 0,3 con otra; pedíamos 3 errores típicos (`big.py`, `whole.py`).
 
+**Exigir la misma lectura en dos copias de cada línea no ayuda.** −5,3 ± 0,3 en WildReceipt (validación, una semilla), casi todo porque el lector duda más y el corte de confianza le quita líneas; a igual proporción de líneas, −0,6 ± 0,2 (`long.py --twin`, `samekeep.py`).
+
 **many-ocr-18: esas horas, en el examen.** El lector de 16 millones de líneas saca 92,7 de F1 en páginas de SROIE y 84,7 en CORD (PP-OCRv6 small: 88,1 y 84,6). En recibos estropeados gana a PP-OCRv6 small por 1,8 ± 0,4, donde la 16 perdía por 2,6. Todavía no está en el paquete (`exam18.py`, `worn18.py`).
 
 **En un país nuevo, también.** En 3.000 recortes de tickets turcos que nunca había visto, many-ocr-12 lee sin errores el 76,0 % y PP-OCRv6 small el 87,9 %. Casi la mitad de nuestros fallos son solo de signos, sobre todo la coma decimal leída como punto. Un lector que estudia tickets de ese país sube 12,4 ± 0,8 puntos ahí, pero en otras fotos solo 0,3 ± 0,2: no hay versión nueva (`turk.py`).

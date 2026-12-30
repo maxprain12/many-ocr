@@ -2,6 +2,24 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 30-12-2026 · Exigir la misma lectura en dos copias de la línea no ayuda
+
+En cada paso, el lector veía la misma línea dos veces, con distinto desgaste y distintas franjas tapadas, y las dos lecturas tenían que coincidir ([CR-CTC](https://arxiv.org/abs/2410.05101), `long.py --twin 0.2`). El control es el lector de la 18: mismas pasadas de línea, mismos pasos y casi el mismo reloj (7.613 s y 7.571 s). Pedíamos ganar por 3 errores típicos en WildReceipt. **No pasa.** Todo es validación, una semilla.
+
+| Validación | Control | Dos copias | Diferencia |
+|---|---|---|---|
+| WildReceipt, textos encontrados (decide) | 83,25 | 77,96 | −5,29 ± 0,29 |
+| CORD, 800 páginas, F1 | 87,39 | 85,13 | −2,26 ± 0,39 |
+| SROIE, 60 páginas, F1 | 94,11 | 93,12 | −1,00 ± 0,34 |
+| Fotos de tickets (srd), F1 | 89,58 | 88,73 | −0,85 ± 0,22 |
+| Recibos estropeados, F1 | 73,92 | 71,71 | −2,20 ± 0,41 |
+
+**Casi toda la caída de WildReceipt es de confianza, no de lectura.** many-ocr no imprime las líneas que lee con poca seguridad, y ese corte se ajustó con lectores anteriores. El lector nuevo duda más: deja bajo el corte 2.619 líneas, y el control 1.830. Si los dos se quedan con la misma proporción de líneas, la diferencia baja a −0,64 ± 0,23; sin corte, a −0,20 ± 0,22 (`samekeep.py`). Sigue sin ganar. Además deja en blanco el 24 % de los recortes de una o dos letras que el control sí lee (`twin_why.py`); no sabemos cuántos eran texto de verdad.
+
+**Límites.** El reparto por confianza se miró después de ver el resultado. No hemos repetido ese ajuste en CORD, SROIE ni recibos estropeados. A igual número de pasos, este lector ve la mitad de líneas distintas; pero con 16 millones de pasadas tampoco supera al control con 8 millones (82,6 y 83,0 a igual proporción). No probamos otros pesos ni las franjas por separado. La idea se deja aquí.
+
+**Qué cambia en la forma de medir.** Desde ahora, los lectores se comparan también a igual proporción de líneas impresas, para no confundir leer peor con dudar más. El criterio que decide sigue siendo el escrito antes de cada prueba.
+
 ## 30-12-2026 · many-ocr-18: el mismo lector, con más horas
 
 **El mejor resultado hasta ahora viene de entrenar más, no de cambiar el modelo.** many-ocr-18 es la 17 con su lector pequeño entrenado con 16 millones de líneas en lugar de una pasada, y con las etiquetas completas de SROIE. El detector, el corrector y el lector grande no cambian. Se eligió en validación y se examinó una vez (`exam18.py`). Tenía que ganar a la 12 en páginas de CORD por 2 errores típicos y no perder más de 0,3 en SROIE. **Pasa.**
