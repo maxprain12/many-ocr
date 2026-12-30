@@ -1,4 +1,4 @@
-"""The package must read exactly what the research scripts read.   python tests/test_same.py   (needs the data; 160 validation receipts, no exam page)
+"""The package must read exactly what the research scripts read.   python tools/run.py test_same   (needs the data; 160 validation receipts, no exam page)
 Compares many_ocr with team.py long18 / shk+ under OCR_QUANT=q8, line by line, in the detector's own order."""
 import os, sys
 from multiprocessing import Pool

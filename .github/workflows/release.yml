@@ -1,0 +1,37 @@
+# Packs a version when its tag is pushed (v0.3.0, v0.4.0...), and nothing else: no job runs on ordinary commits.
+name: release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The tag and the package say the same version
+        run: |
+          v=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          grep -q "__version__ = "$v"" many_ocr/__init__.py
+          test "v$v" = "$GITHUB_REF_NAME"
+      - name: Build
+        run: |
+          pip install build
+          python -m build
+      - name: Test the wheel that will be published
+        run: |
+          pip install dist/*.whl
+          mkdir /tmp/t && cp tests/test_package.py /tmp/t && cd /tmp/t && python test_package.py
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          w=$(basename dist/*.whl)
+          printf 'Install it with:\n\n    pip install https://github.com/%s/releases/download/%s/%s\n\nWhat changed and what was measured: [docs/REGISTRO.md](https://github.com/%s/blob/%s/docs/REGISTRO.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$w" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "many-ocr ${GITHUB_REF_NAME#v}" --notes-file notes.md

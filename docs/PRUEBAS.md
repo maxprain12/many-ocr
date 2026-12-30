@@ -115,9 +115,9 @@ Los dos F1 son de many-ocr-11 en las 64 fotos reservadas. En fotos normales esto
 ```
 pip install "git+https://github.com/maxprain12/many-ocr"
 python tests/test_package.py
-python tests/test_same.py                      # con los datos: el paquete lee igual que el código de investigación
-python es_tickets.py                           # genera los 200 tickets españoles
-python field.py ours srd && python field.py rivals srd && python field.py show srd
+python tools/run.py test_same                      # con los datos: el paquete lee igual que el código de investigación
+python tools/run.py es_tickets                           # genera los 200 tickets españoles
+python tools/run.py field ours srd && python tools/run.py field rivals srd && python tools/run.py field show srd
 ```
 
 Los números completos están en [results/field_srd.csv](../results/field_srd.csv), [field_es.csv](../results/field_es.csv), [field_wear.csv](../results/field_wear.csv) y [field_wear2.csv](../results/field_wear2.csv).

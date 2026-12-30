@@ -1,0 +1,68 @@
+# many-ocr
+
+**De la foto de un ticket a su texto, en un solo núcleo de CPU y sin conexión.** 20 MB con los modelos dentro. Sin GPU, sin PyTorch y sin nube.
+
+[English](README.md) | Español
+
+![Páginas enteras: acierto frente a tiempo](docs/paginas.svg)
+
+## Empezar
+
+```
+pip install "git+https://github.com/maxprain12/many-ocr"
+many-ocr ticket.jpg
+```
+
+```python
+import many_ocr
+print(many_ocr.read("ticket.jpg").text)
+```
+
+Python 3.10 o posterior. Más opciones (JSON con posiciones, carpetas, coma decimal): [docs/uso.md](docs/uso.md).
+
+## Resultados
+
+Páginas enteras, palabras exactas (F1), un núcleo de un i7-12700. Los rivales van con sus ajustes de fábrica.
+
+| | many-ocr-18 (por defecto) | PP-OCRv6 small | Tesseract 5 |
+|---|---|---|---|
+| Recibos escaneados (SROIE, examen) | **92,7** | 88,1 | 74,2 |
+| Fotos (CORD, examen) | 84,7 | 84,6 | 45,7 |
+| 193 fotos de campo | 89,6 | **90,1** | 66,2 |
+| Tiempo mediano por página del examen | **0,16 s** | 3,2 s | 0,23 s |
+
+**Dónde pierde.** En fotos variadas de recibos (WildReceipt) PP-OCRv6 small lee mejor. En líneas recortadas de CORD va por delante OCRia-nano-1.5 (85,8 % frente a 83,5 %). many-ocr ha estudiado recibos del mismo tipo que los de SROIE, y nunca CORD. Está hecho para recibos: no esperes lo mismo en otros documentos, y revisa los importes. Todas las tablas y cómo leerlas: [docs/resultados.md](docs/resultados.md).
+
+## Modelos
+
+| Modo | Versión | Qué hace |
+|---|---|---|
+| por defecto | many-ocr-18 | detector de renglones, lector pequeño, lector mayor para lo dudoso y corrector de letras |
+| `--accurate` | many-ocr-16 | cuatro lectores y un voto; es anterior, tarda más y hoy no lee mejor que el modo por defecto |
+
+Archivos, origen y sumas de comprobación: [many_ocr/models/README.md](many_ocr/models/README.md).
+
+## El repositorio
+
+| Carpeta | Qué hay |
+|---|---|
+| [many_ocr/](many_ocr) | el paquete que instala `pip`, con sus modelos |
+| [research/](research) | el código con el que se hizo: datos, lectores, corrección, páginas enteras y estudios |
+| [benchmark/](benchmark) | nuestras medidas y las de los rivales, y el examen de cada versión |
+| [results/](results) | los números de cada tabla |
+| [tools/](tools) | `run.py` lanza cualquier programa por su nombre; empaquetado, gráficas e informes |
+| [tests/](tests) | pruebas del paquete |
+| [docs/](docs) | guías, resultados y el registro de cada experimento |
+
+```
+python tools/run.py                  # enumera los programas
+python tools/run.py chart_pages      # lanza uno; las recetas de entrenamiento están en docs/reproducir.md
+```
+
+## Documentación
+
+[Uso](docs/uso.md) · [Resultados](docs/resultados.md) · [Experimentos, también los que fallaron](docs/experimentos.md) · [Reproducirlo](docs/reproducir.md) · [Datos y licencias](docs/datos.md) · [Pruebas de campo](docs/PRUEBAS.md) · [Registro](docs/REGISTRO.md) · [Hoja de ruta](docs/ROADMAP.md)
+
+## Licencia
+
+El código y los pesos son [MIT](LICENSE). Las líneas dibujadas para entrenar usan textos de Wikipedia (CC BY-SA); todas las fuentes están en [docs/datos.md](docs/datos.md).
