@@ -2,6 +2,8 @@
 
 **Receipts and tickets to text on one CPU core, offline.** 20 MB with the models inside. No GPU, no PyTorch, no cloud.
 
+**[Try it in your browser](https://maxprain12.github.io/many-ocr/)**: nothing to install, and the photo is not uploaded.
+
 English | [Español](README_es.md)
 
 ![Whole pages: accuracy against time](docs/paginas.svg)
@@ -50,6 +52,7 @@ Files, origin and checksums: [many_ocr/models/README.md](many_ocr/models/README.
 | [research/](research) | the code that made it: datasets, readers, correction, whole pages, studies |
 | [benchmark/](benchmark) | our numbers and those of the rivals, and the exam of each version |
 | [results/](results) | the numbers behind every table |
+| [web/](web) | the version that runs in the browser |
 | [tools/](tools) | `run.py` starts any script by name; packaging, charts and reports |
 | [tests/](tests) | tests of the package |
 | [docs/](docs) | guides, results and the log of every experiment (in Spanish) |

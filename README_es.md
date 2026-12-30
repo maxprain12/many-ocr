@@ -2,6 +2,8 @@
 
 **De la foto de un ticket a su texto, en un solo núcleo de CPU y sin conexión.** 20 MB con los modelos dentro. Sin GPU, sin PyTorch y sin nube.
 
+**[Pruébalo en tu navegador](https://maxprain12.github.io/many-ocr/)**: sin instalar nada y sin subir la foto.
+
 [English](README.md) | Español
 
 ![Páginas enteras: acierto frente a tiempo](docs/paginas.svg)
@@ -50,6 +52,7 @@ Archivos, origen y sumas de comprobación: [many_ocr/models/README.md](many_ocr/
 | [research/](research) | el código con el que se hizo: datos, lectores, corrección, páginas enteras y estudios |
 | [benchmark/](benchmark) | nuestras medidas y las de los rivales, y el examen de cada versión |
 | [results/](results) | los números de cada tabla |
+| [web/](web) | la versión que funciona en el navegador |
 | [tools/](tools) | `run.py` lanza cualquier programa por su nombre; empaquetado, gráficas e informes |
 | [tests/](tests) | pruebas del paquete |
 | [docs/](docs) | guías, resultados y el registro de cada experimento |
