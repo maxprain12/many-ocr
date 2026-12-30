@@ -122,6 +122,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] OCRia-nano-1.5 (LlamaIndex), lector de líneas
 - [x] OCRia-nano-1.5 sobre los renglones de nuestro detector (validación): lee mejor las fotos de CORD
 - [ ] Página completa: LiteParse con OCRia-nano-1.5, con su propio detector
+- [x] Las pruebas del informe de PP-OCRv6 con nuestros recibos (`ppbench.py`): small va por delante en fotos variadas, nosotros en escaneados
+- [ ] Detector que aguante fotos pequeñas: a 0,35× pierde 13,4 ± 1,6 puntos contra PP-OCRv6 small
 - [ ] Modelos de visión y lenguaje abiertos: OCRia-1, LightOnOCR-3, PaddleOCR-VL, Chandra 2
 - [ ] Reducto (r-1 y r-1-mini)
 

@@ -4,6 +4,7 @@
 |---|---|
 | [Uso](uso.md) | cómo instalarlo y leer un ticket |
 | [Resultados](resultados.md) | cuánto acierta y cuánto tarda, frente a otros |
+| [Validación](validacion.md) | las pruebas del informe de PP-OCRv6, con nuestros recibos |
 | [Pruebas de campo](PRUEBAS.md) | qué pasa con fotos nuevas, malas o en español |
 | [Experimentos](experimentos.md) | qué ideas ayudaron y cuáles no |
 | [Reproducirlo](reproducir.md) | las recetas de cada versión y lo que cuestan |

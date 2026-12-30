@@ -2,6 +2,14 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 30-12-2026 · Las pruebas de PP-OCRv6, con nuestros recibos
+
+Repetimos las cuatro pruebas de acierto de su informe (`ppbench.py`). En 423 fotos variadas PP-OCRv6 small encuentra mejor el texto (Hmean 74,1 y 72,0) y lee mejor los trozos recortados (84,6 y 80,5). En líneas escaneadas de SROIE leemos mejor nosotros: 94,6 y 91,8. En CORD la diferencia no concluye. Ninguno de los dos cambia palabras raras por palabras conocidas.
+
+**Lo nuevo es el tamaño.** Si la foto se reduce a 0,35×, nuestro detector baja de 70,5 a 44,0 y el de small, de 73,1 a 57,4. El detector no se había medido así. Tablas y límites en [validacion.md](validacion.md). No hay versión nueva.
+
+También cambia el repositorio: los programas están en carpetas y cada versión se empaqueta sola al etiquetarla ([publicar.md](publicar.md)).
+
 ## 30-12-2026 · El paquete 0.3.0 lleva many-ocr-18 en el modo rápido
 
 Lo que instala la gente lee ahora con many-ocr-18 en el modo rápido; antes era la 12. Cambian dos redes, el lector pequeño y el grande (`read_e.onnx` y `big_c.onnx`). El detector y el corrector son los mismos. La condición, escrita antes de medir: pasar las pruebas del paquete y no bajar más de 0,3 puntos en las 193 fotos de tickets (`pack18.py`). **Pasa.**

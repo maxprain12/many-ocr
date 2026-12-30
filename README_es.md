@@ -31,7 +31,7 @@ Páginas enteras, palabras exactas (F1), un núcleo de un i7-12700. Los rivales 
 | 193 fotos de campo | 89,6 | **90,1** | 66,2 |
 | Tiempo mediano por página del examen | **0,16 s** | 3,2 s | 0,23 s |
 
-**Dónde pierde.** En fotos variadas de recibos (WildReceipt) PP-OCRv6 small lee mejor. En líneas recortadas de CORD va por delante OCRia-nano-1.5 (85,8 % frente a 83,5 %). many-ocr ha estudiado recibos del mismo tipo que los de SROIE, y nunca CORD. Está hecho para recibos: no esperes lo mismo en otros documentos, y revisa los importes. Todas las tablas y cómo leerlas: [docs/resultados.md](docs/resultados.md).
+**Dónde pierde.** En fotos variadas de recibos (WildReceipt) PP-OCRv6 small encuentra mejor el texto (Hmean 74,1 frente a 72,0) y lo lee mejor (84,6 % frente a 80,5 %); las fotos pequeñas son nuestro punto más débil. En líneas recortadas de CORD va por delante OCRia-nano-1.5 (85,8 % frente a 83,5 %). many-ocr ha estudiado recibos del mismo tipo que los de SROIE, y nunca CORD. Está hecho para recibos: no esperes lo mismo en otros documentos, y revisa los importes. Todas las tablas y cómo leerlas: [docs/resultados.md](docs/resultados.md).
 
 ## Modelos
 
@@ -61,7 +61,7 @@ python tools/run.py chart_pages      # lanza uno; las recetas de entrenamiento e
 
 ## Documentación
 
-[Uso](docs/uso.md) · [Resultados](docs/resultados.md) · [Experimentos, también los que fallaron](docs/experimentos.md) · [Reproducirlo](docs/reproducir.md) · [Datos y licencias](docs/datos.md) · [Pruebas de campo](docs/PRUEBAS.md) · [Registro](docs/REGISTRO.md) · [Hoja de ruta](docs/ROADMAP.md)
+[Uso](docs/uso.md) · [Resultados](docs/resultados.md) · [Las pruebas de PP-OCRv6 con recibos](docs/validacion.md) · [Experimentos, también los que fallaron](docs/experimentos.md) · [Reproducirlo](docs/reproducir.md) · [Datos y licencias](docs/datos.md) · [Pruebas de campo](docs/PRUEBAS.md) · [Registro](docs/REGISTRO.md) · [Hoja de ruta](docs/ROADMAP.md)
 
 ## Licencia
 

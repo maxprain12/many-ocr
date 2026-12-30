@@ -1,0 +1,53 @@
+test,system,case,value,diff_with_small
+find,many-ocr-18,WildReceipt 423,72.04,-2.08+-0.87
+find,PP-OCRv6 small,WildReceipt 423,74.12,+0.00+-0.00
+scale,many-ocr-18,0.35x,43.99,-13.39+-1.61
+scale,many-ocr-18,0.50x,61.29,-8.80+-1.17
+scale,many-ocr-18,0.71x,67.73,-4.29+-1.53
+scale,many-ocr-18,1.00x,70.49,-2.62+-1.83
+scale,many-ocr-18,1.41x,70.17,-3.41+-1.85
+scale,many-ocr-18,2.00x,68.75,-4.83+-1.85
+scale,many-ocr-18,2.83x,68.15,-6.45+-1.81
+scale,PP-OCRv6 small,0.35x,57.38,+0.00+-0.00
+scale,PP-OCRv6 small,0.50x,70.09,+0.00+-0.00
+scale,PP-OCRv6 small,0.71x,72.02,+0.00+-0.00
+scale,PP-OCRv6 small,1.00x,73.11,+0.00+-0.00
+scale,PP-OCRv6 small,1.41x,73.58,+0.00+-0.00
+scale,PP-OCRv6 small,2.00x,73.59,+0.00+-0.00
+scale,PP-OCRv6 small,2.83x,74.6,+0.00+-0.00
+scale,PP-OCRv6 tiny,0.35x,53.67,-3.71+-1.18
+scale,PP-OCRv6 tiny,0.50x,68.52,-1.57+-1.08
+scale,PP-OCRv6 tiny,0.71x,72.41,+0.39+-0.79
+scale,PP-OCRv6 tiny,1.00x,73.26,+0.15+-0.65
+scale,PP-OCRv6 tiny,1.41x,73.37,-0.20+-0.54
+scale,PP-OCRv6 tiny,2.00x,73.73,+0.15+-0.60
+scale,PP-OCRv6 tiny,2.83x,74.83,+0.23+-0.57
+read,many-ocr-18,WildReceipt 423,80.5,-4.09+-0.44
+read,PP-OCRv6 small,WildReceipt 423,84.59,+0.00+-0.00
+read,many-ocr-18,WildReceipt 141,79.56,-4.76+-0.84
+read,PP-OCRv6 small,WildReceipt 141,84.33,+0.00+-0.00
+read,PP-OCRv6 tiny,WildReceipt 141,75.87,-8.45+-0.75
+read,many-ocr-18,SROIE exam lines,94.57,+2.73+-0.50
+read,PP-OCRv6 small,SROIE exam lines,91.83,+0.00+-0.00
+read,PP-OCRv5 latin mobile,SROIE exam lines,89.7,-2.13+-0.50
+read,OCRia-nano-1.5,SROIE exam lines,88.37,-3.47+-0.59
+read,PP-OCRv6 tiny,SROIE exam lines,83.7,-8.13+-0.57
+read,Tesseract 5,SROIE exam lines,70.57,-21.27+-0.82
+read,OCRia-nano-1.5,CORD exam lines,87.38,+0.77+-1.03
+read,PP-OCRv6 small,CORD exam lines,86.61,+0.00+-0.00
+read,many-ocr-18,CORD exam lines,85.45,-1.16+-0.94
+read,PP-OCRv6 tiny,CORD exam lines,77.24,-9.37+-0.98
+read,PP-OCRv5 latin mobile,CORD exam lines,76.39,-10.22+-1.02
+read,Tesseract 5,CORD exam lines,53.87,-32.74+-1.39
+invent,many-ocr-18,words,100.0,
+invent,many-ocr-18,changed,98.5,
+invent,many-ocr-18,shuffled,98.75,
+invent,many-ocr-18,"real word written, % of changed words",0.0,
+invent,PP-OCRv6 small,words,100.0,
+invent,PP-OCRv6 small,changed,99.75,
+invent,PP-OCRv6 small,shuffled,99.12,
+invent,PP-OCRv6 small,"real word written, % of changed words",0.04,
+invent,PP-OCRv6 tiny,words,96.75,
+invent,PP-OCRv6 tiny,changed,95.75,
+invent,PP-OCRv6 tiny,shuffled,94.25,
+invent,PP-OCRv6 tiny,"real word written, % of changed words",0.0,

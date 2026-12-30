@@ -31,7 +31,7 @@ Whole pages, exact words (F1), one core of an i7-12700. Rivals run with their fa
 | 193 field photographs | 89.6 | **90.1** | 66.2 |
 | Median time per exam page | **0.16 s** | 3.2 s | 0.23 s |
 
-**Where it loses.** On varied receipt photographs (WildReceipt) PP-OCRv6 small reads better. On cropped lines of CORD, OCRia-nano-1.5 is ahead (85.8 % against 83.5 %). many-ocr has studied receipts of the same kind as SROIE, never CORD. It is built for receipts: do not expect the same on other documents, and check the amounts. All tables, and how to read them: [docs/resultados.md](docs/resultados.md).
+**Where it loses.** On varied receipt photographs (WildReceipt) PP-OCRv6 small finds the text better (Hmean 74.1 against 72.0) and reads it better (84.6 % against 80.5 %); small pictures are our weakest point. On cropped lines of CORD, OCRia-nano-1.5 is ahead (85.8 % against 83.5 %). many-ocr has studied receipts of the same kind as SROIE, never CORD. It is built for receipts: do not expect the same on other documents, and check the amounts. All tables, and how to read them: [docs/resultados.md](docs/resultados.md).
 
 ## Models
 
@@ -61,7 +61,7 @@ python tools/run.py chart_pages      # runs one; the training recipes are in doc
 
 ## Documentation
 
-[Usage](docs/uso.md) · [Results](docs/resultados.md) · [Experiments, also the failed ones](docs/experimentos.md) · [Reproduce it](docs/reproducir.md) · [Data and licences](docs/datos.md) · [Field tests](docs/PRUEBAS.md) · [Log](docs/REGISTRO.md) · [Roadmap](docs/ROADMAP.md)
+[Usage](docs/uso.md) · [Results](docs/resultados.md) · [The PP-OCRv6 tests on receipts](docs/validacion.md) · [Experiments, also the failed ones](docs/experimentos.md) · [Reproduce it](docs/reproducir.md) · [Data and licences](docs/datos.md) · [Field tests](docs/PRUEBAS.md) · [Log](docs/REGISTRO.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Licence
 
