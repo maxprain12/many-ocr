@@ -40,7 +40,7 @@ def lines():
 def pages():
     if not (R / "pages_cut_key.csv").exists(): shutil.copy(R / "pages.csv", R / "pages_cut_key.csv")
     K = keys("test"); F = full()["test"]; skip = set(J("results/sroie_test_in_train.json")); I = [i for i in range(len(K)) if i not in skip]; W = [U(" ".join(F[K[i]["key"]]).split()) for i in I]; Wc = [U(" ".join(K[i]["words"]).split()) for i in I]
-    src = {"many-ocr-17": ("results_17_exam.json", "far17"), "many-ocr-16": ("results_16_exam.json", "shk+"), "many-ocr-15": ("results_14_exam.json", "eteam+$"), "many-ocr-14": ("results_14_exam.json", "esolo"), "many-ocr-13": ("results_13_exam.json", "wsolo"), "many-ocr-12": ("results_q8_exam.json", "solo"),
+    src = {"many-ocr-18": ("results_18_exam.json", "long18"), "many-ocr-17": ("results_17_exam.json", "far17"), "many-ocr-16": ("results_16_exam.json", "shk+"), "many-ocr-15": ("results_14_exam.json", "eteam+$"), "many-ocr-14": ("results_14_exam.json", "esolo"), "many-ocr-13": ("results_13_exam.json", "wsolo"), "many-ocr-12": ("results_q8_exam.json", "solo"),
            "many-ocr-11": ("results_team11_exam.json", "team+"), "many-ocr-10": ("results_team_exam.json", "team"), "many-ocr-09": ("results_team_exam.json", "solo"), "many-ocr-08": ("results_page_exam.json", "det2,v8_long,v6_big,rd_diffline_s0,-0.08,-0.2")}; new = []
     for r in rd(R / "pages_cut_key.csv"):
         if r["set"] == "sroie":

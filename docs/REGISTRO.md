@@ -2,6 +2,42 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 30-12-2026 · many-ocr-18: el mismo lector, con más horas
+
+**El mejor resultado hasta ahora viene de entrenar más, no de cambiar el modelo.** many-ocr-18 es la 17 con su lector pequeño entrenado con 16 millones de líneas en lugar de una pasada, y con las etiquetas completas de SROIE. El detector, el corrector y el lector grande no cambian. Se eligió en validación y se examinó una vez (`exam18.py`). Tenía que ganar a la 12 en páginas de CORD por 2 errores típicos y no perder más de 0,3 en SROIE. **Pasa.**
+
+| Examen | many-ocr-12 | many-ocr-18 | Diferencia | PP-OCRv6 small |
+|---|---|---|---|---|
+| Páginas de SROIE, F1 | 88,2 | 92,7 | +4,5 | 88,1 |
+| Páginas de CORD, F1 | 82,7 | 84,7 | +2,0 ± 0,7 | 84,6 |
+| Líneas de SROIE sin errores | 87,0 % | 91,6 % | +4,6 ± 0,5 | 84,7 % |
+| Líneas de CORD sin errores | 77,2 % | 83,5 % | +6,3 ± 0,9 | 66,4 % |
+| Líneas sintéticas sin errores | 85,2 % | 89,6 % | +4,3 ± 0,4 | 87,4 % |
+| ms por página, mediana | 177 | 163 | por turnos | 3.235, otro día |
+
+- **Contra PP-OCRv6 small:** gana en páginas de SROIE (+4,6 ± 0,3) y queda igual en CORD.
+- **En recibos estropeados por nosotros ya no perdemos** (`worn18.py`, 200 recibos del examen, movidos, borrosos o encogidos): 72,4 de F1 frente a 70,6, +1,8 ± 0,4. La 16 perdía por 2,6. La ventaja está en los de SROIE (+2,3 ± 0,5); en los de CORD empatan (−0,5 ± 0,8).
+- **OCRia-nano-1.5 sigue por delante en líneas de CORD:** 85,8 % frente a 83,5 %, con la salvedad de siempre sobre sus datos.
+
+**Límites.** Hemos entrenado con otros recibos de SROIE, y eso ayuda en SROIE. No quedan fotos variadas sin usar para confirmarla: en WildReceipt solo hay validación. Es un entrenamiento, aunque otros dos largos (`lo_10` y `lb_10`) mejoran también en validación. Aprendió con textos de Wikipedia, como todas. La difusión no explica nada de la mejora. **Los modelos descargables no han cambiado:** siguen siendo la 12 y la 16.
+
+## 30-12-2026 · Más fotos no ayudan, y las etiquetas completas no son gratis
+
+Tres lectores de 16 millones de líneas con la misma semilla (`whole.py`), en validación.
+
+| Validación | Datos de antes, etiquetas completas | Con más fotos, completas | Con más fotos, cortadas |
+|---|---|---|---|
+| WildReceipt, textos encontrados (decide) | 83,25 | 83,02 | 83,45 |
+| CORD, 800 páginas, F1 | 87,39 | 86,31 | 87,15 |
+| SROIE, 60 páginas, F1 | 94,11 | 93,69 | 91,26 |
+| Fotos de tickets (srd), F1 | 89,58 | 88,99 | 89,52 |
+| Recibos estropeados, F1 | 73,92 | 72,85 | 74,53 |
+
+- **Más fotos: se cierra.** −0,22 ± 0,25 en WildReceipt, después de +0,61 ± 0,27 con la primera semilla. Dos intentos y ninguno llega a 3 errores típicos. Eran 6.024 fotos más, tickets portugueses y 400.000 líneas dibujadas.
+- **Etiquetas completas: se quedan, pero no son una mejora general.** −0,42 ± 0,22 en WildReceipt; solo se descartaban si bajaban más de 2 errores típicos. Ganan 2,4 ± 0,4 en SROIE y pierden 0,8 ± 0,3 en CORD y 1,7 ± 0,4 en recibos estropeados. No sabemos por qué; con una semilla puede ser el azar del entrenamiento.
+
+**En marcha, dos ideas nuevas.** Leer cada línea dos veces con distinto desgaste y exigir la misma respuesta ([CR-CTC](https://arxiv.org/abs/2410.05101), `long.py --twin`), a igual tiempo de tarjeta. Y estudiar primero fotos sin etiqueta, prediciendo lo tapado (JEPA, `jepa.py`), con dos nacimientos y su control.
+
 ## 29-12-2026 · Un lector sin textos de Wikipedia acierta lo mismo
 
 **Pasa el criterio escrito antes de mirar.** Las líneas dibujadas usaban textos de Wikipedia (CC BY-SA). Las hemos vuelto a dibujar con 140 libros antiguos de Gutenberg, 146 leyes del BOE y 80 documentos del Federal Register, con el mismo código, las mismas letras y el mismo número de líneas (`pd_texts.py`, `pd.py`). Cuatro lectores contra cuatro, con la receta de many-ocr-17. Decidía WildReceipt (423 fotos de validación): **+0,20 ± 0,16**, de 77,68 % a 77,88 %. Se aceptaba si la diferencia menos 2 errores típicos quedaba por encima de −1,0; queda en −0,12.

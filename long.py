@@ -4,6 +4,9 @@
   python long.py train NAME --src a,b*3,... --views 28e6 [--blindsrc coru] [--init v8_long.pt] [--arch far2] [--seed 10]
        --views   how long: lines studied, counting repeats. Two sets of different size get the SAME training
        NAME.state.pt every ten minutes: started again after a cut, it goes on from there
+       --twin W  (H137, CR-CTC, https://arxiv.org/abs/2410.05101) every line goes in twice, with different wear and different hidden bands, and both readings must agree
+                 (W x KL both ways, frame by frame). A batch holds half the lines, so steps and card time are those of the plain run; --views counts both looks
+                 Written before launching (30-12, queue v56): cr_11 (W 0.2) against lfo_11, same lines, seed and steps. PASSES with 3 standard errors on WildReceipt; then a control with the bands alone
        a copy NAME_vK.pt every 4 million views, to see how much each hour gives (WildReceipt, CORD), not to choose the last one by hand
 Sources with *T are drawn T times per pass without taking T times the room.
 
@@ -61,6 +64,13 @@ def merge(lp, m):
     v = lp.clone(); v[..., 0] = torch.where(m, torch.logaddexp(lp[..., 0], lp[..., SP]), lp[..., 0]); v[..., SP] = torch.where(m, torch.full_like(lp[..., SP], -30.), lp[..., SP]); return v
 
 
+def bands(x):
+    """Up to two bands of 4 to 24 pixels painted with paper."""
+    B, _, _, w = x.shape; m = torch.zeros(B, w, dtype=torch.bool, device=x.device); t = torch.arange(w, device=x.device)[None]
+    for _ in range(2): a, n = torch.rand(B, 1, device=x.device) * w, torch.rand(B, 1, device=x.device) * 20 + 4; m |= (torch.rand(B, 1, device=x.device) < .5) & (t >= a) & (t < a + n)
+    return torch.where(m[:, None, None], x.flatten(1).median(1).values[:, None, None, None], x)
+
+
 def main(a):
     from nearby import around
     torch.backends.cudnn.benchmark = False; views = int(float(a.views)); S = Store(a.src, set(filter(None, a.blindsrc.split(",")))); n = len(S.at); B = S.B[S.at]
@@ -84,18 +94,23 @@ def main(a):
         if q0 == 0: old = last.clone()                                                       # the pass is dealt from the losses it started with, so that a cut run can deal it again
         rng = np.random.default_rng([a.seed, ep]); ls = old.cpu().numpy(); wt = np.ones(n, np.float32); on = np.arange(n)
         if a.prune and ep: easy = ls < ls.mean(); drop = easy & (rng.random(n) < a.prune); wt[easy] = 1 / (1 - a.prune); on = np.flatnonzero(~drop)
-        wt = torch.from_numpy(wt).to(dev); bat = []
-        for b in np.unique(B): i = rng.permutation(on[B[on] == b]); bat += [(int(b), i[j:j + a.bs]) for j in range(0, len(i) - a.bs + 1, a.bs)]
+        wt = torch.from_numpy(wt).to(dev); bat = []; bs = a.bs // 2 if a.twin else a.bs
+        for b in np.unique(B): i = rng.permutation(on[B[on] == b]); bat += [(int(b), i[j:j + bs]) for j in range(0, len(i) - bs + 1, bs)]
         order = rng.permutation(len(bat)); get = lambda q: S.batch(bat[order[q]][0], S.at[bat[order[q]][1]]); Q = {}; tot, m_ = torch.zeros((), device=dev), 0
         for q in range(q0, len(bat)):
             for u in range(q, min(q + 6, len(bat))):
                 if u not in Q: Q[u] = pool.submit(get, u)
-            idx = bat[order[q]][1]; j = torch.from_numpy(idx).to(dev); i = torch.from_numpy(S.at[idx]).to(dev); x = augment(around(Q.pop(q).result().to(dev, non_blocking=True), True)); l = S.L[i]
+            idx = bat[order[q]][1]; j = torch.from_numpy(idx).to(dev); i = torch.from_numpy(S.at[idx]).to(dev); x = around(Q.pop(q).result().to(dev, non_blocking=True), True)
+            if a.twin: x = torch.cat([bands(augment(x)), bands(augment(x))]); i, j = i.repeat(2), j.repeat(2)
+            else: x = augment(x)
+            l = S.L[i]
             for g in opt.param_groups: g["lr"] = g["mul"] * a.lr * min(1, (step + 1) / 500) * (.5 + .5 * math.cos(math.pi * min(1, seen / views))) + 1e-6
             with torch.autocast("cuda", torch.float16): lg = net(x)[1]
             lp = merge(lg.float().log_softmax(-1).transpose(0, 1), S.bl[i][None]); per = F.ctc_loss(lp, S.Y[i], torch.full_like(l, lp.shape[0]), l, reduction="none", zero_infinity=True) / l
-            loss = (per * wt[j]).mean(); last[j] = per.detach(); opt.zero_grad(set_to_none=False); sc.scale(loss).backward(); sc.unscale_(opt); torch.nn.utils.clip_grad_norm_(ps, 2.); sc.step(opt); sc.update()
-            step += 1; seen += len(idx); tot += per.detach().mean(); m_ += 1
+            loss = (per * wt[j]).mean()
+            if a.twin: lq = torch.cat([lp[:, bs:], lp[:, :bs]], 1).detach(); kl = (lq.exp() * (lq - lp)).sum(-1).sum(0) / l; loss = loss + a.twin * (kl * wt[j]).mean()
+            last[j] = per.detach(); opt.zero_grad(set_to_none=False); sc.scale(loss).backward(); sc.unscale_(opt); torch.nn.utils.clip_grad_norm_(ps, 2.); sc.step(opt); sc.update()
+            step += 1; seen += len(x); tot += per.detach().mean(); m_ += 1
             if step % 4 == 0:
                 m = min(.99, step / (step + 40)); s = net.state_dict(); kf = [k for k in ema if s[k].is_floating_point()]; torch._foreach_lerp_([ema[k] for k in kf], [s[k].float() for k in kf], 1 - m)
             if step % 2000 == 0: print(f"step {step} pass {ep + 1} seen {seen / 1e6:.2f} M loss {tot.item() / m_:.4f} {time.time() - t0:.0f}s {(seen - s0) / (time.time() - t0):.0f} lines/s", flush=True)
@@ -112,4 +127,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "pack": packs(sys.argv[2:])
     else:
         p = argparse.ArgumentParser(); p.add_argument("what"); p.add_argument("name"); p.add_argument("--src", required=True); p.add_argument("--blindsrc", default="coru"); p.add_argument("--views", default="28e6"); p.add_argument("--init", default="v8_long.pt")
-        p.add_argument("--arch", default="far2"); p.add_argument("--bs", type=int, default=256); p.add_argument("--lr", type=float, default=1e-3); p.add_argument("--prune", type=float, default=.5); p.add_argument("--seed", type=int, default=10); main(p.parse_args())
+        p.add_argument("--arch", default="far2"); p.add_argument("--bs", type=int, default=256); p.add_argument("--lr", type=float, default=1e-3); p.add_argument("--prune", type=float, default=.5); p.add_argument("--seed", type=int, default=10); p.add_argument("--twin", type=float, default=0.); main(p.parse_args())

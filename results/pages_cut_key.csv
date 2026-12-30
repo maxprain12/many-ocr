@@ -1,4 +1,5 @@
 system,set,recall,precision,f1,ms_page_median
+many-ocr-18,sroie,90.77,86.65,88.66,163
 many-ocr-17,sroie,89.55,87.43,88.48,193
 many-ocr-16,sroie,88.95,88.17,88.56,312
 many-ocr-15,sroie,88.94,88.18,88.56,323
@@ -12,6 +13,7 @@ many-ocr-08,sroie,88.53,86.08,87.29,201
 PP-OCRv6 small,sroie,83.98,83.43,83.7,3235
 PP-OCRv6 tiny,sroie,74.08,76.83,75.43,618
 Tesseract 5,sroie,72.32,67.99,70.09,232
+many-ocr-18,cord,86.49,83.03,84.72,163
 many-ocr-17,cord,83.78,82.78,83.27,193
 many-ocr-16,cord,83.44,86.4,84.9,312
 many-ocr-15,cord,83.78,86.97,85.34,323

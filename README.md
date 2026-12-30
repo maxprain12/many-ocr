@@ -29,7 +29,9 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 **Más horas ayudan, con un tope.** Con 28 millones de líneas en lugar de 3,5, sube otros 1,4 ± 0,3 puntos en las mismas fotos. Desde los 12 millones ya no sube con claridad. También es una sola semilla (`long.py`).
 
-**Más fotos, de momento, no pasan el listón.** Con 6.024 fotos de recibos más, tickets portugueses y 400.000 líneas dibujadas sube 0,6 ± 0,3 a igual entrenamiento; pedíamos 3 errores típicos. Una semilla (`big.py`).
+**Más fotos no pasan el listón.** Con 6.024 fotos de recibos más, tickets portugueses y 400.000 líneas dibujadas, a igual entrenamiento, +0,6 ± 0,3 con una semilla y −0,2 ± 0,3 con otra; pedíamos 3 errores típicos (`big.py`, `whole.py`).
+
+**many-ocr-18: esas horas, en el examen.** El lector de 16 millones de líneas saca 92,7 de F1 en páginas de SROIE y 84,7 en CORD (PP-OCRv6 small: 88,1 y 84,6). En recibos estropeados gana a PP-OCRv6 small por 1,8 ± 0,4, donde la 16 perdía por 2,6. Todavía no está en el paquete (`exam18.py`, `worn18.py`).
 
 **En un país nuevo, también.** En 3.000 recortes de tickets turcos que nunca había visto, many-ocr-12 lee sin errores el 76,0 % y PP-OCRv6 small el 87,9 %. Casi la mitad de nuestros fallos son solo de signos, sobre todo la coma decimal leída como punto. Un lector que estudia tickets de ese país sube 12,4 ± 0,8 puntos ahí, pero en otras fotos solo 0,3 ± 0,2: no hay versión nueva (`turk.py`).
 
@@ -41,13 +43,14 @@ Python 3.10 o posterior, sin GPU, sin PyTorch y sin conexión al leer. Los model
 
 ![Acierto frente a latencia](docs/pareto.svg)
 
-## Dónde estamos (24-12-2026)
+## Dónde estamos (30-12-2026)
 
 Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
-| **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | **87,0 %** | 77,2 % | 85,2 % | 2,1 |
+| **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | 87,0 % | 77,2 % | 85,2 % | 2,1 |
+| **many-ocr-18, la 17 entrenada más horas** (3,76 M; sin descarga) | **91,6 %** | 83,5 % | **89,6 %** | 2,2 |
 | many-ocr-17, con un lector que ve la línea entera (3,76 M) | 87,6 % | 78,1 % | 85,0 % | 2,8 |
 | many-ocr-16, el jurado de páginas leyendo líneas sueltas (8,2 M) | sin recalcular | 78,0 % | 86,4 % | 4,8 |
 | many-ocr-14, la 12 mirando otra vez cada coma (3,44 M) | 86,9 % | 77,1 % | 85,2 % | 2,2 |
@@ -64,7 +67,7 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 | Tesseract 5 (spa+eng) | 66,0 % | 52,3 % | 73,0 % | 3,2 |
 | PP-OCRv6 tiny | 74,1 % | 60,5 % | 69,7 % | 5,1 |
 | PP-OCRv5 latin mobile | 85,0 % | 64,6 % | 86,0 % | 22,9 |
-| PP-OCRv6 small | 84,7 % | 66,4 % | **87,4 %** | 24,3 |
+| PP-OCRv6 small | 84,7 % | 66,4 % | 87,4 % | 24,3 |
 
 **Corrección del 29-12-2026.** Hasta ese día las notas de SROIE usaban unas etiquetas cortadas en la primera coma, que perjudicaban a los rivales. La columna de SROIE de las dos tablas y las gráficas ya están corregidas: many-ocr-12 empata con PP-OCRv6 small en páginas (+0,1 ± 0,3; antes decíamos +4,2). Las diferencias en SROIE que citan los textos de abajo son las antiguas. Nuestros lectores publicados aprendieron con esas etiquetas y a veces se paran en la coma. El detalle está en [docs/REGISTRO.md](docs/REGISTRO.md).
 
@@ -107,6 +110,7 @@ Un mando que regula cuánto pesa el resto del recibo tampoco ayuda: subirlo empe
 | detector propio + many-ocr-10 | 88,8 | 84,9 | 417 |
 | detector propio + many-ocr-09 | 88,2 | 82,6 | 208 |
 | detector propio + many-ocr-12 | 88,2 | 82,7 | **150** |
+| detector propio + many-ocr-18 (sin descarga) | 92,7 | 84,7 | 163 (la 12, ese mismo día: 177) |
 | detector propio + many-ocr-17 | 88,5 | 83,3 | 193 (la 12, ese mismo día: 173) |
 | detector propio + many-ocr-15 | 88,8 | 85,3 | 323 |
 | detector propio + many-ocr-14 | 88,2 | 83,2 | 158 |

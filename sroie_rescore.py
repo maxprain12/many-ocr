@@ -27,7 +27,7 @@ def table(old, new, V, base):
 
 def pages():
     K = keys("test"); F = full()["test"]; skip = set(J("results/sroie_test_in_train.json")); I = [i for i in range(len(K)) if i not in skip]; V = {}
-    names = {"results_team_exam.json": dict(team="many-ocr-10", solo="many-ocr-09"), "results_team11_exam.json": {"team+": "many-ocr-11"}, "results_q8_exam.json": dict(solo="many-ocr-12"), "results_16_exam.json": {"shk+": "many-ocr-16"}, "results_17_exam.json": dict(far17="many-ocr-17")}
+    names = {"results_team_exam.json": dict(team="many-ocr-10", solo="many-ocr-09"), "results_team11_exam.json": {"team+": "many-ocr-11"}, "results_q8_exam.json": dict(solo="many-ocr-12"), "results_16_exam.json": {"shk+": "many-ocr-16"}, "results_17_exam.json": dict(far17="many-ocr-17"), "results_18_exam.json": dict(long18="many-ocr-18")}
     for f, m in names.items():
         R = J(f)
         for i in I: assert R[i]["set"] == "sroie" and R[i]["words"] == " ".join(K[i]["words"]).split(), (f, i)

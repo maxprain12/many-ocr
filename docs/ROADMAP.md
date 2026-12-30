@@ -108,7 +108,11 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Corregir SROIE: las etiquetas estaban cortadas en la primera coma, al medir y al entrenar
 - [x] Lector pequeño sin textos de Wikipedia (`pd.py`): +0,20 ± 0,16 en WildReceipt, acierta lo mismo (en validación)
 - [ ] Lo mismo con el lector grande, el corrector, el detector y las etiquetas de CORU: sin decidir
-- [ ] Etiquetas completas contra cortadas, y más fotos con otra semilla, 16 millones de líneas (en marcha)
+- [x] Más fotos, segunda semilla: −0,22 ± 0,25 en WildReceipt (validación); se cierra
+- [x] Etiquetas completas de SROIE: −0,42 ± 0,22 en WildReceipt; se quedan por ser las correctas
+- [x] Examen del lector de 16 millones de líneas (many-ocr-18): SROIE 92,7, CORD 84,7 en páginas
+- [ ] Dos vistas de la misma línea que deben coincidir (`long.py --twin`, en marcha)
+- [ ] Preentreno sin etiquetas tipo JEPA, dos nacimientos con control (`jepa.py`, en marcha)
 - [ ] Limpiar acentos y comas en las etiquetas de los tickets portugueses
 
 ## Rivales
