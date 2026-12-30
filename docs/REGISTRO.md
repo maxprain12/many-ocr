@@ -2,6 +2,23 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · Una regla de giro que no pone recibos boca abajo
+
+Ayer vimos que el programa gira 180 grados algunos recibos que ya estaban derechos. Hemos probado 13 reglas nuevas (`turnrule.py`), con el criterio escrito antes, unas páginas para elegir y otras para comprobar. **La elegida cumple el criterio.** Aún no está en el paquete.
+
+La regla: si la página se lee mal, cada línea se compara **consigo misma boca abajo** y vota. Solo se le da la vuelta si votan al menos 3 líneas y lo pide el 60 %. Para un cuarto de vuelta, la página de lado tiene que dar el doble de texto. La de hoy compara la mediana de 8 líneas y se deja engañar por dos o tres malas.
+
+| 1.822 páginas derechas | La 18, hoy | La 18, nueva | Sin Wikipedia, hoy | Sin Wikipedia, nueva |
+|---|---|---|---|---|
+| Derechas que acaban giradas | 9 | 0 | 24 y 38 | 0 y 0 |
+| Giradas a mano que no se enderezan | 1,66 % | 0,53 % | 3,37 y 4,74 % | 0,42 y 0,53 % |
+
+- **En las páginas de comprobar**, con los cuatro modelos juntos: derechas giradas, de 1,24 a 0,25 %; giradas sin enderezar, de 2,67 a 0,75 %. Lo que quedaba en ese 0,25 % son tres fotos de WildReceipt que están tumbadas de verdad: las etiquetas no bastaban para saberlo y lo vimos mirándolas después. La tabla ya las quita.
+- **En palabras, a la 18 le cambia poco**: +0,03 ± 0,03 en CORD y +0,37 ± 0,26 en recibos estropeados. A las dos versiones sin Wikipedia les devuelve 1,20 y 1,56 puntos en CORD, y su diferencia con la 18 y su gemela baja de −1,69 a −0,37.
+- **En WildReceipt no mejora nada que se pueda distinguir**: la regla de hoy ya acertaba allí.
+
+**Límites.** CORD, srd y las fotos estropeadas ya nos habían enseñado el fallo; solo WildReceipt era nuevo para esto. Los giros son de cuartos de vuelta exactos, hechos por nosotros. Cuesta 12,8 lecturas de línea por página en vez de 10,1, y menos búsquedas de renglones (1,18 y 1,27); los milisegundos están sin medir, porque hay un entrenamiento en marcha.
+
 ## 30-12-2026 · El modo rápido entero sin Wikipedia: empata, menos en CORD
 
 Hemos rehecho desde cero el detector, los lectores, el corrector y las etiquetas de las fotos de CORU con los textos de dominio público (`stack.py`). Dos entrenamientos independientes por lado. **Cumple el criterio escrito antes de entrenar, pero salta la alarma en CORD.** No hay versión nueva y el examen no se ha abierto.

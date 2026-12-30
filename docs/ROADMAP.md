@@ -29,6 +29,7 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Difusión que parte de la primera lectura, tapada por orden de duda. No gana a su control
 - [x] Una segunda mirada que aprovecha lo que ya calculó la primera. Sola supera al grande; votando, no
 - [x] INT8 en los lectores: una cuarta parte menos de tiempo por página, mismo acierto (many-ocr-11). En el detector va más lento
+- [x] Regla de giro por votos: cada línea contra sí misma boca abajo. Ningún recibo derecho acaba girado en validación (9 con la de hoy); falta medir el tiempo y llevarla al paquete
 - [ ] Repetir con varias semillas
 
 ## Entrenamiento
