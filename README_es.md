@@ -18,7 +18,7 @@ import many_ocr
 print(many_ocr.read("ticket.jpg").text)
 ```
 
-Python 3.10 o posterior. Más opciones (JSON con posiciones, carpetas, coma decimal): [docs/uso.md](docs/uso.md).
+Python 3.10 o posterior. Más opciones (JSON con posiciones, carpetas, coma decimal): [docs/uso.md](docs/uso.md). Versiones empaquetadas: [Releases](https://github.com/maxprain12/many-ocr/releases).
 
 ## Resultados
 
