@@ -15,7 +15,7 @@ No hay versión nueva ni se ha abierto el examen.
 
 ## 31-12-2026 · La web entiende las facturas por los títulos de sus columnas
 
-Una factura real de prueba salía con el IVA, el descuento y la base dentro del nombre del artículo, y sin emisor ni cliente. Las letras estaban bien leídas: fallaban las reglas que les dan sentido.
+Una factura de prueba salía con el IVA, el descuento y la base dentro del nombre del artículo, y sin emisor ni cliente. Las letras estaban bien leídas: fallaban las reglas que les dan sentido.
 
 - **Ahora cada cifra va a su columna** si la tabla tiene cuatro títulos conocidos o más, y se separan emisor, cliente, número, base, impuesto y forma de pago (`web/twin.js`).
 - **Dos comprobaciones nuevas:** que cada línea dé su importe y que base más impuesto dé el total.
