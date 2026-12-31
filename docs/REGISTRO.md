@@ -2,6 +2,26 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · Elegir las líneas difíciles no gana a quitar la mitad a ciegas
+
+Habíamos visto que el entrenador tardaba en empezar a elegir las líneas difíciles, y que ese retraso dependía del azar. Lo hemos arreglado y hemos medido si importa (`choose.py`). Son cuatro entrenamientos con la receta de la 18, de 16 millones de líneas cada uno: dos eligen las difíciles desde la segunda pasada y dos quitan siempre la mitad a ciegas. El criterio estaba escrito antes de entrenar.
+
+| Validación, modo rápido entero | Elegir menos a ciegas, semilla 11 | Semilla 12 | Media |
+|---|---|---|---|
+| WildReceipt, 423 fotos (decide) | −0,01 ± 0,18 | +0,53 ± 0,18 | +0,26 ± 0,14 |
+| CORD, 800 páginas | +0,14 ± 0,21 | −0,19 ± 0,19 | −0,02 ± 0,15 |
+| SROIE, 60 páginas | −0,36 ± 0,24 | +0,25 ± 0,22 | −0,05 ± 0,19 |
+| srd, 193 fotos | +0,13 ± 0,16 | +0,06 ± 0,15 | +0,09 ± 0,11 |
+| Estropeados, 64 recibos | +0,25 ± 0,38 | +0,06 ± 0,27 | +0,15 ± 0,27 |
+
+- **No cumple.** Pedíamos 3 errores típicos en WildReceipt con cada semilla; una da cero y la otra se queda en 2,9.
+- **Arreglar aquel fallo apenas cuenta.** Con la regla arreglada o sin regla se llega a lo mismo, dentro de lo que esta prueba distingue.
+- **La regla arreglada se queda en `long.py`** como opción (`--choose seen`), porque hace lo que dice. La idea se cierra.
+
+Límites: los cuatro lectores nacen del mismo entrenamiento inicial, son dos semillas, y el error no incluye la suerte de cada entrenamiento. No hay versión nueva y el examen sigue cerrado.
+
+**En marcha:** un lector que estudia renglones de pocos píxeles (`tiny.py`). El 40 % de las líneas baja a entre 7 y 16 píxeles de alto y vuelve a 32. Son dos entrenamientos de 16 millones de líneas; el control son los dos «a ciegas» de esta prueba.
+
 ## 31-12-2026 · En fotos pequeñas falla el lector, no el detector
 
 Al encoger las fotos a 0,35×, nuestro detector encontraba 13,4 ± 1,6 puntos menos de texto que el de PP-OCRv6 small. Hemos probado dos arreglos, cada uno con su criterio escrito antes de mirar.
@@ -31,8 +51,6 @@ Cumple el criterio (+18,6 ± 2,1), pero **el criterio medía recuadros y no text
 **Lo que limita en fotos pequeñas es el lector** (`enlarge_text.py`, mirado después). A 0,35× encontramos más renglones que small y aun así leemos 8 puntos menos. El siguiente intento debería ir al lector, con renglones de pocos píxeles.
 
 Límites: son fotos grandes encogidas por nosotros, de un juego que también usamos para elegir lectores, y el error no incluye la suerte de cada entrenamiento. El paquete no cambia, no hay versión nueva y el examen sigue cerrado.
-
-**En marcha:** estudiar desde la segunda pasada las líneas que el lector falla, contra quitar la mitad a ciegas (`choose.py`). Son cuatro entrenamientos de 16 millones de líneas.
 
 ## 31-12-2026 · Portal de facturas en el navegador
 

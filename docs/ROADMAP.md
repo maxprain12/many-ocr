@@ -128,7 +128,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [ ] Página completa: LiteParse con OCRia-nano-1.5, con su propio detector
 - [x] Las pruebas del informe de PP-OCRv6 con nuestros recibos (`ppbench.py`): small va por delante en fotos variadas, nosotros en escaneados
 - [x] Detector que aguante fotos pequeñas: ampliar más la foto basta para encontrar los renglones, pero no se leen mejor (`sizes.py`, `enlarge.py`)
-- [ ] Lector que aguante renglones de pocos píxeles: con las fotos a 0,35×, 0,50× y 0,71× lee entre 8 y 10 puntos menos que PP-OCRv6 small
+- [x] Elegir las líneas difíciles desde la segunda pasada: empata con quitar la mitad a ciegas (`choose.py`)
+- [ ] Lector que aguante renglones de pocos píxeles (en marcha, `tiny.py`): con las fotos a 0,35×, 0,50× y 0,71× lee entre 8 y 10 puntos menos que PP-OCRv6 small
 - [ ] Modelos de visión y lenguaje abiertos: OCRia-1, LightOnOCR-3, PaddleOCR-VL, Chandra 2
 - [ ] Reducto (r-1 y r-1-mini)
 
