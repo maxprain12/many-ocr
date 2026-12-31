@@ -3,75 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>many-ocr: read a receipt in your browser</title>
-<meta name="description" content="Photo of a receipt in, text out. It runs inside your browser: the photo is never uploaded.">
-<meta property="og:title" content="many-ocr: read a receipt in your browser">
-<meta property="og:description" content="Photo of a receipt in, text out. The photo never leaves your device.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 3h18v26l-3-2-3 2-3-2-3 2-3-2-3 2z' fill='%23fff' stroke='%231f3a5f' stroke-width='2'/%3E%3Cpath d='M11 10h10M11 15h10M11 20h6' stroke='%23d3206f' stroke-width='2'/%3E%3C/svg%3E">
+<title>many-ocr by Many Agents: receipts and PDFs into data, in your browser</title>
+<meta name="description" content="Drop a receipt or a PDF and get its digital twin: text in place, tables, pictures, and Markdown ready for AI. It runs in your browser and nothing is uploaded.">
+<meta property="og:title" content="many-ocr: receipts and PDFs into data, in your browser">
+<meta property="og:description" content="The digital twin of a receipt: text in place, tables, pictures, and Markdown ready for AI. Nothing is uploaded.">
+<link rel="icon" href="brand/manys.svg">
+<link rel="preload" href="brand/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
-<header>
-  <p class="name">many-ocr</p>
-  <nav>
-    <a href="https://github.com/maxprain12/many-ocr" data-t="code">Code</a>
-    <button type="button" id="lang" lang="es">Español</button>
+<a class="skip" href="#desk" data-t="skip">Go to the reader</a>
+<header class="nav">
+  <a class="brand" href="https://manyagents.es/?ref=many-ocr"><img src="brand/manys.svg" alt="" width="30" height="28"><span>Many Agents</span></a>
+  <nav aria-label="many-ocr">
+    <a href="#desk" data-t="n1">Reader</a>
+    <a href="#out" data-t="n2">What you get</a>
+    <a href="#results" data-t="n3">Results</a>
+    <a href="#code" data-t="n4">In your code</a>
   </nav>
+  <div class="tools">
+    <a class="git" href="https://github.com/maxprain12/many-ocr">GitHub</a>
+    <button type="button" id="lang" class="round" aria-label="Español">ES</button>
+    <button type="button" id="theme" class="round" data-a="theme" aria-label="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
+  </div>
 </header>
 
 <main>
-  <section class="counter" aria-labelledby="title">
-    <h1 id="title" data-t="title">Read a receipt without uploading it</h1>
-    <p class="lead" data-t="lead">Choose a photo and get its text. The reading happens in this tab, on your own device.</p>
-
-    <div id="drop" class="drop">
-      <input id="file" type="file" accept="image/*">
-      <label for="file" class="main" data-t="choose">Choose a photo</label>
-      <p class="hint" data-t="hint">You can also drop it here or paste it.</p>
-      <p class="samples"><span data-t="or">No receipt at hand? Try</span>
-        <button type="button" data-sample="samples/cafe.jpg" data-t="s1">a café in Madrid</button> <span data-t="or2">or</span>
-        <button type="button" data-sample="samples/super.jpg" data-t="s2">an invented supermarket</button>
-      </p>
+  <section class="hero">
+    <h1><span data-t="h1a">Turn receipts into data.</span> <em data-t="h1b">Nothing leaves your browser.</em></h1>
+    <p data-t="lead">many-ocr reads a photo or a PDF and rebuilds it next to the original: text in its place, tables, pictures, and Markdown ready for AI.</p>
+    <div class="go">
+      <input id="file" type="file" accept="image/*,application/pdf,.pdf">
+      <label for="file" class="btn" data-t="choose">Choose a photo or PDF</label>
+      <a class="btn quiet" href="#code" data-t="use">Use it in Python</a>
     </div>
-
-    <p id="state" role="status" aria-live="polite"></p>
-    <div id="bar" hidden><i></i></div>
-    <figure id="photo" hidden><img id="img" alt=""><svg id="over" aria-hidden="true"></svg></figure>
   </section>
 
-  <section class="roll" aria-labelledby="papertitle">
-    <h2 id="papertitle" class="sr" data-t="papertitle">What it read</h2>
-    <div id="paper" class="paper empty">
-      <ol id="lines"></ol>
-      <p id="none" data-t="none">The text will come out here.</p>
-    </div>
-    <div id="after" hidden>
-      <p id="facts"></p>
-      <p id="doubt" hidden data-t="doubt">The lines marked in pink are the ones it is least sure of.</p>
-      <div class="actions">
-        <button type="button" id="copy" data-t="copy">Copy text</button>
-        <button type="button" id="json" data-t="json">Download JSON</button>
-        <a id="report" target="_blank" rel="noopener" data-t="report">Tell us how it did</a>
+  <section id="desk" class="desk" aria-label="many-ocr">
+    <div class="bar-top">
+      <p id="name" class="file"></p>
+      <p id="state" role="status" aria-live="polite"></p>
+      <div class="try"><span data-t="try">Try with</span>
+        <button type="button" data-sample="cafe" data-t="s1">Café in Madrid</button>
+        <button type="button" data-sample="super" data-t="s2">Supermarket</button>
+        <button type="button" data-sample="invoice" data-t="s3">PDF invoice</button>
       </div>
-      <p class="hint" data-t="reporthint">The message opens on GitHub, which is public. Leave out names, card numbers and anything private.</p>
+    </div>
+    <div id="progress" hidden><i></i></div>
+    <div class="panes">
+      <div class="pane left" id="left">
+        <div class="pager" id="pager" hidden><button type="button" id="prev" class="round" data-a="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span id="where"></span><button type="button" id="next" class="round" data-a="next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+        <figure id="photo"><img id="img" alt=""><svg id="over" aria-hidden="true"></svg></figure>
+      </div>
+      <div class="pane right">
+        <div class="tabs" role="tablist" data-a="tabs" aria-label="Output">
+          <button type="button" role="tab" id="t-twin" aria-controls="v-twin" aria-selected="true" data-t="tab1">Digital twin</button>
+          <button type="button" role="tab" id="t-doc" aria-controls="v-doc" aria-selected="false" tabindex="-1" data-t="tab2">Data</button>
+          <button type="button" role="tab" id="t-md" aria-controls="v-md" aria-selected="false" tabindex="-1">Markdown</button>
+          <button type="button" role="tab" id="t-json" aria-controls="v-json" aria-selected="false" tabindex="-1">JSON</button>
+        </div>
+        <div class="views">
+          <div role="tabpanel" id="v-twin" aria-labelledby="t-twin"></div>
+          <div role="tabpanel" id="v-doc" aria-labelledby="t-doc" hidden></div>
+          <div role="tabpanel" id="v-md" aria-labelledby="t-md" hidden><pre tabindex="0"></pre></div>
+          <div role="tabpanel" id="v-json" aria-labelledby="t-json" hidden><pre tabindex="0"></pre></div>
+        </div>
+        <div class="take" id="take" hidden>
+          <button type="button" id="copy" data-t="copy">Copy</button>
+          <button type="button" id="save" data-t="save">Download</button>
+          <button type="button" id="zip" data-t="zip">Everything (.zip)</button>
+        </div>
+      </div>
+    </div>
+    <div id="dropped" aria-hidden="true"><span data-t="drop">Drop it here</span></div>
+  </section>
+  <p class="under"><span id="facts"></span> <a id="report" target="_blank" rel="noopener" data-t="report" hidden>Tell us what it got wrong</a></p>
+
+  <section id="out" class="out">
+    <h2><span data-t="o0a">One reading,</span> <em data-t="o0b">four ways to use it.</em></h2>
+    <div class="feature lime">
+      <div><h3 data-t="o1">The twin keeps the layout</h3><p data-t="o1p">Every line goes back to where it was printed, straightened and sharp. Touch a line on either side and it lights up on the other, so you can check a figure at a glance.</p></div>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 420 210"><g transform="rotate(-7 105 105)"><rect x="48" y="16" width="118" height="180" rx="3" class="p"/><path class="ink" d="M78 40h58M66 60h82M66 84h46M130 84h20M66 102h54M130 102h20M66 120h38M130 120h20M66 150h30M122 150h28"/><rect x="61" y="93" width="94" height="17" rx="3" class="hit"/></g><path class="arrow" d="M196 105h32m-8-8 8 8-8 8"/><rect x="258" y="12" width="118" height="186" rx="3" class="p"/><path class="ink" d="M288 36h58M276 58h82M276 84h46M340 84h20M276 102h54M340 102h20M276 120h38M340 120h20M276 150h30M332 150h28"/><rect x="271" y="93" width="94" height="17" rx="3" class="hit"/></svg></div>
+    </div>
+    <div class="feature paper">
+      <div><h3 data-t="o2">Tables come back as tables</h3><p data-t="o2p">Items get their quantity, price and amount, even when the receipt spreads them over two lines. Then the sums are redone: when they match the total, it is a strong sign that the figures were read well.</p></div>
+      <div class="art" aria-hidden="true"><table class="mini"><tr><th data-t="q">Qty</th><th data-t="i">Item</th><th data-t="p">Price</th><th data-t="a">Amount</th></tr><tr><td>1</td><td>Café con leche</td><td>1,90</td><td>1,90</td></tr><tr><td>1</td><td>Café con leche</td><td>1,90</td><td>1,90</td></tr><tr><td>2</td><td>Barrita tomate</td><td>2,30</td><td>4,60</td></tr><tr class="sum"><td></td><td>Total</td><td></td><td>8,40</td></tr></table></div>
+    </div>
+    <div class="feature paper">
+      <div><h3 data-t="o3">Pictures are cut out</h3><p data-t="o3p">Logos, stamps and codes are saved as images. If there is a QR code, its content is read too.</p></div>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 420 190"><rect x="60" y="25" width="140" height="140" rx="12" class="p"/><path class="solid" fill-rule="evenodd" d="M82 47h36v36H82zm8 8v20h20V55zM142 47h36v36h-36zm8 8v20h20V55zM82 107h36v36H82zm8 8v20h20v-20zM126 47h8v18h-8zM126 73h8v18h-8zM98 91h20v8H98zM126 99h18v8h-18zM152 91h8v16h-8zM168 91h10v8h-10zM126 115h8v28h-8zM142 115h18v8h-18zM168 107h10v18h-10zM142 131h10v12h-10zM160 133h18v10h-18z"/><path class="arrow" d="M222 95h28m-8-8 8 8-8 8"/><path class="ink" d="M274 62h92M274 84h64M274 106h80M274 128h44"/></svg></div>
+    </div>
+    <div class="feature lime">
+      <div><h3 data-t="o4">Markdown an assistant understands</h3><p data-t="o4p">Shop, date, tax number and total go on top, then the text and tables in order. The lines it was unsure of are listed, so the assistant knows what to double-check.</p></div>
+      <div class="art" aria-hidden="true"><pre class="mini">---
+merchant: "CAFE &amp; TE"
+date: "2011-10-09"
+total: 8.4
+checks_passed: [items_add_up]
+---
+| Qty | Item           | Amount |
+|----:|----------------|-------:|
+|   1 | CAFE CON LECHE |   1.90 |</pre></div>
+    </div>
+  </section>
+
+  <section id="results" class="results">
+    <h2><span data-t="r0a">Measured on real receipts,</span> <em data-t="r0b">including where it loses.</em></h2>
+    <div class="two">
+      <div>
+        <h3 data-t="r1">Reading</h3>
+        <div class="scroll"><table>
+          <thead><tr><th data-t="rw">Words read right (F1)</th><th>many-ocr</th><th>PP-OCRv6 small</th><th>Tesseract 5</th></tr></thead>
+          <tbody>
+            <tr><td data-t="ra">Scanned receipts</td><td><b>92.7</b></td><td>88.1</td><td>74.2</td></tr>
+            <tr><td data-t="rb">Receipt photos (CORD)</td><td>84.7</td><td>84.6</td><td>45.7</td></tr>
+            <tr><td data-t="rc">Field photos</td><td>89.6</td><td><b>90.1</b></td><td>66.2</td></tr>
+            <tr><td data-t="rd">Seconds per page, Python, one core</td><td><b>0.16</b></td><td>3.2</td><td>0.23</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3 data-t="r2">Structure</h3>
+        <div class="scroll"><table>
+          <thead><tr><th data-t="r2h">Found and right</th><th data-t="r2n">Receipts not used to write the rules</th></tr></thead>
+          <tbody>
+            <tr><td data-t="r2a">Total</td><td>69 / 78</td></tr>
+            <tr><td data-t="r2b">Date</td><td>29 / 30</td></tr>
+            <tr><td data-t="r2c">Issuer</td><td>27 / 30</td></tr>
+            <tr><td data-t="r2d">Items with their price</td><td>105 / 125</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <p class="note"><span data-t="rn">Small or distant photos are its weak point, and it is built for printed receipts: expect less on long documents, and nothing on handwriting. In the browser it takes about a second per receipt on a desktop computer. Always check the amounts.</span> <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/resultados.md" data-t="rl">All the results</a></p>
+  </section>
+
+  <section id="code" class="code">
+    <h2><span data-t="c0a">The same reader,</span> <em data-t="c0b">in your own program.</em></h2>
+    <div class="two">
+      <pre tabindex="0"><code>pip install "git+https://github.com/maxprain12/many-ocr"
+many-ocr ticket.jpg</code></pre>
+      <p data-t="cp">The Python package reads photos on one processor core, without a graphics card or a connection. It is 20 MB and free to use (MIT). The twin, tables and Markdown are only on this page for now; their code is open in the same repository.</p>
     </div>
   </section>
 </main>
 
 <footer>
-  <div>
-    <h2 data-t="f1">What to expect</h2>
-    <p data-t="f1p">It is built for printed receipts, not for other documents or handwriting. Small or distant photos are its weakest point. Always check the amounts.</p>
+  <div class="foot">
+    <a class="brand" href="https://manyagents.es/?ref=many-ocr"><img src="brand/manys.svg" alt="" width="30" height="28"><span>Many Agents</span></a>
+    <p data-t="fp">many-ocr is an open project by Many Agents. Your files are read in this tab and are never sent anywhere; the first visit downloads the reader, about 13 MB.</p>
   </div>
-  <div>
-    <h2 data-t="f2">Your photo stays here</h2>
-    <p data-t="f2p">The first visit downloads the reader (about 13 MB). After that you can go offline and it still reads while this tab is open.</p>
-  </div>
-  <div>
-    <h2 data-t="f3">What is running</h2>
-    <p><span data-t="f3p">many-ocr-18, the same model as the Python package, on one core through</span> <a href="https://onnxruntime.ai/docs/tutorials/web/">ONNX Runtime Web</a> (MIT). <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/resultados.md" data-t="f3l">Results against other readers</a></p>
-  </div>
-  <p class="credits"><span data-t="credits">Sample photos:</span> <a href="https://commons.wikimedia.org/wiki/File:-sablazosmadrid_%27Caf%C3%A9_%26_Te%27--_%22en_fin_de_semana_cobramos_el_desayuno_por_separado%22_-haztefan_pero_no_vayas_%286225790880%29.jpg">Stéphane M. Grueso</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://huggingface.co/datasets/Sr-Carlos/tickets-de-la-compra">Sr-Carlos/tickets-de-la-compra</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
+  <p class="credits"><span data-t="credits">Sample photos:</span> <a href="https://commons.wikimedia.org/wiki/File:-sablazosmadrid_%27Caf%C3%A9_%26_Te%27--_%22en_fin_de_semana_cobramos_el_desayuno_por_separado%22_-haztefan_pero_no_vayas_%286225790880%29.jpg">Stéphane M. Grueso</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://huggingface.co/datasets/Sr-Carlos/tickets-de-la-compra">Sr-Carlos/tickets-de-la-compra</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. <span data-t="credits2">The PDF invoice is invented. Built with</span> <a href="https://onnxruntime.ai/docs/tutorials/web/">ONNX Runtime Web</a> (MIT), <a href="https://mozilla.github.io/pdf.js/">PDF.js</a>, <a href="https://github.com/cozmo/jsQR">jsQR</a> (Apache 2.0), <a href="https://rsms.me/inter/">Inter</a> (OFL).</p>
 </footer>
 <noscript>This page needs JavaScript: the reader runs inside your browser.</noscript>
 <script type="module" src="app.js"></script>
