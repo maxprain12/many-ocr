@@ -164,6 +164,8 @@ pre.mini { width: 100%; background: #1b1b1d; color: #ececec; border-radius: 12px
 .results h3 { margin-bottom: 10px; }
 .results td:not(:first-child), .results th:not(:first-child) { text-align: right; }
 .results b { font-weight: 650; }
+.versus { margin-top: clamp(44px, 6vw, 72px); }
+.versus > p:not(.note) { max-width: 66ch; color: var(--mute); margin-bottom: 18px; }
 .note { margin-top: 24px; max-width: 78ch; color: var(--mute); }
 .code .two { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
 .code pre { background: #1b1b1d; color: #ececec; border-radius: 16px; padding: 26px; font: 400 14.5px/1.8 var(--mono); overflow-x: auto; border: 1px solid var(--line); }

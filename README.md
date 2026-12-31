@@ -33,7 +33,9 @@ Whole pages, exact words (F1), one core of an i7-12700. Rivals run with their fa
 | 193 field photographs | 89.6 | **90.1** | 66.2 |
 | Median time per exam page | **0.16 s** | 3.2 s | 0.23 s |
 
-**Where it loses.** On varied receipt photographs (WildReceipt) PP-OCRv6 small finds the text better (Hmean 74.1 against 72.0) and reads it better (84.6 % against 80.5 %); small pictures are our weakest point. On cropped lines of CORD, OCRia-nano-1.5 is ahead (85.8 % against 83.5 %). many-ocr has studied receipts of the same kind as SROIE, never CORD. It is built for receipts: do not expect the same on other documents, and check the amounts. All tables, and how to read them: [docs/resultados.md](docs/resultados.md).
+**Where it loses.** On varied receipt photographs (WildReceipt) PP-OCRv6 small finds the text better (Hmean 74.1 against 72.0) and reads it better (84.6 % against 80.5 %); small pictures are our weakest point. It also reads amounts better on CORD validation (F1 86.7 against 84.1). On cropped lines of CORD, OCRia-nano-1.5 is ahead (85.8 % against 83.5 %). many-ocr has studied receipts of the same kind as SROIE, never CORD. It is built for receipts: do not expect the same on other documents, and check the amounts. All tables, and how to read them: [docs/resultados.md](docs/resultados.md).
+
+**Against a vision-language model.** PaddleOCR-VL-1.6, an open model of about a billion parameters, is 3.25 ± 1.09 points behind on the mean of three validation sets, and takes 66 s a page on one core against 0.13 s (9 pages). Much of that distance comes from pages where it repeats text without stopping; without them it ties on 800 pages of CORD. Tables and limits: [docs/modelo-grande.md](docs/modelo-grande.md) (in Spanish).
 
 ## Models
 

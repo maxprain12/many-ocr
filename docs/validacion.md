@@ -54,7 +54,7 @@ Son páginas limpias y fáciles: dicen que no corrige lo que ve, no que lea bien
 
 En el informe de PP-OCRv6, el modelo small (5,2 M de parámetros en el lector) acierta el 81,3 % de las líneas; Qwen3-VL-235B, el 74,9 %, Gemini 3.1 Pro, el 71,4 % y GPT-5.5, el 64,2 %. En inglés manuscrito es al revés: Qwen, 73,2 % y small, 61,1 %. Es su propia prueba y sus fotos no son públicas.
 
-**many-ocr todavía no se ha comparado con ninguno.** Que small les gane allí no demuestra que nosotros les ganemos en recibos.
+**many-ocr no se ha comparado con ninguno de esos.** Que small les gane allí no demuestra que nosotros les ganemos en recibos. Con un modelo abierto mucho más pequeño, PaddleOCR-VL-1.6, sí: está en [modelo-grande.md](modelo-grande.md).
 
 ## Límites
 

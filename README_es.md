@@ -33,7 +33,9 @@ Páginas enteras, palabras exactas (F1), un núcleo de un i7-12700. Los rivales 
 | 193 fotos de campo | 89,6 | **90,1** | 66,2 |
 | Tiempo mediano por página del examen | **0,16 s** | 3,2 s | 0,23 s |
 
-**Dónde pierde.** En fotos variadas de recibos (WildReceipt) PP-OCRv6 small encuentra mejor el texto (Hmean 74,1 frente a 72,0) y lo lee mejor (84,6 % frente a 80,5 %); las fotos pequeñas son nuestro punto más débil. En líneas recortadas de CORD va por delante OCRia-nano-1.5 (85,8 % frente a 83,5 %). many-ocr ha estudiado recibos del mismo tipo que los de SROIE, y nunca CORD. Está hecho para recibos: no esperes lo mismo en otros documentos, y revisa los importes. Todas las tablas y cómo leerlas: [docs/resultados.md](docs/resultados.md).
+**Dónde pierde.** En fotos variadas de recibos (WildReceipt) PP-OCRv6 small encuentra mejor el texto (Hmean 74,1 frente a 72,0) y lo lee mejor (84,6 % frente a 80,5 %); las fotos pequeñas son nuestro punto más débil. También acierta más importes en CORD (validación, F1 86,7 frente a 84,1). En líneas recortadas de CORD va por delante OCRia-nano-1.5 (85,8 % frente a 83,5 %). many-ocr ha estudiado recibos del mismo tipo que los de SROIE, y nunca CORD. Está hecho para recibos: no esperes lo mismo en otros documentos, y revisa los importes. Todas las tablas y cómo leerlas: [docs/resultados.md](docs/resultados.md).
+
+**Frente a un modelo de visión y lenguaje.** PaddleOCR-VL-1.6, un modelo abierto de unos mil millones de parámetros, queda 3,25 ± 1,09 puntos por detrás en la media de tres juegos de validación y tarda 66 s por página en un núcleo, frente a 0,13 s (9 páginas). Buena parte de esa distancia son páginas en las que repite texto sin parar; sin ellas empata en 800 páginas de CORD. Tablas y límites: [docs/modelo-grande.md](docs/modelo-grande.md).
 
 ## Modelos
 

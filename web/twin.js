@@ -118,10 +118,49 @@ function items(R) {
   return I;
 }
 
+// ---------------------------------------------------------------- invoices: the titles of the columns say what each figure is
+const TITLES = [["qty", /^(cant(?:idad)?|qty|quantity|uds?|unid(?:ades)?|units)\b\.?/], ["ref", /^(ref(?:erencia)?|cod(?:igo)?|code|sku)\b\.?/], ["name", /^(descripcion|description|concepto|articulo|producto|detalle|item)s?\b/], ["tax", /^(?:%\s*)?(?:i\.?v\.?a|igic|vat|gst|tax)\b\.?(?:\s*%)?/], ["off", /^(?:%\s*)?(?:dto|dcto|descuento|discount|disc|desc)\b\.?(?:\s*%)?/],
+  ["unit", /^(?:p(?:recio|\.)?\s*(?:unit(?:ario)?|ud|u)\b\.?|precio|unit price|price|pvp)/], ["base", /^(base(?: imponible)?|neto|net)\b/], ["amount", /^(importe|total|amount|subtotal)\b/]];
+const part = (c, a, b) => { const k = (c.x1 - c.x0) / Math.max(1, c.text.length); return { ...c, text: c.text.slice(a, b).trim(), x0: c.x0 + k * a, x1: c.x0 + k * b }; };
+function titles(H) {
+  const T = []; for (const c of H.cells) for (let s = bare(c.text), at = 0; at < s.length;) { const rest = s.slice(at), gap = rest.match(/^\s+/); if (gap) { at += gap[0].length; continue; } const f = TITLES.map(([key, re]) => [key, rest.match(re)]).find(x => x[1]), n = f ? f[1][0].length : rest.match(/^\S+/)[0].length; if (f) T.push({ key: f[0], ...part(c, at, at + n) }); at += n; }
+  if (!T.some(t => t.key === "name")) { const t = T.find(t => t.key === "off" && /^desc/i.test(t.text)); if (t) t.key = "name"; } const A = T.filter(t => t.key === "amount"); A.slice(0, -1).forEach(t => { t.key = "base"; });
+  return new Set(T.map(t => t.key)).size === T.length ? T : [];
+}
+const val = s => { const m = money(s); return m ? m.value : /^-?\d+[.,]\d+$/.test(s.trim()) ? +s.trim().replace(",", ".") : null; }, rate = s => { const m = String(s || "").match(/(\d+(?:[.,]\d+)?)/); return m ? +m[1].replace(",", ".") : null; };
+/** The rows under four titles or more, each figure in the column it stands in. null when the titles do not explain the rows: then the rules for receipts decide */
+function ruled(H, Z, mh) {
+  const T = titles(H), K = T.map(t => t.key), N = T[K.indexOf("name")], q = T[K.indexOf("qty")]; if (T.length < 4 || !N || !K.includes("amount")) return null; const out = [];
+  for (const r of Z) {
+    const o = T.map(() => ""), C = r.cells.flatMap(c => { const m = q && q.x0 < N.x0 && c.x0 < N.x0 - .5 * mh && c.text.match(/^(\d{1,4}(?:[.,]\d{1,3})?)\s+(?=.*\p{L}{2})/u); return m ? [part(c, 0, m[1].length), part(c, m[0].length, c.text.length)] : [c]; });
+    for (const c of C) {
+      const wordy = /\p{L}{2}/u.test(c.text) && !money(c.text), far = t => Math.max(0, t.x0 - c.x1, c.x0 - t.x1) + Math.abs(t.x1 - c.x1) * .05, S = T.map((t, i) => [t, i]).filter(([t]) => wordy ? t.key === "name" || t.key === "ref" : t.key !== "name" && (!/%/.test(c.text) || t.key === "tax" || t.key === "off"));
+      if (!S.length) return null; const i = S.reduce((a, b) => (wordy ? Math.abs(b[0].x0 - c.x0) < Math.abs(a[0].x0 - c.x0) : far(b[0]) < far(a[0])) ? b : a)[1]; if (o[i] && !wordy) return null; o[i] = o[i] ? o[i] + " " + c.text : c.text;
+    }
+    const n = K.indexOf("name"), p = out[out.length - 1]; if (p && o.every((s, i) => i === n || !s)) { p.o[n] = (p.o[n] + " " + o[n]).trim(); p.rows.push(r); } else out.push({ o, rows: [r], full: !!o[n] && !!money(o[K.indexOf("amount")]) });
+  }
+  const at = (o, k) => K.includes(k) ? o[K.indexOf(k)] : ""; if (!out.length || out.filter(x => x.full).length < .7 * out.length) return null;                                   // name on one line and figures on the next: a receipt
+  return { heads: T.map(t => t.text), rows: out.map(x => x.o), from: out.map(x => x.rows), items: out.map(({ o, rows }) => ({ name: at(o, "name"), ref: at(o, "ref") || null, qty: val(at(o, "qty")), unit: val(at(o, "unit")), base: val(at(o, "base")), tax: rate(at(o, "tax")), off: rate(at(o, "off")), amount: val(at(o, "amount")), shown: at(o, "amount"), rows })) };
+}
+/** Quantity by price, less the discount, plus the tax: does each line give the amount printed on it? */
+function lineCheck(I) {
+  let n = 0, good = 0, cash = 0; const eq = (a, b) => Math.abs(a - b) < .0151;
+  for (const i of I) { if (i.qty === null || i.unit === null || i.amount === null || i.base === null && i.tax === null && i.off === null) continue; n++; const g = i.qty * i.unit, up = 1 + (i.tax || 0) / 100, net = +(g * (1 - (i.off || 0) / 100)).toFixed(2), b = i.base ?? net; if (eq(net, b) && (eq(b * up, i.amount) || eq(b, i.amount))) good++; else if (i.off && (eq((g - i.off) * up, i.amount) || eq(g - i.off, i.amount))) cash++; }
+  return n ? { check: "lines_add_up", ok: good === n, found: good, expected: n, ...(cash && cash === n - good ? { hint: "discount_is_money" } : {}) } : null;
+}
+const BUYER = /^(cliente|destinatario|datos del cliente|facturar a|facturado a|bill(?:ed)? to|customer|sold to|comprador)\b/, TAXNO = /(?:\b(?:n\.?i\.?f|c\.?i\.?f|n\.?i\.?e|vat|tax id)\b\.?(?:\s*\/\s*(?:cif|nif|nie|dni))?)\s*(?:no|n[ºo.]*)?\s*[.:]\s*([A-Z0-9][A-Z0-9.\-]{4,})/i;
+const taxNo = s => { const n = nif(s); if (n) return n; const m = s.match(TAXNO); return m && /\d/.test(m[1]) ? m[1].replace(/[.\-]+$/, "") : null; };
+/** The lines above and below one that belong to the same address: close, and under each other */
+function around(c0, C, mh, up) {
+  const G = [c0]; for (const d of up ? [1, -1] : [1]) { let y = c0.y; for (const c of C.filter(c => c !== c0 && (c.y - c0.y) * d > 0).sort((a, b) => (a.y - b.y) * d)) { if (Math.abs(c.y - y) > 2.6 * mh) break; const x0 = Math.min(...G.map(g => g.x0)), x1 = Math.max(...G.map(g => g.x1)); if (c.x0 > x1 || c.x1 < x0) continue; if (/^(factura|invoice|ticket|recibo|fecha|date|n[ºo.]* ?factura)\b/.test(bare(c.text)) || BUYER.test(bare(c.text))) break; G.push(c); y = c.y; } }
+  return G.sort((a, b) => a.y - b.y || a.x0 - b.x0);
+}
+
 // ---------------------------------------------------------------- the document
 export function twin(page) {
   const { w, h, tilt, cells, M: matrix } = level(page), good = cells.filter(c => !c.out), mh = med(good.map(c => c.h)) || 1, by = new Map(); for (const c of good) { if (!by.has(c.row)) by.set(c.row, []); by.get(c.row).push(...split(c)); }
-  const R = [...by.values()].map(C => { C.sort((a, b) => a.x0 - b.x0); return { cells: C, y: med(C.map(c => c.y)), h: med(C.map(c => c.h)) }; }).sort((a, b) => a.y - b.y); for (const r of R) { r.t = bare(text(r)); r.am = r.cells.map(strong).filter(Boolean); r.last = r.am.length ? r.am[r.am.length - 1] : null; }
+  const R = [...by.values()].map(C => { C.sort((a, b) => a.x0 - b.x0); return { cells: C, y: med(C.map(c => c.y)), h: med(C.map(c => c.h)) }; }).sort((a, b) => a.y - b.y); R.forEach((r, i) => { const k = r.cells.findIndex(c => /^total a$/i.test(c.text.trim())), q = R[i + 1]; if (k >= 0 && q && q.cells.length === 1 && /^pagar:?$/i.test(q.cells[0].text.trim()) && q.y - r.y < 2.6 * mh) { r.cells.splice(k + 1, 0, q.cells[0]); R.splice(i + 1, 1); } });
+  for (const r of R) { r.t = bare(text(r)); r.am = r.cells.map(strong).filter(Boolean); r.last = r.am.length ? r.am[r.am.length - 1] : null; }
   const F = {}, set = (k, value, C) => { F[k] ??= { value, text: C.map(c => c.text).join(" "), lines: [...new Set(C.map(c => c.i))], confidence: +confOf(C).toFixed(3) }; };
 
   // totals: the row that says so, its amount on the right or alone on a neighbouring row
@@ -132,29 +171,41 @@ export function twin(page) {
   const put = (k, f) => { if (f) set(k, f.a[0].value, [...f.r.cells.filter(c => !strong(c) || c === f.a[1]), ...(f.r.cells.includes(f.a[1]) ? [] : [f.a[1]])]); };
   const S = find(W.sub), X = find(W.tax, /(incl|excl|total|reg|\bid\b|\bno\b|summary|invoice|amount|base)/), C$ = find(W.cash), G = find(W.change);
 
+  // who it is for: the lines under "Cliente". What is there is not of who sends it
+  const above = R.findIndex(r => r.cells.length > 1 && !/\d/.test(r.t) && (r.t.match(W.head) || []).length > 2), Q = (above < 0 ? R : R.slice(0, above)).flatMap(r => r.cells), B0 = Q.find(c => BUYER.test(bare(c.text)) && c.text.length < 60), buyer = B0 ? around(B0, Q, mh, false) : [], own = r => ({ ...r, cells: r.cells.filter(c => !buyer.includes(c)) }), Ro = R.map(own);
+  if (buyer.length > 1) { const inline = B0.text.match(/^[^:]{4,30}:\s*(.*\p{L}{3}.*)$/u), n = inline ? B0 : buyer.slice(1).find(c => /\p{L}{3}/u.test(c.text) && !taxNo(c.text)); if (n) set("customer", inline ? inline[1] : n.text, [n]); const k = buyer.find(c => taxNo(c.text)); if (k) set("customer_tax_id", taxNo(k.text), [k]); }
+  else buyer.length = 0;
+
   // dates, numbers and who it is from
   for (const r of R) { const d = date(text(r)); if (d) { set("date", d, r.cells); break; } }
   const D = R.findIndex(r => date(text(r))); for (const i of [D, D + 1, D - 1, ...R.keys()]) { const r = R[i], m = r && time(text(r).replace(/\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}/, " ")); if (m && (Math.abs(i - D) < 2 || /hora|time|jam|\d:\d\d/.test(r.t))) { set("time", `${m[1].padStart(2, "0")}:${m[2]}`, r.cells); break; } }
-  for (const r of R) { const n = nif(text(r)); if (n) { set("tax_id", n, r.cells); break; } }
-  if (!F.tax_id) for (const r of R) { const m = text(r).match(/(?:GST|VAT|TAX|NPWP|SST|NIF|CIF)[^\d]{0,22}([A-Z]?[\d][\d.\-]{7,20}[A-Z]?)/i); if (m) { set("tax_id", m[1], r.cells); break; } }
+  for (const r of Ro) { const n = nif(text(r)); if (n) { set("tax_id", n, r.cells); break; } }
+  if (!F.tax_id) for (const r of Ro) { const m = text(r).match(/(?:GST|VAT|TAX|NPWP|SST|NIF|CIF)[^\d]{0,22}([A-Z]?[\d][\d.\-]{7,20}[A-Z]?)/i); if (m) { set("tax_id", m[1], r.cells); break; } }
+  if (!F.tax_id && buyer.length) for (const r of Ro) { const c = r.cells.find(c => taxNo(c.text)); if (c) { set("tax_id", taxNo(c.text), [c]); break; } }
+  for (const r of R) { const m = text(r).match(/(?:\bn[.ºo°]*\s*(?:de\s*)?factura|\bfactura\s*n[.ºo°]+|\binvoice\s*(?:no|number|#))\s*[.:#]*\s*([A-Z]{0,4}[-/]?\d[\dA-Z]*(?:\s?[-/]\s?[\dA-Z]+)*)(?![\w])/i); if (m && !date(m[1])) { set("number", m[1].replace(/\s/g, ""), r.cells.filter(c => /factura|invoice|\d/i.test(c.text))); break; } }
   for (const r of R) { const m = text(r).match(/(?:factura|invoice|ticket|inv|bill|receipt|recibo|doc(?:ument)?|n[.ºo]* ?(?:ticket|factura))\s*(?:simplificada)?\s*(?:no|num|n|nº|#)?\s*[.:#º]*\s*[:#]?\s*([A-Z]{0,4}[-/]?\d[\dA-Z/-]{3,})\b/i); if (m && !date(m[1])) { set("number", m[1], r.cells); break; } }
   const first = R.findIndex(r => date(text(r)) || r.last || nif(text(r)) || /\b(tel|cif|nif|fax|ticket|factura|invoice|receipt)\b/.test(r.t)), top = R.slice(0, Math.max(1, Math.min(first < 0 ? 6 : first + 1, 6))); let M = null;
   top.forEach((r, i) => { const t = text(r), L = (t.match(/\p{L}/gu) || []).length, s = (L / Math.max(t.replace(/\s/g, "").length, 1)) * 2 + Math.min(r.h / mh, 2.5) + (/\b(s\.? ?[la]\.?u?|sdn|bhd|ltd|gmbh|inc|enterprise|trading|restor\w*|cafe|super\w*|s\/b)(?![\w])/.test(r.t) ? 1.6 : 0) - i * .45 - (/(calle|avda|c\/|jalan|\bjln\b|street|plaza|tel|www|gracias|welcome|bienvenid|factura|invoice|receipt|ticket|copia|date|fecha|cashier|table|mesa|taman|cash sale|cash bill)/.test(r.t) ? 3 : 0) + confOf(r.cells) * 1.5; if (L > 2 && (!M || s > M.s)) M = { s, r }; });
   if (M && M.s > 2.2) { const i = R.indexOf(M.r), up = i > 0 && /^(\(|sdn|bhd|s\.?l|s\.?a\b)/i.test(text(M.r)) ? R[i - 1] : null; set("merchant", ((up ? text(up) + " " : "") + text(M.r)).replace(/\s*\((?=[^)]*\d)[^)]*\)?\s*$/, "").trim(), [...(up ? up.cells : []), ...M.r.cells]); }
 
+  if (buyer.length && (!F.merchant || buyer.some(c => M.r.cells.includes(c)))) { const C = Q.filter(c => !buyer.includes(c)), k = C.find(c => taxNo(c.text)), G = k ? around(k, C, mh, true) : [], n = G.find(c => /\p{L}{3}/u.test(c.text) && !taxNo(c.text)); if (n && G.length > 1) { F.merchant = undefined; set("merchant", n.text, [n]); M = { s: 9, r: R.find(r => r.cells.includes(n)) }; } }
+
   // the region of the items: from the header or the first priced row down to the first total
   const headAt = R.findIndex(r => r.cells.length > 1 && !/\d/.test(r.t) && (r.t.match(W.head) || []).length > 1 && (!/summary|resumen|\bgst\b|\biva\b|\bbase\b/.test(r.t) || /desc|cant|qty|unid|item|articulo/.test(r.t))), stop = r => { const l = bare(words(r)) || r.t; return (W.sub.test(l) || W.total.test(l) && !/\bimporte\b.*\bprecio|precio.*importe/.test(l) || W.cash.test(l) || W.change.test(l) || W.tax.test(l) || W.card.test(l) && !W.off.test(l) || W.service.test(l) && r.last || /^\W*(items?|qty|articulos|total)\b/.test(l)) && r !== R[headAt]; };
-  const zero = r => r.cells.length > 1 && r.cells[r.cells.length - 1].text === "0", priced = (r, i) => r.last && (r.cells.length > 1 || RATE.test(r.t) || i > 0 && !R[i - 1].last && words(R[i - 1]).length > 3 && i - 1 > headAt && !date(text(R[i - 1])) && R.slice(i + 1, i + 6).some(q => q.last && q.cells.length > 1 && !stop(q))); let a = R.findIndex((r, i) => i > headAt && priced(r, i) && !stop(r) && !date(text(r))), b = -1, item = [];
+  const zero = r => r.cells.length > 1 && r.cells[r.cells.length - 1].text === "0", priced = (r, i) => r.last && (r.cells.length > 1 || RATE.test(r.t) || i > 0 && !R[i - 1].last && words(R[i - 1]).length > 3 && i - 1 > headAt && !date(text(R[i - 1])) && R.slice(i + 1, i + 6).some(q => q.last && q.cells.length > 1 && !stop(q))); let rule = null, a = R.findIndex((r, i) => i > headAt && priced(r, i) && !stop(r) && !date(text(r))), b = -1, item = [];
   if (a >= 0) {
     const lim = R.findIndex((r, i) => i > a && stop(r)); b = lim < 0 ? R.length : lim; if (a > 0 && a - 1 > headAt && bareRow(R[a].cells) && !date(text(R[a - 1]))) a--; else if (headAt >= 0 && a - headAt < 3 && a - headAt > 1 && R.slice(headAt + 1, a).every(r => !date(text(r)) && !time(text(r)))) a = headAt + 1;
     while (b - 1 > a && !R[b - 1].last && !zero(R[b - 1]) && !(b < R.length && RATE.test(R[b - 1].t))) b--;                                // loose words after the last price are not items
-    item = items(R.slice(a, b));
+    if (headAt >= 0 && a - headAt < 4) rule = ruled(R[headAt], R.slice(a, b), mh); item = rule ? rule.items : items(R.slice(a, b));
   }
   // what was handed over minus the change is what was paid: it settles rounded totals and totals whose label was not read
   { let t = T; const paid = C$ && G && C$.a[0].value > 0 ? C$.a[0].value - G.a[0].value : null, near5 = paid > 0 && (!T || Math.abs(T.a[0].value - paid) < .051 || !W.best.test(bare(words(T.r)))); if (near5 && !(T && Math.abs(T.a[0].value - paid) < .006)) t = says(paid, [C$.r, G.r]) || T;
     if (!t) { const p = [C$, find(W.card), R.some(r => r.last && r.last.value > 0 && (W.tax.test(r.t) || W.service.test(r.t))) ? null : S].filter(f => f && f.a[0].value > 0), sum = item.reduce((s, i) => s + (i.amount || 0), 0); t = p.find((f, i) => p.some((g, j) => i !== j && Math.abs(f.a[0].value - g.a[0].value) < .006) || Math.abs(f.a[0].value - sum) < .006) || null; } if (t) put("total", t); }
+  const AM = "(\\d{1,3}(?:[.,]\\d{3})*[.,]\\d{2}|\\d+[.,]\\d{2})", vat = R.map(r => [r, bare(text(r)).match(new RegExp(`\\bbase\\D{0,25}?${AM}\\D{0,8}?(?:iva|igic|vat)\\D{0,4}(\\d{1,2}(?:[.,]\\d+)?)\\s*%?\\D{0,8}${AM}`))]).filter(x => x[1]);
+  if (vat.length) { const sum = k => +vat.reduce((s, x) => s + money(x[1][k]).value, 0).toFixed(2), C = vat.flatMap(x => x[0].cells); set("subtotal", sum(1), C); set("tax", sum(3), C); }
   put("subtotal", S && S.a[0].value ? S : null); put("tax", X && F.total && X.a[0].value < F.total.value ? X : null); put("cash", C$); put("change", G);
   const pay = R.find(r => W.card.test(r.t)); if (pay) set("payment", "card", pay.cells); else if (C$) set("payment", "cash", C$.r.cells);
+  const way = R.find(r => /(forma|medio|metodo) de pago|payment (method|terms)|paid by/.test(r.t)), how = way && [["cash", W.cash], ["transfer", /transf|\biban\b/], ["card", W.card], ["direct_debit", /domicilia|recibo banc|direct debit/]].find(([, re]) => re.test(way.t.replace(/.*?(pago|method|terms|paid by)/, ""))); if (how) { delete F.payment; set("payment", how[0], way.cells); }
   const all = R.map(r => text(r)).join(" "); const cur = /€|\bEUR\b/i.test(all) || F.tax_id && nif(F.tax_id.value) || /\bIVA\b/.test(all) ? "EUR" : /\bRM\b|\bSDN\b|\bBHD\b/i.test(all) ? "MYR" : /\bRp\b|\bPPN\b|\bPB ?1\b|tunai|kembali/i.test(all) ? "IDR" : /£/.test(all) ? "GBP" : /\$/.test(all) ? "USD" : null;
 
   // does the arithmetic of the receipt hold? It is the cheapest proof that the amounts were read well
@@ -162,13 +213,17 @@ export function twin(page) {
   if (item.length && F.total && item.every(i => i.amount !== null || !i.shown)) { const s = +item.reduce((t, i) => t + (i.amount || 0), 0).toFixed(2), x = R.slice(b).filter(r => r.last && (W.sub.test(r.t) || W.total.test(r.t))).map(r => r.last.value), hit = [v("total"), v("subtotal"), ...x].find(n => n !== undefined && eq(n, s)); checks.push({ check: "items_add_up", ok: hit !== undefined, found: s, expected: hit ?? v("total") }); }
   if (F.cash && F.change && F.total && v("cash") > 0) checks.push({ check: "cash_minus_change", ok: eq(v("cash") - v("change"), v("total")), found: +(v("cash") - v("change")).toFixed(2), expected: v("total") });
 
+  if (rule) { const k = lineCheck(item); if (k) checks.push(k); }
+  if ((vat.length || rule) && F.subtotal && F.tax && F.total) { const s = +(v("subtotal") + v("tax")).toFixed(2); checks.push({ check: "base_plus_tax", ok: eq(s, v("total")), found: s, expected: v("total") }); }
+
   // blocks, in reading order
   const lines = r => [...new Set(r.cells.map(c => c.i))], B = [], used = new Set(), add = (type, rows, more = {}) => { rows.forEach(r => used.add(r)); const C = rows.flatMap(r => r.cells); B.push({ type, ...more, lines: [...new Set(C.map(c => c.i))], confidence: +confOf(C).toFixed(3), at: boxOf(C), y: rows[0].y }); };
   // rows of three columns or more under a row of titles that are not those of a receipt: a table, not a list of items
   if (item.length > 1 && a > 0 && !(headAt >= 0 && a - headAt < 4)) { const P = R[a - 1], Z = R.slice(a, b), g = !P.am.length && P.cells.length > 2 && P.cells.length === med(Z.map(r => r.cells.length)) && columns([P, ...Z]); if (g) { add("table", [P, ...Z], { rows: g, header: true, from: Z.map(lines) }); item = []; const k = checks.findIndex(c => c.check === "items_add_up"); if (k >= 0) checks.splice(k, 1); } }
   if (item.length > 0 && a >= 0) {
-    const Z = R.slice(a, b), H = headAt >= 0 && a - headAt < 4 ? R[headAt] : null, wide = Z.filter(r => r.cells.length > 2).length, grid = H && H.cells.length > 2 && wide > .7 * Z.length ? columns([H, ...Z]) : null;
-    if (grid) add("table", [H, ...Z], { role: "items", rows: grid, header: true, from: Z.map(lines) });
+    const Z = R.slice(a, b), H = headAt >= 0 && a - headAt < 4 ? R[headAt] : null, wide = Z.filter(r => r.cells.length > 2).length, grid = !rule && H && H.cells.length > 2 && wide > .7 * Z.length ? columns([H, ...Z]) : null;
+    if (rule) add("table", [H, ...Z], { role: "items", rows: [rule.heads, ...rule.rows], header: true, from: rule.from.map(r => [...new Set(r.flatMap(lines))]) });
+    else if (grid) add("table", [H, ...Z], { role: "items", rows: grid, header: true, from: Z.map(lines) });
     else {
       const use = { qty: item.some(i => i.qty !== null), unit: item.some(i => i.unit !== null), tag: item.some(i => i.tag) }, f = (n, i) => n === null || n === undefined ? "" : String(n), sep = Z.map(text).join(" ").match(/\d,\d\d(?!\d)/) ? "," : ".", num = (n, two) => n === null ? "" : (two ? n.toFixed(2) : f(n)).replace(".", sep);
       const cents = item.some(i => i.unit !== null && i.unit % 1), rows = item.map(i => [...(use.qty ? [num(i.qty) + (i.measure ? " " + i.measure : "")] : []), i.name + (i.note && !(i.qty !== null && i.unit !== null) ? ` (${i.note})` : ""), ...(use.unit ? [num(i.unit, cents)] : []), i.shown || "", ...(use.tag ? [i.tag || ""] : [])]);
@@ -179,6 +234,10 @@ export function twin(page) {
   for (let i = 0; i < R.length; i++) {
     if (used.has(R[i]) || R[i].cells.length < 2) continue; let j = i; while (j < R.length && !used.has(R[j]) && R[j].cells.length > 1 && R[j].y - R[Math.max(i, j - 1)].y < 3.2 * mh) j++;
     for (let e = j; e - i > 1; e--) { const Q = R.slice(i, e); if (Q.filter(r => r.cells.length > 2).length < e - i - (e - i > 2 ? 1 : 0)) continue; const g = columns(Q); if (g && g[0].length > 2 && g[0].length < 9 && g.flat().filter(Boolean).length > .6 * g.flat().length && Q.slice(1).some(r => r.am.length)) { add("table", Q, { rows: g, header: !Q[0].am.length, from: (Q[0].am.length ? Q : Q.slice(1)).map(lines) }); i = e - 1; break; } }
+  }
+  if (buyer.length) {
+    const P = R.filter(r => !used.has(r) && r.cells.some(c => buyer.includes(c))), of = P.map(r => ({ ...r, cells: r.cells.filter(c => buyer.includes(c)) })); if (of.length) add("text", of, { role: "customer", text: of.map(text).join("\n") });
+    for (const r of P) { r.cells = r.cells.filter(c => !buyer.includes(c)); if (!r.cells.length) used.add(r); else { r.t = bare(text(r)); r.am = r.cells.map(strong).filter(Boolean); r.last = r.am.length ? r.am[r.am.length - 1] : null; } }
   }
   const label = r => r.cells.length > 1 && money(r.cells[r.cells.length - 1].text) && words(r) || r.cells.length === 1 && r.last;
   for (let i = 0; i < R.length; i++) {
@@ -193,7 +252,7 @@ export function twin(page) {
     else add("text", P, { text: P.map(q => q.cells.map(c => c.text).join("  ")).join("\n") }); i = j - 1;
   }
   B.sort((p, q) => p.y - q.y); B.forEach((q, i) => { q.id = i + 1; delete q.y; });
-  const I = item.filter(i => !i.bare || i.amount !== null).map(i => ({ name: i.bare ? "" : i.name, quantity: i.qty, ...(i.measure ? { measure: i.measure } : {}), unit_price: i.unit, amount: i.amount, ...(i.discount ? { discount: true } : {}), lines: [...new Set(i.rows.flatMap(r => r.cells.map(c => c.i)))] }));
+  const I = item.filter(i => !i.bare || i.amount !== null).map(i => ({ name: i.bare ? "" : i.name, quantity: i.qty, ...(i.measure ? { measure: i.measure } : {}), unit_price: i.unit, ...(i.ref ? { ref: i.ref } : {}), ...(i.off ? { discount_rate: i.off } : {}), ...(i.base ?? null) !== null ? { base: i.base } : {}, ...(i.tax ?? null) !== null ? { tax_rate: i.tax } : {}, amount: i.amount, ...(i.discount ? { discount: true } : {}), lines: [...new Set(i.rows.flatMap(r => r.cells.map(c => c.i)))] }));
   return { width: w, height: h, tilt: +tilt.toFixed(2), matrix, cells: cells.map(c => ({ ...c, y: +c.y.toFixed(1) })), blocks: B, fields: F, currency: cur, items: I, checks };
 }
 
@@ -254,7 +313,7 @@ export function gather(docs) { const f = {}; docs.forEach((d, p) => { for (const
 
 /** Markdown an assistant can use: the known fields on top, tables as tables, pictures named, doubtful lines listed */
 export function markdown(docs, name, lang = "en") {
-  const g = gather(docs), o = ["---", `source: ${yaml(name)}`, `pages: ${docs.length}`]; for (const k of ["merchant", "tax_id", "number", "date", "time", "subtotal", "tax", "total", "payment"]) if (g.fields[k]) o.push(`${k}: ${typeof g.fields[k].value === "number" ? g.fields[k].value : yaml(g.fields[k].value)}`);
+  const g = gather(docs), o = ["---", `source: ${yaml(name)}`, `pages: ${docs.length}`]; for (const k of ["merchant", "tax_id", "customer", "customer_tax_id", "number", "date", "time", "subtotal", "tax", "total", "payment"]) if (g.fields[k]) o.push(`${k}: ${typeof g.fields[k].value === "number" ? g.fields[k].value : yaml(g.fields[k].value)}`);
   if (g.currency) o.push(`currency: ${g.currency}`); const bad = g.checks.filter(c => !c.ok), ok = g.checks.filter(c => c.ok); if (ok.length) o.push(`checks_passed: [${ok.map(c => c.check).join(", ")}]`); if (bad.length) o.push(`checks_failed: [${bad.map(c => c.check).join(", ")}]`);
   const low = docs.flatMap(d => d.cells.filter(c => !c.out && c.conf < .9).map(c => c.text)); if (low.length) o.push("unsure:", ...low.map(t => `  - ${yaml(t)}`)); o.push("read_by: many-ocr-18", "---");
   docs.forEach((d, p) => {

@@ -2,6 +2,27 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · Un modelo de visión y lenguaje, con los mismos recibos
+
+PaddleOCR-VL-1.6 (unos mil millones de parámetros, Apache 2.0) contra many-ocr-18 y PP-OCRv6 small. Criterio escrito antes de que leyera nada (`vlm.py`). Todas las tablas y los límites, en [modelo-grande.md](modelo-grande.md).
+
+- **Queda por detrás:** −3,25 ± 1,09 puntos de media en SROIE, CORD y las fotos de campo.
+- **Se atasca en 23 de 1.153 páginas.** En 800 páginas de CORD eso lo hunde a 59,2; sin esas páginas empata con many-ocr-18.
+- **En 1 núcleo tarda 66 s por página** (9 páginas), frente a 0,13 s.
+- **Perdemos en importes de CORD** contra PP-OCRv6 small, por 2,65 ± 0,74.
+
+No hay versión nueva ni se ha abierto el examen.
+
+## 31-12-2026 · La web entiende las facturas por los títulos de sus columnas
+
+Una factura real de prueba salía con el IVA, el descuento y la base dentro del nombre del artículo, y sin emisor ni cliente. Las letras estaban bien leídas: fallaban las reglas que les dan sentido.
+
+- **Ahora cada cifra va a su columna** si la tabla tiene cuatro títulos conocidos o más, y se separan emisor, cliente, número, base, impuesto y forma de pago (`web/twin.js`).
+- **Dos comprobaciones nuevas:** que cada línea dé su importe y que base más impuesto dé el total.
+- **En los tickets no cambia nada:** total 69 de 78, fecha 29 de 30, emisor 27 de 30 y artículos 105 de 125, como antes.
+
+Límite: las reglas de facturas se escribieron mirando una sola. No sabemos aún cuánto aciertan en otras.
+
 ## 31-12-2026 · Un jurado con lectores como el de la 18 gana en las cinco pruebas
 
 El jurado de many-ocr-16 ya leía peor que la 18 sola. Lo hemos rehecho con cuatro lectores entrenados como el de la 18: 16 millones de líneas y etiquetas completas de SROIE. Dos leen el recorte ajustado y dos el que conserva el pie. El criterio estaba escrito antes de entrenar (`jury18.py`).
