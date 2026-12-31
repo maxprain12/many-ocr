@@ -87,7 +87,7 @@
       <div class="art" aria-hidden="true"><svg viewBox="0 0 420 210"><g transform="rotate(-7 105 105)"><rect x="48" y="16" width="118" height="180" rx="3" class="p"/><path class="ink" d="M78 40h58M66 60h82M66 84h46M130 84h20M66 102h54M130 102h20M66 120h38M130 120h20M66 150h30M122 150h28"/><rect x="61" y="93" width="94" height="17" rx="3" class="hit"/></g><path class="arrow" d="M196 105h32m-8-8 8 8-8 8"/><rect x="258" y="12" width="118" height="186" rx="3" class="p"/><path class="ink" d="M288 36h58M276 58h82M276 84h46M340 84h20M276 102h54M340 102h20M276 120h38M340 120h20M276 150h30M332 150h28"/><rect x="271" y="93" width="94" height="17" rx="3" class="hit"/></svg></div>
     </div>
     <div class="feature paper">
-      <div><h3 data-t="o2">Tables come back as tables</h3><p data-t="o2p">Items get their quantity, price and amount, even when the receipt spreads them over two lines. Then the sums are redone: when they match the total, it is a strong sign that the figures were read well.</p></div>
+      <div><h3 data-t="o2">Tables come back as tables</h3><p data-t="o2p">Items get their quantity, price and amount, even when the receipt spreads them over two lines. On invoices, discount, tax and base go to their own columns too. Then the sums are redone: when they match the total, it is a strong sign that the figures were read well.</p></div>
       <div class="art" aria-hidden="true"><table class="mini"><tr><th data-t="q">Qty</th><th data-t="i">Item</th><th data-t="p">Price</th><th data-t="a">Amount</th></tr><tr><td>1</td><td>Café con leche</td><td>1,90</td><td>1,90</td></tr><tr><td>1</td><td>Café con leche</td><td>1,90</td><td>1,90</td></tr><tr><td>2</td><td>Barrita tomate</td><td>2,30</td><td>4,60</td></tr><tr class="sum"><td></td><td>Total</td><td></td><td>8,40</td></tr></table></div>
     </div>
     <div class="feature paper">
@@ -135,6 +135,21 @@ checks_passed: [items_add_up]
           </tbody>
         </table></div>
       </div>
+    </div>
+    <div class="versus">
+      <h3 data-t="v1">Against a model some 240 times bigger</h3>
+      <p data-t="v1p">PaddleOCR-VL-1.6 is an open vision-language model with about a billion parameters. On the same receipts it reads a little worse, and on one processor core it needs a minute where many-ocr needs a tenth of a second.</p>
+      <div class="scroll"><table>
+        <thead><tr><th data-t="rw2">Words read right (F1)</th><th>many-ocr</th><th>PP-OCRv6 small</th><th>PaddleOCR-VL-1.6</th></tr></thead>
+        <tbody>
+          <tr><td data-t="va">Scanned receipts, 60</td><td><b>94.1</b></td><td>89.2</td><td>91.4</td></tr>
+          <tr><td data-t="vb">Receipt photos (CORD), 100</td><td><b>88.4</b></td><td>87.2</td><td>85.2</td></tr>
+          <tr><td data-t="vc">Field photos, 193</td><td>89.6</td><td><b>90.1</b></td><td>85.8</td></tr>
+          <tr><td data-t="vd">Amounts, CORD, 800</td><td>84.1</td><td><b>86.7</b></td><td>82.4</td></tr>
+          <tr><td data-t="ve">Seconds per page, one core</td><td><b>0.13</b></td><td>1.7</td><td>66</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note"><span data-t="vn">Validation receipts, so these figures are not those of the table above. Part of the distance is that the big model sometimes repeats text without stopping: in 20 of 800 CORD pages. Leaving those pages out, the two tie there. Its time on one core was measured on 9 pages.</span> <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/modelo-grande.md" data-t="vl">The whole comparison and its limits</a></p>
     </div>
     <p class="note"><span data-t="rn">Small or distant photos are its weak point, and it is built for printed receipts: expect less on long documents, and nothing on handwriting. In the browser it takes about a second per receipt on a desktop computer. Always check the amounts.</span> <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/resultados.md" data-t="rl">All the results</a></p>
   </section>
