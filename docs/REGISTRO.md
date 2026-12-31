@@ -2,6 +2,26 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · Un jurado con lectores como el de la 18 gana en las cinco pruebas
+
+El jurado de many-ocr-16 ya leía peor que la 18 sola. Lo hemos rehecho con cuatro lectores entrenados como el de la 18: 16 millones de líneas y etiquetas completas de SROIE. Dos leen el recorte ajustado y dos el que conserva el pie. El criterio estaba escrito antes de entrenar (`jury18.py`).
+
+| Validación | La 16 | La 18 | Jurado nuevo | Nuevo menos 18 |
+|---|---|---|---|---|
+| WildReceipt, 423 fotos | 80,38 | 83,92 | 84,95 | +1,03 ± 0,17 |
+| CORD, 800 páginas | 86,14 | 87,39 | 89,87 | +2,48 ± 0,17 |
+| SROIE, 60 páginas | 90,46 | 94,11 | 95,42 | +1,31 ± 0,20 |
+| srd, 193 fotos | 88,44 | 89,58 | 90,88 | +1,30 ± 0,17 |
+| Estropeados, 64 recibos | 70,40 | 73,92 | 76,22 | +2,31 ± 0,24 |
+| Media | 83,16 | 85,78 | 87,47 | **+1,68 ± 0,09** |
+
+- **Contra la 16 gana 4,30 ± 0,15 puntos de media.** Con las otras semillas delante, la ventaja sobre su modo rápido es +1,69 ± 0,08.
+- **Tarda 201 ms por foto en 1 núcleo**, frente a 127 de la 18 y 215 de la 16. En recibos estropeados, 242 frente a 120: los lectores discrepan más y leen los cuatro.
+- **Cambiar solo dos piezas no bastaba.** La 16 con el lector y el lector grande de la 18 mejora 1,56 ± 0,09, pero queda 1,06 ± 0,12 por debajo de la 18 sola. Los lectores antiguos empeoran el voto.
+- **La ganancia son muchos aciertos pequeños**, no unas pocas páginas (`jury18_why.py`). En srd empeora el 17 % de las fotos.
+
+Límites: los cuatro lectores nacen del mismo entrenamiento inicial; el error no incluye la suerte de cada entrenamiento; la 18 se eligió con estos mismos juegos; y los correctores siguen siendo los antiguos. **No hay versión nueva:** falta la decisión del autor y pasar el examen una vez.
+
 ## 31-12-2026 · El entrenador no elegía las líneas difíciles cuando creíamos
 
 `long.py` debe saltarse la mitad de las líneas que el lector ya domina y repasar siempre las difíciles. **No lo hacía desde la segunda pasada, sino desde una que dependía del azar.** Lo vimos porque el error de entrenamiento sube de golpe en una pasada distinta según la semilla.
