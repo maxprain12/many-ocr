@@ -37,6 +37,8 @@ Whole pages, exact words (F1), one core of an i7-12700. Rivals run with their fa
 
 **Against a vision-language model.** PaddleOCR-VL-1.6, an open model of about a billion parameters, is 3.25 ± 1.09 points behind on the mean of three validation sets, and takes 66 s a page on one core against 0.13 s (9 pages). Much of that distance comes from pages where it repeats text without stopping; without them it ties on 800 pages of CORD. Tables and limits: [docs/modelo-grande.md](docs/modelo-grande.md) (in Spanish).
 
+**Against the closest rival.** SumoOCR tiny (1.04 M parameters) is no slower than many-ocr on one core (median 126 ms against 129; mean 114 against 147) and reads worse: 5.38 ± 0.29 points fewer words on the mean of five validation sets. Both stay on the frontier. On that same mean PP-OCRv6 small reads 0.63 ± 0.25 points better than many-ocr and takes about 13 times longer. Tables and limits: [docs/sumoocr.md](docs/sumoocr.md) (in Spanish).
+
 ## Models
 
 | Mode | Version | What it does |

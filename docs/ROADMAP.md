@@ -125,6 +125,7 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Tesseract 5, PP-OCRv5 y v6
 - [x] OCRia-nano-1.5 (LlamaIndex), lector de líneas
 - [x] OCRia-nano-1.5 sobre los renglones de nuestro detector (validación): lee mejor las fotos de CORD
+- [x] SumoOCR tiny (`sumo.py`): lee peor que la 18 en cinco juegos y tarda lo mismo; los dos siguen en la frontera
 - [ ] Página completa: LiteParse con OCRia-nano-1.5, con su propio detector
 - [x] Las pruebas del informe de PP-OCRv6 con nuestros recibos (`ppbench.py`): small va por delante en fotos variadas, nosotros en escaneados
 - [x] Detector que aguante fotos pequeñas: ampliar más la foto basta para encontrar los renglones, pero no se leen mejor (`sizes.py`, `enlarge.py`)

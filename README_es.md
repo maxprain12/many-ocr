@@ -37,6 +37,8 @@ Páginas enteras, palabras exactas (F1), un núcleo de un i7-12700. Los rivales 
 
 **Frente a un modelo de visión y lenguaje.** PaddleOCR-VL-1.6, un modelo abierto de unos mil millones de parámetros, queda 3,25 ± 1,09 puntos por detrás en la media de tres juegos de validación y tarda 66 s por página en un núcleo, frente a 0,13 s (9 páginas). Buena parte de esa distancia son páginas en las que repite texto sin parar; sin ellas empata en 800 páginas de CORD. Tablas y límites: [docs/modelo-grande.md](docs/modelo-grande.md).
 
+**Frente al rival más parecido.** SumoOCR tiny (1,04 M de parámetros) no es más lento que many-ocr en un núcleo (mediana de 126 ms frente a 129; media de 114 frente a 147) y lee peor: 5,38 ± 0,29 puntos menos de palabras en la media de cinco juegos de validación. Los dos siguen en la frontera. En esa misma media PP-OCRv6 small lee 0,63 ± 0,25 puntos mejor que many-ocr y tarda unas 13 veces más. Tablas y límites: [docs/sumoocr.md](docs/sumoocr.md).
+
 ## Modelos
 
 | Modo | Versión | Qué hace |

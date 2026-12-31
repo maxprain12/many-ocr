@@ -2,6 +2,42 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · SumoOCR tiny, el rival más parecido: lee peor y no es más lento
+
+[SumoOCR tiny](https://github.com/docsumo/sumoOCR-tiny) (1,04 M de parámetros, Apache 2.0) contra many-ocr-18 y PP-OCRv6 small, con sus ajustes de fábrica. El criterio se escribió antes de que leyera nada (`sumo.py`).
+
+- **Palabras:** −5,38 ± 0,29 puntos contra la 18 en la media de cinco juegos de validación, y por detrás en los cinco.
+- **Importes:** −3,87 ± 0,49. En CORD y SROIE la diferencia no es clara.
+- **Tiempo en 1 núcleo:** mediana de 126 ms frente a 129, empate. En la media gana SumoOCR, 114 frente a 147.
+- **Los dos siguen en la frontera.** No somos más rápidos que él.
+- **De paso:** en esa media PP-OCRv6 small va por delante de nosotros, 0,63 ± 0,25 puntos en palabras y 1,17 ± 0,33 en importes. Tarda unas 13 veces más.
+
+**Corrección:** la columna de error de `results/vlm.csv` decía dos errores típicos y siempre fue uno, como dicen las tablas. Las cifras no cambian.
+
+Todas las tablas y los límites, en [sumoocr.md](sumoocr.md). No hay versión nueva y el examen sigue cerrado.
+
+## 31-12-2026 · La web, con 30 facturas de diseños distintos
+
+Hemos inventado 30 facturas españolas con 30 diseños: varios tipos de IVA, retención de IRPF, descuentos, una y dos páginas. Con 15 se escribieron las reglas nuevas de base, IVA y retención. Las otras 15 se contaron una sola vez.
+
+| Las 15 contadas una vez | Reglas de antes | Reglas nuevas |
+|---|---|---|
+| Base | 10 / 15 | 15 / 15 |
+| IVA | 11 / 15 | 15 / 15 |
+| Total | 15 / 15 | 15 / 15 |
+| Número | 14 / 15 | 14 / 15 |
+| NIF, dos por factura | 23 / 30 | 23 / 30 |
+| Cliente | 9 / 15 | 9 / 15 |
+| Emisor | 7 / 15 | 7 / 15 |
+| Líneas completas | 126 / 140 | 131 / 140 |
+| Facturas con todo bien | 3 / 15 | 7 / 15 |
+
+- **Los nombres no mejoran.** Falla si el cliente va sin rótulo, si el nombre y el NIF comparten renglón o si el nombre ocupa dos.
+- **Dos facturas salen mal sin aviso;** con las reglas de antes era una.
+- **En los tickets no cambia nada.**
+
+Límite: son PDF limpios e inventados por nosotros. Con facturas reales puede ir peor.
+
 ## 31-12-2026 · Elegir las líneas difíciles no gana a quitar la mitad a ciegas
 
 Habíamos visto que el entrenador tardaba en empezar a elegir las líneas difíciles, y que ese retraso dependía del azar. Lo hemos arreglado y hemos medido si importa (`choose.py`). Son cuatro entrenamientos con la receta de la 18, de 16 millones de líneas cada uno: dos eligen las difíciles desde la segunda pasada y dos quitan siempre la mitad a ciegas. El criterio estaba escrito antes de entrenar.

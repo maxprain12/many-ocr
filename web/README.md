@@ -39,6 +39,23 @@ An invoice goes to review when a sum fails, a main field is missing or was read 
 | Lines, with quantity and amount | 39 / 40 | 31 / 42 | 31 / 42 |
 | Some field wrong and no warning | 0 / 12 | 2 / 12 | 0 / 12 |
 
+**Then thirty more, in thirty designs**, also invented: several tax rates, income tax withheld, discounts, one and two pages. The rules for base, tax and withholding were written looking at 15; the other 15 were counted once.
+
+| Found and right, the 15 counted once | Rules of before | Rules of now |
+|---|---|---|
+| Total | 15 / 15 | 15 / 15 |
+| Base | 10 / 15 | 15 / 15 |
+| Tax | 11 / 15 | 15 / 15 |
+| Number | 14 / 15 | 14 / 15 |
+| Tax numbers, two each | 23 / 30 | 23 / 30 |
+| Customer | 9 / 15 | 9 / 15 |
+| Issuer | 7 / 15 | 7 / 15 |
+| Complete lines | 126 / 140 | 131 / 140 |
+| Invoices with everything right | 3 / 15 | 7 / 15 |
+| Wrong and sent to review | 11 / 12 | 6 / 8 |
+
+Names are the weak point: a customer without a label, a name and its tax number on one line, or a name on two lines. Two of those 15 came out wrong without a warning; with the rules of before it was one.
+
 One design, with issuer and customer in a narrow side column, still mixes them up; those invoices go to review. There is no figure yet for real invoices.
 
 ## Does it read the same as the Python package?

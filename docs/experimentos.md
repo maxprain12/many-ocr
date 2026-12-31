@@ -6,6 +6,8 @@ Los nombres entre paréntesis son programas: `python tools/run.py` dice en qué 
 
 ## Últimos
 
+**SumoOCR tiny, el rival más parecido, lee peor y no es más lento.** −5,38 ± 0,29 puntos en palabras y −3,87 ± 0,49 en importes contra many-ocr-18, media de cinco juegos de validación; en 1 núcleo, mediana de 126 ms frente a 129. Los dos siguen en la frontera. En esa media PP-OCRv6 small nos gana por 0,63 ± 0,25 (`sumo.py`, [detalle](sumoocr.md)).
+
 **Elegir las líneas difíciles no gana a quitar la mitad a ciegas.** +0,26 ± 0,14 en WildReceipt, con una semilla en −0,01 y la otra en +0,53; en los otros cuatro juegos, entre −0,05 y +0,15. Cuatro entrenamientos de 16 millones de líneas. Se cierra (`choose.py`).
 
 **En fotos pequeñas falla el lector, no el detector.** Entrenar el detector con más tamaños suma 3,7 ± 0,7 puntos de texto encontrado a 0,35× (pedíamos 5). Ampliar más la foto antes de buscar suma 18,6 ± 2,1 sin entrenar y pasa a PP-OCRv6 small. Pero el texto bien leído no cambia (+0,1 ± 0,4), y small lee 8 puntos más. No entra ninguno de los dos (`sizes.py`, `enlarge.py`, `enlarge_text.py`).

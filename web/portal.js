@@ -202,7 +202,7 @@ function tools() {
   const w = t(), n = view.count, k = (d, s, f, off) => { const b = el("button", { type: "button", className: "round", disabled: off, onclick: f }, icon(d)); b.setAttribute("aria-label", s); return b; }, page = p => { view.page = p; paint(++turn); panel(); }, zoom = z => { view.zoom = Math.max(.5, Math.min(4, z)); fit(); tools(); wires(); };
   $("dtool").replaceChildren(...[n > 1 && k(I.left, w.prevPage, () => page(view.page - 1), view.page < 1), n > 1 && el("span", { textContent: `${view.page + 1} / ${n}` }), n > 1 && k(I.right, w.nextPage, () => page(view.page + 1), view.page + 1 >= n), k(I.minus, w.zoomOut, () => zoom(view.zoom / 1.25), view.zoom <= .5), el("span", { textContent: Math.round(view.zoom * 100) + " %" }), k(I.plus, w.zoomIn, () => zoom(view.zoom * 1.25), view.zoom >= 4)].filter(Boolean));
 }
-const KIND = { total: "k-sum", subtotal: "k-sum", tax: "k-sum", issuer: "k-who", issuer_tax_id: "k-who", customer: "k-who", customer_tax_id: "k-who", number: "k-ref", issue_date: "k-ref", due_date: "k-ref", payment_method: "k-ref" };
+const KIND = { total: "k-sum", subtotal: "k-sum", tax: "k-sum", withholding: "k-sum", issuer: "k-who", issuer_tax_id: "k-who", customer: "k-who", customer_tax_id: "k-who", number: "k-ref", issue_date: "k-ref", due_date: "k-ref", payment_method: "k-ref" };
 /** What is boxed on the page for the open tab: [key, page, corners, kind] */
 function boxes() {
   const d = byId(view.id); if (d.state !== "done") return []; if (view.tab === "lines") return d.lines.map((l, i) => ["l" + i, l.page - 1, l.quad, "k-sum"]).filter(b => b[2]); if (view.tab !== "doc") return FIELDS.filter(k => d.fields[k]).map(k => [k, d.fields[k].page - 1, d.fields[k].quad, KIND[k]]);
@@ -229,7 +229,7 @@ function panel() {
 }
 function fields(d, w) {
   const C = checks(d), R = reasons(d, twice.has(d.id)), amounts = c => ({ a: cash(c.found, d.currency), b: cash(c.expected, d.currency) }), why = d.reviewed ? [] : R.map(([k, x]) => k === "check" ? w.check[x](amounts(C.find(c => c.check === x))) : w.why[k](w.f[x] || "")), good = C.filter(c => c.ok).map(c => w.proof[c.check]);
-  return [why.length > 0 && el("ul", { className: "why" }, ...why.map(s => el("li", { textContent: s }))), good.length > 0 && el("ul", { className: "good" }, ...good.map(s => el("li", {}, icon(I.ok), s))), el("div", { className: "slips" }, ...["total", "subtotal", "tax", "issuer", "issuer_tax_id", "number", "issue_date", "due_date", "customer", "customer_tax_id", "payment_method"].map(k => card(d, k, w)))];
+  return [why.length > 0 && el("ul", { className: "why" }, ...why.map(s => el("li", { textContent: s }))), good.length > 0 && el("ul", { className: "good" }, ...good.map(s => el("li", {}, icon(I.ok), s))), el("div", { className: "slips" }, ...["total", "subtotal", "tax", ...(value(d, "withholding") === null ? [] : ["withholding"]), "issuer", "issuer_tax_id", "number", "issue_date", "due_date", "customer", "customer_tax_id", "payment_method"].map(k => card(d, k, w)))];
 }
 function card(d, k, w) {
   const f = d.fields[k], fixed = k in d.edits, v = value(d, k), low = f && !fixed && f.confidence < LOW, c = el("div", { className: `card ${KIND[k]}${k === "total" ? " big" : ""}${low ? " low" : ""}${v === null ? " void" : ""}` });

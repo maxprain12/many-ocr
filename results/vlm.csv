@@ -1,4 +1,4 @@
-set,pages,reader,words_f1,minus_many_ocr_18,error_2se,amounts_f1,amounts_minus,amounts_error_2se,invented_percent
+set,pages,reader,words_f1,minus_many_ocr_18,error_1se,amounts_f1,amounts_minus,amounts_error_1se,invented_percent
 sroie,60,many-ocr-18,94.11,+0.00,0.00,99.15,+0.00,0.00,0.06
 sroie,60,PP-OCRv6 small,89.20,-4.92,0.63,97.66,-1.50,0.58,0.00
 sroie,60,PaddleOCR-VL-1.6 (Spotting),91.39,-2.73,0.58,98.92,-0.24,0.54,0.14

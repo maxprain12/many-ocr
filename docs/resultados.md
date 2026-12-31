@@ -4,7 +4,7 @@ Todo se mide en un solo núcleo de CPU y con los mismos recibos para todos. Los 
 
 Hoy el modo rápido es many-ocr-18. Las notas de versiones anteriores que recomiendan la 12 son de antes.
 
-Frente a un modelo de visión y lenguaje abierto: [modelo-grande.md](modelo-grande.md).
+Frente a un modelo de visión y lenguaje abierto: [modelo-grande.md](modelo-grande.md). Frente al rival más parecido, SumoOCR tiny: [sumoocr.md](sumoocr.md).
 
 ## Líneas sueltas (30-12-2026)
 
