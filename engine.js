@@ -1,4 +1,4 @@
-// many-ocr-18 in the browser: the fast mode of many_ocr/engine.py, step by step, in plain JavaScript.
+// many-ocr-19 in the browser: the fast mode of many_ocr/engine.py, step by step, in plain JavaScript.
 // Grey picture in, lines of text out. The four networks are the .onnx files of the Python package, run by ONNX Runtime Web (WebAssembly, one core).
 // The names of the functions are those of engine.py. web/compare.mjs measures how often both give the same text.
 

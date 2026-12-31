@@ -55,7 +55,7 @@ function finish() {
 function facts() {
   if (!doc?.done) return; const P = doc.pages.filter(p => p.read), n = P.reduce((s, p) => s + p.read.lines.length, 0); if (!n) return; const ms = P.reduce((s, p) => s + p.ms, 0), turned = P.map(p => p.read.turned).find(Boolean), left = P.reduce((s, p) => s + p.read.doubtful.length, 0), low = P.some(p => p.read.lines.some(l => l.confidence < LOW));
   $("facts").textContent = (doc.example ? "" : t().done(n, num(ms / 1000), P.length)) + (turned ? t().turned(turned) : "") + (left ? t().left(left) : "") + (low ? t().low : "");
-  const f = `many-ocr-18 web, ${P.length} page(s), ${n} lines, ${(ms / 1000).toFixed(1)} s, ${P[0].w}x${P[0].h}, turned ${turned || 0}\n${navigator.userAgent}`; $("report").hidden = !!doc.example; $("report").href = `https://github.com/maxprain12/many-ocr/issues/new?title=${encodeURIComponent("[web] ")}&body=${encodeURIComponent(t().issue(f))}`;
+  const f = `many-ocr-19 web, ${P.length} page(s), ${n} lines, ${(ms / 1000).toFixed(1)} s, ${P[0].w}x${P[0].h}, turned ${turned || 0}\n${navigator.userAgent}`; $("report").hidden = !!doc.example; $("report").href = `https://github.com/maxprain12/many-ocr/issues/new?title=${encodeURIComponent("[web] ")}&body=${encodeURIComponent(t().issue(f))}`;
 }
 function shrink(b) { const z = Math.min(1, Math.sqrt(MOST / (b.width * b.height))), c = el("canvas", { width: Math.max(1, Math.round(b.width * z)), height: Math.max(1, Math.round(b.height * z)) }), x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); b.close?.(); return c; }
 

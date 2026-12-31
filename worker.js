@@ -5,7 +5,7 @@ import "./lib/jsQR.js";
 import { Reader, FILES } from "./engine.js";
 import { pictures } from "./twin.js";
 
-const WASM = "ort/ort-wasm-simd-threaded.wasm", SIZE = { [WASM]: 14848852, "models/lines.onnx": 1138090, "models/read_e.onnx": 1380969, "models/big_c.onnx": 1964420, "models/fix_a.onnx": 3883839 };
+const WASM = "ort/ort-wasm-simd-threaded.wasm", SIZE = { [WASM]: 14848852, "models/lines.onnx": 1138090, "models/read_e.onnx": 1380974, "models/big_c.onnx": 1964420, "models/fix_a.onnx": 3883839 };
 const total = Object.values(SIZE).reduce((a, b) => a + b); let got = 0;
 
 async function get(url) {
