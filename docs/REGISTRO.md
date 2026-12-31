@@ -2,6 +2,26 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · El entrenador no elegía las líneas difíciles cuando creíamos
+
+`long.py` debe saltarse la mitad de las líneas que el lector ya domina y repasar siempre las difíciles. **No lo hacía desde la segunda pasada, sino desde una que dependía del azar.** Lo vimos porque el error de entrenamiento sube de golpe en una pasada distinta según la semilla.
+
+La causa: cada pasada reparte tandas completas y deja fuera unas pocas líneas. Esas líneas conservan un error inicial ficticio de mil millones. Con una sola, la media sube tanto que todas las demás parecen fáciles, y se salta la mitad a ciegas.
+
+El reparto depende solo de la semilla, así que la pasada se puede calcular sin entrenar (`prunejump.py`). **Coincide en los 14 entrenamientos comprobados.**
+
+| Lector | Pasada en que empieza a elegir | Pasadas en total |
+|---|---|---|
+| El de many-ocr-18 | 25 | 44 |
+| Su gemelo con Wikipedia | 7 | 42 |
+| Los dos sin Wikipedia | 4 y 4 | 42 |
+
+- **No invalida los lectores.** Las líneas fáciles que quedan cuentan doble, así que en promedio se aprende de lo mismo de las dos formas.
+- **Sí mete ruido al comparar semillas.** En la prueba sin Wikipedia los dos lados no empezaron a elegir a la vez. No sabemos cuánto pesa eso en el acierto.
+- **La misma cuenta está en `train2.py` y `train3.py`**, sin comprobar allí. Por eso queda en duda la frase del 22-12 de que saltar líneas fáciles pierde acierto: quizá se saltaban al azar.
+
+El entrenador no se ha tocado, porque hay un entrenamiento en marcha. Falta probar con dos semillas si elegir bien desde la segunda pasada mejora algo.
+
 ## 31-12-2026 · Una regla de giro que no pone recibos boca abajo
 
 Ayer vimos que el programa gira 180 grados algunos recibos que ya estaban derechos. Hemos probado 13 reglas nuevas (`turnrule.py`), con el criterio escrito antes, unas páginas para elegir y otras para comprobar. **La elegida cumple el criterio.** Aún no está en el paquete.

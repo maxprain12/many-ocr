@@ -33,6 +33,7 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [ ] Repetir con varias semillas
 
 ## Entrenamiento
+- [ ] Elegir las líneas difíciles desde la segunda pasada: hoy empieza en una que depende de la semilla (de la 4 a la 25). Falta probarlo con dos semillas
 - [x] Estudiar fotos movidas, borrosas y pequeñas: +2,1 en fotos estropeadas, pero −0,5 en CORD. No entra
 - [x] Impresora térmica simulada punto a punto. No gana a la letra normal
 - [x] Mezclar pesos viejos y nuevos al 75 %. Con otras semillas no se confirma
