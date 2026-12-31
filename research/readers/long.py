@@ -7,6 +7,8 @@
        --twin W  (H137, CR-CTC, https://arxiv.org/abs/2410.05101) every line goes in twice, with different wear and different hidden bands, and both readings must agree
                  (W x KL both ways, frame by frame). A batch holds half the lines, so steps and card time are those of the plain run; --views counts both looks
                  Written before launching (30-12, queue v56): cr_11 (W 0.2) against lfo_11, same lines, seed and steps. PASSES with 3 standard errors on WildReceipt; then a control with the bands alone
+       --choose which lines are easy, and so half of them dropped (H155, choose.py). late = under the mean loss, but lines never studied count 1e9, so everything is easy until none is left over
+                 (what every reader up to v58 did); seen = under the mean of the lines already studied; blind = half of all of them, always
        a copy NAME_vK.pt every 4 million views, to see how much each hour gives (WildReceipt, CORD), not to choose the last one by hand
 Sources with *T are drawn T times per pass without taking T times the room.
 
@@ -93,7 +95,7 @@ def main(a):
     while seen < views:
         if q0 == 0: old = last.clone()                                                       # the pass is dealt from the losses it started with, so that a cut run can deal it again
         rng = np.random.default_rng([a.seed, ep]); ls = old.cpu().numpy(); wt = np.ones(n, np.float32); on = np.arange(n)
-        if a.prune and ep: easy = ls < ls.mean(); drop = easy & (rng.random(n) < a.prune); wt[easy] = 1 / (1 - a.prune); on = np.flatnonzero(~drop)
+        if a.prune and ep: easy = ls < dict(late=ls.mean, seen=lambda: ls[ls < 1e8].mean(), blind=lambda: 1e8)[a.choose](); drop = easy & (rng.random(n) < a.prune); wt[easy] = 1 / (1 - a.prune); on = np.flatnonzero(~drop)
         wt = torch.from_numpy(wt).to(dev); bat = []; bs = a.bs // 2 if a.twin else a.bs
         for b in np.unique(B): i = rng.permutation(on[B[on] == b]); bat += [(int(b), i[j:j + bs]) for j in range(0, len(i) - bs + 1, bs)]
         order = rng.permutation(len(bat)); get = lambda q: S.batch(bat[order[q]][0], S.at[bat[order[q]][1]]); Q = {}; tot, m_ = torch.zeros((), device=dev), 0
@@ -127,4 +129,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "pack": packs(sys.argv[2:])
     else:
         p = argparse.ArgumentParser(); p.add_argument("what"); p.add_argument("name"); p.add_argument("--src", required=True); p.add_argument("--blindsrc", default="coru"); p.add_argument("--views", default="28e6"); p.add_argument("--init", default="v8_long.pt")
-        p.add_argument("--arch", default="far2"); p.add_argument("--bs", type=int, default=256); p.add_argument("--lr", type=float, default=1e-3); p.add_argument("--prune", type=float, default=.5); p.add_argument("--seed", type=int, default=10); p.add_argument("--twin", type=float, default=0.); main(p.parse_args())
+        p.add_argument("--arch", default="far2"); p.add_argument("--bs", type=int, default=256); p.add_argument("--lr", type=float, default=1e-3); p.add_argument("--prune", type=float, default=.5); p.add_argument("--seed", type=int, default=10); p.add_argument("--twin", type=float, default=0.); p.add_argument("--choose", choices=("late", "seen", "blind"), default="late"); main(p.parse_args())

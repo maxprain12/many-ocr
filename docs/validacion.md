@@ -23,7 +23,7 @@ Hmean del detector con cada foto reducida o ampliada:
 | PP-OCRv6 small | 57,4 | 70,1 | 72,0 | 73,1 | 73,6 | 73,6 | 74,6 | 70,6 | 8,5 % |
 | PP-OCRv6 tiny | 53,7 | 68,5 | 72,4 | 73,3 | 73,4 | 73,7 | 74,8 | 70,0 | 10,7 % |
 
-Es nuestro punto más débil: a 0,35× perdemos 13,4 ± 1,6 puntos contra small. Hasta PP-OCRv6 tiny encuentra mejor el texto.
+Es nuestro punto más débil: a 0,35× perdemos 13,4 ± 1,6 puntos contra small. Hasta PP-OCRv6 tiny encuentra mejor el texto. El 31-12 vimos que ampliar más la foto lo arregla, pero sin leer más texto: el límite ahí es el lector ([registro](REGISTRO.md)).
 
 ## Leer líneas
 

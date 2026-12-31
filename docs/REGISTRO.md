@@ -2,6 +2,38 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · En fotos pequeñas falla el lector, no el detector
+
+Al encoger las fotos a 0,35×, nuestro detector encontraba 13,4 ± 1,6 puntos menos de texto que el de PP-OCRv6 small. Hemos probado dos arreglos, cada uno con su criterio escrito antes de mirar.
+
+**Entrenar el detector con más tamaños** (`sizes.py`). Dos entrenamientos con renglones de 0,35× a 2,83× contra dos con la receta de siempre, 14 minutos cada uno y con las mismas fuentes.
+
+- **No llega.** A 0,35× encuentra 3,7 ± 0,7 puntos más (4,5 y 2,8). Pedíamos 5 con las dos semillas.
+- **El «no» es por un pelo.** El margen llega a 4,99 y el criterio descarta por debajo de 5. En ningún caso habría sido un sí.
+- **La página entera no cambia:** +0,1 ± 0,1 de media en cinco juegos. En CORD parecía ganar 1,0 ± 0,3; sin los recibos girados por error queda en +0,1 ± 0,1.
+
+**Ampliar más la foto antes de buscar** (`enlarge.py`), sin entrenar nada. Hoy se amplía como mucho al doble; aquí, hasta cuatro veces.
+
+| Texto encontrado | 0,35× | 0,50× | 0,71× |
+|---|---|---|---|
+| Hoy, hasta 2 veces | 44,0 | 61,3 | 67,7 |
+| Hasta 4 veces | 62,6 | 67,9 | 69,0 |
+| PP-OCRv6 small | 57,4 | 70,1 | 72,0 |
+
+Cumple el criterio (+18,6 ± 2,1), pero **el criterio medía recuadros y no texto leído**. Al leer con esos recuadros casi nada cambia, y en fotos a su tamaño se pierde un poco: −0,4 ± 0,2 en WildReceipt y −0,2 ± 0,1 en las fotos de campo.
+
+| Textos bien leídos, 141 fotos | 0,35× | 0,50× | 0,71× | 1× |
+|---|---|---|---|---|
+| Hoy | 29,1 | 49,0 | 72,0 | 82,3 |
+| Hasta 4 veces | 29,2 | 49,2 | 73,0 | 81,9 |
+| PP-OCRv6 small | 37,3 | 59,4 | 80,2 | 86,0 |
+
+**Lo que limita en fotos pequeñas es el lector** (`enlarge_text.py`, mirado después). A 0,35× encontramos más renglones que small y aun así leemos 8 puntos menos. El siguiente intento debería ir al lector, con renglones de pocos píxeles.
+
+Límites: son fotos grandes encogidas por nosotros, de un juego que también usamos para elegir lectores, y el error no incluye la suerte de cada entrenamiento. El paquete no cambia, no hay versión nueva y el examen sigue cerrado.
+
+**En marcha:** estudiar desde la segunda pasada las líneas que el lector falla, contra quitar la mitad a ciegas (`choose.py`). Son cuatro entrenamientos de 16 millones de líneas.
+
 ## 31-12-2026 · Portal de facturas en el navegador
 
 [Portal](https://maxprain12.github.io/many-ocr/portal.html): se suelta un `.zip` y cada factura pasa a ser una ficha con cada dato unido a su sitio en la página. Las fichas alimentan un panel con totales por mes y por emisor. Todo se guarda en el navegador (IndexedDB).

@@ -6,6 +6,8 @@ Los nombres entre paréntesis son programas: `python tools/run.py` dice en qué 
 
 ## Últimos
 
+**En fotos pequeñas falla el lector, no el detector.** Entrenar el detector con más tamaños suma 3,7 ± 0,7 puntos de texto encontrado a 0,35× (pedíamos 5). Ampliar más la foto antes de buscar suma 18,6 ± 2,1 sin entrenar y pasa a PP-OCRv6 small. Pero el texto bien leído no cambia (+0,1 ± 0,4), y small lee 8 puntos más. No entra ninguno de los dos (`sizes.py`, `enlarge.py`, `enlarge_text.py`).
+
 **Un modelo de visión y lenguaje abierto no lee mejor nuestros recibos.** PaddleOCR-VL-1.6 queda a −3,25 ± 1,09 puntos de many-ocr-18 en la media de SROIE, CORD y las fotos de campo (validación). En 23 de 1.153 páginas repite texto sin parar; sin ellas la distancia es −1,96 ± 0,64 y en CORD 800 empata. En importes de CORD, PP-OCRv6 small nos gana por 2,65 ± 0,74: es el siguiente punto débil (`vlm.py`, [detalle](modelo-grande.md)).
 
 **El modo rápido entero sin textos de Wikipedia empata, menos en CORD.** +0,1 ± 0,4 en WildReceipt y +0,2 ± 0,4 en recibos estropeados, pero −1,7 ± 0,3 en CORD (validación, dos entrenamientos por lado). Casi toda esa pérdida son recibos derechos que el programa gira por error. No hay versión nueva (`stack.py`, `turned.py`).
