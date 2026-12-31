@@ -3,7 +3,7 @@
 These are the same steps, weights and thresholds that were measured in the research scripts (detect.py, correct.py, slots.py, juror.py, team.py);
 tests/test_same.py checks that both give the same text.
 
-  fast      many-ocr-18: one small reader, a bigger one only when it doubts, a corrector for the doubtful letters
+  fast      many-ocr-19: one small reader, a bigger one only when it doubts, a corrector for the doubtful letters
   accurate  many-ocr-16: two such readings of two cuts of the line; if they differ, two more by readers that also studied shaken and blurred photos, and a vote letter by letter
 """
 import math

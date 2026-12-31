@@ -4,6 +4,8 @@
 
 **En una frase:** en la media de tres juegos de recibos el modelo grande queda 3,25 ± 1,09 puntos por detrás de many-ocr-18. Buena parte de esa distancia son páginas en las que repite texto sin parar.
 
+**Medido con many-ocr-18.** Desde el 1-1-2027 el paquete lleva many-ocr-19, que cambia sobre todo los importes con coma ([registro](REGISTRO.md)). Estas pruebas no se han repetido con ella.
+
 ## Palabras acertadas
 
 | F1 de palabras exactas | many-ocr-18 | PP-OCRv6 small | Modelo grande | Grande menos many-ocr-18 |

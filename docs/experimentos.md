@@ -1,10 +1,12 @@
 # Experimentos
 
-Qué hemos probado y qué dio, también cuando no funcionó. Cada párrafo se escribió al terminar su prueba, así que «aún no está en el paquete» o «recomendamos la 12» se refieren a ese día: hoy el modo rápido es many-ocr-18. El detalle y las fechas están en el [registro](REGISTRO.md).
+Qué hemos probado y qué dio, también cuando no funcionó. Cada párrafo se escribió al terminar su prueba, así que «aún no está en el paquete» o «recomendamos la 12» se refieren a ese día: hoy el modo rápido es many-ocr-19. El detalle y las fechas están en el [registro](REGISTRO.md).
 
 Los nombres entre paréntesis son programas: `python tools/run.py` dice en qué carpeta está cada uno.
 
 ## Últimos
+
+**many-ocr-19: la coma de los importes se cura con ejemplos.** El lector había estudiado 92 renglones reales con decimal con coma y unos 48.900 con punto. Decidir el signo sumando la evidencia de todo el ticket no ayuda (137 comas como punto en 68 tickets, frente a 134). Dibujar el rabito de la coma en 25.112 importes reales, sí: 25, frente a 143 del control. En el examen, 87 tickets de España, pasa de 38 a 4 y los importes ganan 3,86 ± 1,30 puntos. A cambio, en tickets de otros países que mezclan signos lee más puntos como coma: 56, antes 27 (`comma.py`, `comma_train.py`, `exam19.py`).
 
 **SumoOCR tiny, el rival más parecido, lee peor y no es más lento.** −5,38 ± 0,29 puntos en palabras y −3,87 ± 0,49 en importes contra many-ocr-18, media de cinco juegos de validación; en 1 núcleo, mediana de 126 ms frente a 129. Los dos siguen en la frontera. En esa media PP-OCRv6 small nos gana por 0,63 ± 0,25 (`sumo.py`, [detalle](sumoocr.md)).
 

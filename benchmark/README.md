@@ -6,7 +6,7 @@ Cómo se mide many-ocr y cómo se mide a los demás: mismas líneas y páginas, 
 |---|---|
 | `bench`, `bench_real`, `bench_synth` | nuestros lectores en líneas sintéticas y reales |
 | `engines_real`, `engine_ocria`, `page_ref`, `turk_ref` | los rivales: Tesseract, PP-OCR y OCRia |
-| `page_exam`, `exam13` a `exam18`, `q8_exam`, `worn18` | el examen, una vez por versión |
+| `page_exam`, `exam13` a `exam19`, `q8_exam`, `worn18` | el examen, una vez por versión |
 | `field` y `field_*`, `tickets_es` | el paquete instalable con fotos de campo |
 | `paired`, `paired_test`, `amounts` | diferencias con su error |
 | `*_ms` | tiempos |

@@ -2,7 +2,7 @@
 
 Todo se mide en un solo núcleo de CPU y con los mismos recibos para todos. Los números completos están en [results/lines.csv](../results/lines.csv) y [results/pages.csv](../results/pages.csv); la historia de cada versión, en el [registro](REGISTRO.md).
 
-Hoy el modo rápido es many-ocr-18. Las notas de versiones anteriores que recomiendan la 12 son de antes.
+Hoy el modo rápido es many-ocr-19. Las notas de versiones anteriores que recomiendan la 12 son de antes.
 
 Frente a un modelo de visión y lenguaje abierto: [modelo-grande.md](modelo-grande.md). Frente al rival más parecido, SumoOCR tiny: [sumoocr.md](sumoocr.md).
 
@@ -15,7 +15,8 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 | Sistema | SROIE (recibos escaneados) | CORD (fotos de recibos) | Sintéticas | ms por línea, recibos |
 |---|---|---|---|---|
 | **many-ocr-12, la 09 en enteros de 8 bits** (3,35 M) | 87,0 % | 77,2 % | 85,2 % | 2,1 |
-| **many-ocr-18, la 17 entrenada más horas** (3,76 M; modo rápido del paquete) | **91,6 %** | 83,5 % | **89,6 %** | 2,2 |
+| **many-ocr-19, la 18 que ha estudiado la coma** (3,76 M; modo rápido del paquete) | 91,3 % | 84,0 % | **89,8 %** | 2,2 (el de la 18, misma red) |
+| many-ocr-18, la 17 entrenada más horas (3,76 M) | **91,6 %** | 83,5 % | 89,6 % | 2,2 |
 | many-ocr-17, con un lector que ve la línea entera (3,76 M) | 87,6 % | 78,1 % | 85,0 % | 2,8 |
 | many-ocr-16, el jurado de páginas leyendo líneas sueltas (8,2 M) | sin recalcular | 78,0 % | 86,4 % | 4,8 |
 | many-ocr-14, la 12 mirando otra vez cada coma (3,44 M) | 86,9 % | 77,1 % | 85,2 % | 2,2 |
@@ -62,12 +63,13 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 
 | Lector | SROIE | CORD | ms por página (mediana) |
 |---|---|---|---|
-| **detector propio + many-ocr-16** | **88,9** | 84,9 | 312 |
-| detector propio + many-ocr-11 | **88,9** | 85,2 | 310 |
+| detector propio + many-ocr-16 | 88,9 | 84,9 | 312 |
+| detector propio + many-ocr-11 | 88,9 | 85,2 | 310 |
 | detector propio + many-ocr-10 | 88,8 | 84,9 | 417 |
 | detector propio + many-ocr-09 | 88,2 | 82,6 | 208 |
 | detector propio + many-ocr-12 | 88,2 | 82,7 | **150** |
-| detector propio + many-ocr-18 (modo rápido del paquete) | 92,7 | 84,7 | 163 (la 12, ese mismo día: 177) |
+| **detector propio + many-ocr-19** (modo rápido del paquete) | **92,8** | 84,8 | 163 (el de la 18, misma red) |
+| detector propio + many-ocr-18 | 92,7 | 84,7 | 163 (la 12, ese mismo día: 177) |
 | detector propio + many-ocr-17 | 88,5 | 83,3 | 193 (la 12, ese mismo día: 173) |
 | detector propio + many-ocr-15 | 88,8 | 85,3 | 323 |
 | detector propio + many-ocr-14 | 88,2 | 83,2 | 158 |
@@ -78,6 +80,19 @@ Líneas leídas sin ningún error, un núcleo de un i7-12700, línea a línea:
 | Tesseract 5 | 74,2 | 45,7 | 232 |
 
 Nuestro detector y nuestros lectores entrenaron con otros recibos de SROIE; la comparación limpia es CORD. Ahí many-ocr-11 empata con PP-OCRv6 small (+0,6 ± 1,0) y tarda unas diez veces menos. PP-OCR va con sus ajustes de fábrica; nuestro corte de duda se eligió con recibos de validación de CORD. Falta comparar con otros lectores de páginas completos, como LiteParse con OCRia.
+
+**many-ocr-19** es la 18 con el lector pequeño entrenado además con importes con coma. En estas páginas no se distingue con claridad de la 18 (+0,13 ± 0,08 en SROIE y +0,30 ± 0,50 en CORD, leídas las dos con el paquete). Donde cambia es en los tickets con coma decimal:
+
+| Tickets de supermercado, leídos una vez | many-ocr-19 | many-ocr-18 | PP-OCRv6 small | Tesseract 5 |
+|---|---|---|---|---|
+| España, 87: importes, F1 | **97,7** | 93,9 | 97,2 | 63,1 |
+| España, 87: palabras, F1 | 93,2 | 92,3 | **96,1** | 70,5 |
+| España: comas leídas como punto, de 800 | 4 | 38 | 8 | 1 |
+| Otros países, 119: importes, F1 | 73,1 | 68,9 | **82,8** | 42,8 |
+| Otros países, 119: palabras, F1 | 76,4 | 75,0 | **85,3** | 48,9 |
+| Otros países: puntos leídos como coma | 56 | 27 | 34 | 68 |
+
+En España empata con PP-OCRv6 small en importes (+0,52 ± 0,79) y pierde en palabras por 2,97 ± 0,77. En los demás países small va muy por delante. Los números, en [results/tickets_es.csv](../results/tickets_es.csv).
 
 **OCRia lee mejor las fotos.** En validación de CORD, con los renglones de nuestro detector, many-ocr-11 consigue 86,6 y OCRia 84,8, pero ganamos por callar lo dudoso. Si OCRia imprime solo los renglones que many-ocr-09 imprime, sube a 90,1.
 

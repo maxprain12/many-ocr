@@ -4,6 +4,8 @@
 
 **En una frase:** many-ocr-18 acierta más palabras en los cinco juegos, pero SumoOCR no es más lento, así que los dos siguen en la frontera.
 
+**Medido con many-ocr-18.** Desde el 1-1-2027 el paquete lleva many-ocr-19, que cambia sobre todo los importes con coma ([registro](REGISTRO.md)). Estas pruebas no se han repetido con ella.
+
 ## Palabras acertadas
 
 | Juego | many-ocr-18 | PP-OCRv6 small | SumoOCR tiny | SumoOCR menos many-ocr-18 |

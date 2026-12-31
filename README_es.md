@@ -26,14 +26,18 @@ Python 3.10 o posterior. Más opciones (JSON con posiciones, carpetas, coma deci
 
 Páginas enteras, palabras exactas (F1), un núcleo de un i7-12700. Los rivales van con sus ajustes de fábrica.
 
-| | many-ocr-18 (por defecto) | PP-OCRv6 small | Tesseract 5 |
+| | many-ocr-19 (por defecto) | PP-OCRv6 small | Tesseract 5 |
 |---|---|---|---|
-| Recibos escaneados (SROIE, examen) | **92,7** | 88,1 | 74,2 |
-| Fotos (CORD, examen) | 84,7 | 84,6 | 45,7 |
+| Recibos escaneados (SROIE, examen) | **92,8** | 88,1 | 74,2 |
+| Fotos (CORD, examen) | 84,8 | 84,6 | 45,7 |
 | 193 fotos de campo | 89,6 | **90,1** | 66,2 |
+| 87 tickets de España, importes | **97,7** | 97,2 | 63,1 |
+| 87 tickets de España, todas las palabras | 93,2 | **96,1** | 70,5 |
 | Tiempo mediano por página del examen | **0,16 s** | 3,2 s | 0,23 s |
 
-**Dónde pierde.** En fotos variadas de recibos (WildReceipt) PP-OCRv6 small encuentra mejor el texto (Hmean 74,1 frente a 72,0) y lo lee mejor (84,6 % frente a 80,5 %); las fotos pequeñas son nuestro punto más débil. También acierta más importes en CORD (validación, F1 86,7 frente a 84,1). En líneas recortadas de CORD va por delante OCRia-nano-1.5 (85,8 % frente a 83,5 %). many-ocr ha estudiado recibos del mismo tipo que los de SROIE, y nunca CORD. Está hecho para recibos: no esperes lo mismo en otros documentos, y revisa los importes. Todas las tablas y cómo leerlas: [docs/resultados.md](docs/resultados.md).
+**Dónde pierde.** En fotos variadas de recibos (WildReceipt) PP-OCRv6 small encuentra mejor el texto (Hmean 74,1 frente a 72,0) y lo lee mejor (84,6 % frente a 80,5 %); las fotos pequeñas son nuestro punto más débil. También acierta más palabras en los tickets de España, y va muy por delante en los de otros países (importes, F1 82,8 frente a 73,1), donde many-ocr-19 aún confunde comas y puntos. En líneas recortadas de CORD va por delante OCRia-nano-1.5 (85,8 % frente a 84,0 %). many-ocr ha estudiado recibos del mismo tipo que los de SROIE, y nunca CORD. Está hecho para recibos: no esperes lo mismo en otros documentos, y revisa los importes. Todas las tablas y cómo leerlas: [docs/resultados.md](docs/resultados.md).
+
+Los tiempos, las fotos de campo, las cifras de WildReceipt y las dos comparaciones de abajo se midieron con many-ocr-18. many-ocr-19 es la misma red, con un lector que ha estudiado además importes con coma decimal.
 
 **Frente a un modelo de visión y lenguaje.** PaddleOCR-VL-1.6, un modelo abierto de unos mil millones de parámetros, queda 3,25 ± 1,09 puntos por detrás en la media de tres juegos de validación y tarda 66 s por página en un núcleo, frente a 0,13 s (9 páginas). Buena parte de esa distancia son páginas en las que repite texto sin parar; sin ellas empata en 800 páginas de CORD. Tablas y límites: [docs/modelo-grande.md](docs/modelo-grande.md).
 
@@ -43,7 +47,7 @@ Páginas enteras, palabras exactas (F1), un núcleo de un i7-12700. Los rivales 
 
 | Modo | Versión | Qué hace |
 |---|---|---|
-| por defecto | many-ocr-18 | detector de renglones, lector pequeño, lector mayor para lo dudoso y corrector de letras |
+| por defecto | many-ocr-19 | detector de renglones, lector pequeño, lector mayor para lo dudoso y corrector de letras |
 | `--accurate` | many-ocr-16 | cuatro lectores y un voto; es anterior, tarda más y hoy no lee mejor que el modo por defecto |
 
 Archivos, origen y sumas de comprobación: [many_ocr/models/README.md](many_ocr/models/README.md).

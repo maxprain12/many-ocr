@@ -124,12 +124,15 @@ checks_passed: [items_add_up]
         <div class="scroll"><table>
           <thead><tr><th data-t="rw">Words read right (F1)</th><th>many-ocr</th><th>PP-OCRv6 small</th><th>Tesseract 5</th></tr></thead>
           <tbody>
-            <tr><td data-t="ra">Scanned receipts</td><td><b>92.7</b></td><td>88.1</td><td>74.2</td></tr>
-            <tr><td data-t="rb">Receipt photos (CORD)</td><td>84.7</td><td>84.6</td><td>45.7</td></tr>
+            <tr><td data-t="ra">Scanned receipts</td><td><b>92.8</b></td><td>88.1</td><td>74.2</td></tr>
+            <tr><td data-t="rb">Receipt photos (CORD)</td><td>84.8</td><td>84.6</td><td>45.7</td></tr>
             <tr><td data-t="rc">Field photos</td><td>89.6</td><td><b>90.1</b></td><td>66.2</td></tr>
+            <tr><td data-t="re">Receipts from Spain</td><td>93.2</td><td><b>96.1</b></td><td>70.5</td></tr>
+            <tr><td data-t="rf">Receipts from Spain, amounts only</td><td><b>97.7</b></td><td>97.2</td><td>63.1</td></tr>
             <tr><td data-t="rd">Seconds per page, Python, one core</td><td><b>0.16</b></td><td>3.2</td><td>0.23</td></tr>
           </tbody>
         </table></div>
+        <p class="note"><span data-t="rg">It now reads with many-ocr-19, which stops taking the comma of an amount for a dot: 4 of 800 in 87 receipts from Spain, against 38 before. On receipts that mix both signs it still gets it wrong. Every other figure here (times, field photos, structure, invoices and comparisons) comes from the version before, 18.</span> <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/REGISTRO.md" data-t="rh">What changed</a></p>
       </div>
       <div>
         <h3 data-t="r2">Structure</h3>

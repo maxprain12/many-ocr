@@ -2,6 +2,39 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 1-1-2027 · many-ocr-19 y paquete 0.4.0: la coma de los importes
+
+En los tickets de España many-ocr leía muchas veces 1.90 donde pone 1,90. La causa estaba en el entrenamiento: entre los renglones reales que estudió la 18 había 92 con decimal con coma y unos 48.900 con punto.
+
+**Primero, sin entrenar.** Sumar la evidencia de todos los importes del ticket para decidir un solo signo no arregla nada: 137 comas leídas como punto en 68 tickets, frente a 134 (`comma.py`).
+
+**Después, entrenando.** El lector pequeño de la 18 estudió 2 millones de líneas más (16 minutos). Entre ellas, 25.112 importes reales a los que dibujamos el rabito de la coma y las líneas con coma de unas facturas y recibos portugueses. El control estudió las mismas líneas con su punto. Comas como punto en los 68 tickets: 25 y 12 con dos semillas; en sus controles, 143 y 97 (`comma_make.py`, `comma_train.py`).
+
+**El examen, una sola vez.** El criterio se escribió antes: la mitad de comas mal leídas o menos, importes mejores por 2 errores típicos y sin empeorar en lo demás (`exam19.py`). **Pasa.**
+
+| 87 tickets de España | many-ocr-18 | many-ocr-19 | PP-OCRv6 small |
+|---|---|---|---|
+| Comas leídas como punto, de 800 | 38 | **4** | 8 |
+| Importes, F1 | 93,9 | **97,7** | 97,2 |
+| Palabras, F1 | 92,3 | 93,2 | **96,1** |
+
+| Lo demás, F1 | many-ocr-18 | many-ocr-19 | Diferencia |
+|---|---|---|---|
+| Páginas de SROIE, palabras | 92,7 | 92,8 | +0,13 ± 0,08 |
+| Páginas de CORD, palabras | 84,5 | 84,8 | +0,30 ± 0,50 |
+| CORD, importes con miles | 82,8 | 85,6 | +2,75 ± 0,90 |
+| Recibos estropeados, palabras | 72,3 | 72,3 | 0,00 ± 0,12 |
+| Recibos estropeados, importes | 82,1 | 81,8 | −0,30 ± 0,24 |
+
+- **Contra PP-OCRv6 small en España:** empate en importes (+0,52 ± 0,79). En palabras sigue por delante, 2,97 ± 0,77 puntos.
+- **Lo que empeora.** En 119 tickets de otros países los importes suben 4,21 ± 1,94 puntos, pero lee más puntos como coma: 56, antes 27. Casi todos son tickets que mezclan los dos signos.
+- **En líneas sueltas no se distingue de la 18:** SROIE −0,27 ± 0,27, CORD +0,46 ± 0,57.
+- **La fila de CORD:** la 18 da aquí 84,5 y no los 84,7 de su examen porque las dos se leyeron con el paquete instalable, no con el código de investigación.
+- **Tiempo:** la red tiene la misma forma. En las 193 fotos de campo, 125 ms por foto; la 18, 126.
+
+**El paquete 0.4.0** lleva la 19 en el modo rápido. Solo cambia una red, `read_e.onnx`; el modo preciso es el mismo. La [web](https://maxprain12.github.io/many-ocr/) también lee ya con ella.
+
+**Límites.** Los tickets de España son sobre todo de supermercado. Las comas dibujadas son nuestras. No hemos repetido con la 19 las pruebas de PP-OCRv6 ni las comparaciones con SumoOCR y PaddleOCR-VL. Es la primera versión del paquete con licencia PolyForm Noncommercial; la 0.3.0 sigue siendo MIT.
 ## 31-12-2026 · SumoOCR tiny, el rival más parecido: lee peor y no es más lento
 
 [SumoOCR tiny](https://github.com/docsumo/sumoOCR-tiny) (1,04 M de parámetros, Apache 2.0) contra many-ocr-18 y PP-OCRv6 small, con sus ajustes de fábrica. El criterio se escribió antes de que leyera nada (`sumo.py`).

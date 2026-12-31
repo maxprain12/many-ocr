@@ -115,6 +115,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Etiquetas completas de SROIE: −0,42 ± 0,22 en WildReceipt; se quedan por ser las correctas
 - [x] Examen del lector de 16 millones de líneas (many-ocr-18): SROIE 92,7, CORD 84,7 en páginas
 - [x] many-ocr-18 en el modo rápido del paquete, versión 0.3.0 (`pack18.py`)
+- [x] Comas de los importes (`comma_train.py`, `exam19.py`): en 87 tickets de España, de 38 a 4 leídas como punto. Es many-ocr-19, versión 0.4.0
+- [ ] Tickets que mezclan coma y punto: la 19 lee más puntos como coma que la 18 (56 y 27 en 119 tickets de otros países)
 - [x] Modo preciso rehecho con cuatro lectores como el de la 18: +1,68 ± 0,09 puntos de media sobre la 18 en validación, 1,59 veces su tiempo
 - [ ] Llevar ese modo preciso al paquete: falta pasar el examen una vez
 - [x] Dos vistas de la misma línea que deben coincidir (`long.py --twin`): −5,29 ± 0,29 en WildReceipt, −0,64 ± 0,23 a igual proporción de líneas; se deja

@@ -64,14 +64,16 @@ Almost: the networks give the same numbers, and the straightened lines differ by
 
 | Same pictures, both versions | 68 real receipts from Spain | 100 scanned receipts (SROIE, validation) |
 |---|---|---|
-| Lines with exactly the same text | 93.5 % | 95.7 % |
-| Words (F1), browser minus Python | +0.11 ± 0.28 | +0.20 ± 0.13 |
-| Amounts (F1), browser minus Python | −0.22 ± 0.73 | −0.08 ± 0.17 |
+| Lines with exactly the same text | 93.7 % | 96.0 % |
+| Words (F1), browser minus Python | +0.04 ± 0.31 | +0.02 ± 0.13 |
+| Amounts (F1), browser minus Python | −0.78 ± 0.40 | +0.08 ± 0.17 |
 | Median time per page, one core of an i7-12700 | 0.87 s against 0.16 s | 1.24 s against 0.22 s |
 
-± is one standard error over receipts. The browser was measured with the same WebAssembly file in Node, while the graphics card was training; a phone will be slower. The Spanish receipts are the ones from Spain in the training part of [Sr-Carlos/tickets-de-la-compra](https://huggingface.co/datasets/Sr-Carlos/tickets-de-la-compra) (photos of Open Prices, CC BY-SA 4.0): used to measure, never to train.
+Measured with many-ocr-19, which the page uses since 1 January 2027; the times are those of many-ocr-18, the same network. ± is one standard error over receipts. The browser was measured with the same WebAssembly file in Node, while the graphics card was training; a phone will be slower. The Spanish receipts are the ones from Spain in the training part of [Sr-Carlos/tickets-de-la-compra](https://huggingface.co/datasets/Sr-Carlos/tickets-de-la-compra) (photos of Open Prices, CC BY-SA 4.0): used to measure, never to train.
 
 ## Does it understand the receipt?
+
+Counted with many-ocr-18. With many-ocr-19 only the half used to write the rules was counted again: no field went down (its totals, 82 of 92 both times). The invoice tables above are also from many-ocr-18.
 
 228 validation receipts: 60 of SROIE, 100 of CORD and 68 from Spain. The rules of `twin.js` were written looking only at half of them; this is the other half. No exam was opened.
 

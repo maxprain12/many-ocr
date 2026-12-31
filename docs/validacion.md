@@ -4,6 +4,8 @@
 
 **En una frase:** many-ocr-18 lee mejor los recibos escaneados y no inventa palabras, pero en fotos variadas PP-OCRv6 small encuentra mejor los renglones y los lee mejor.
 
+**Medido con many-ocr-18.** Desde el 1-1-2027 el paquete lleva many-ocr-19, que cambia sobre todo los importes con coma ([registro](REGISTRO.md)). Estas pruebas no se han repetido con ella.
+
 | Prueba | many-ocr-18 | PP-OCRv6 small | Diferencia |
 |---|---|---|---|
 | Encontrar el texto, 423 fotos variadas (Hmean) | 72,0 | **74,1** | −2,1 ± 0,9 |
