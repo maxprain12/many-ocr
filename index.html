@@ -159,6 +159,34 @@ checks_passed: [items_add_up]
       </table></div>
       <p class="note"><span data-t="vn">Validation receipts, so these figures are not those of the table above. Part of the distance is that the big model sometimes repeats text without stopping: in 20 of 800 CORD pages. Leaving those pages out, the two tie there. Its time on one core was measured on 9 pages.</span> <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/modelo-grande.md" data-t="vl">The whole comparison and its limits</a></p>
     </div>
+    <div class="two versus">
+      <div>
+        <h3 data-t="u1">Against the rival most like it</h3>
+        <div class="scroll"><table>
+          <thead><tr><th data-t="u1h">Mean of five sets of receipts</th><th>many-ocr</th><th>PP-OCRv6 small</th><th>SumoOCR tiny</th></tr></thead>
+          <tbody>
+            <tr><td data-t="ua">Words read right</td><td>85.8</td><td><b>86.4</b></td><td>80.4</td></tr>
+            <tr><td data-t="ub">Amounts read right</td><td>87.7</td><td><b>88.9</b></td><td>83.8</td></tr>
+            <tr><td data-t="uc">Milliseconds per page, median</td><td>129</td><td>1642</td><td><b>126</b></td></tr>
+            <tr><td data-t="ud">Milliseconds per page, mean</td><td>147</td><td>1846</td><td><b>114</b></td></tr>
+          </tbody>
+        </table></div>
+        <p class="note"><span data-t="un">SumoOCR tiny is smaller and no slower, and misses more words. One processor core, validation receipts.</span> <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/sumoocr.md" data-t="ul">The whole comparison and its limits</a></p>
+      </div>
+      <div>
+        <h3 data-t="i1">Invoices</h3>
+        <div class="scroll"><table>
+          <thead><tr><th data-t="r2h">Found and right</th><th data-t="i1n">15 invented invoices, counted once</th></tr></thead>
+          <tbody>
+            <tr><td data-t="ia">Total, base and tax</td><td>15 / 15</td></tr>
+            <tr><td data-t="ib">Complete lines</td><td>131 / 140</td></tr>
+            <tr><td data-t="ic">Customer</td><td>9 / 15</td></tr>
+            <tr><td data-t="id">Issuer</td><td>7 / 15</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note"><span data-t="in">Clean PDFs that we made up, each with its own design: real invoices may go worse. Two came out with a mistake and no warning, so check the names.</span> <a href="https://github.com/maxprain12/many-ocr/blob/main/web/README.md" data-t="il">How it was measured</a></p>
+      </div>
+    </div>
     <p class="note"><span data-t="rn">Small or distant photos are its weak point, and it is built for printed receipts: expect less on long documents, and nothing on handwriting. In the browser it takes about a second per receipt on a desktop computer. Always check the amounts.</span> <a href="https://github.com/maxprain12/many-ocr/blob/main/docs/resultados.md" data-t="rl">All the results</a></p>
   </section>
 

@@ -15,6 +15,7 @@ import { twin, place, date, money } from "./twin.js";
  * @property {?string} currency    EUR
  * @property {?number} subtotal    before tax
  * @property {?number} tax
+ * @property {?number} withholding  what the customer keeps back (IRPF); the total is base + tax - withholding
  * @property {?number} total
  * @property {?string} payment_method  card, cash, transfer, direct_debit
  * @property {{description: string, quantity: ?number, unit_price: ?number, tax_rate: ?number, amount: ?number, page: number}[]} lines
@@ -23,9 +24,9 @@ import { twin, place, date, money } from "./twin.js";
  * @property {Object<string, {page: number, bbox: number[], text: string, confidence: number}>} evidence  bbox: x, y, width, height, from 0 to 1
  */
 export const SCHEMA = "many-ocr.invoice/1", LOW = .9;
-export const FIELDS = ["issuer", "issuer_tax_id", "customer", "customer_tax_id", "number", "issue_date", "due_date", "subtotal", "tax", "total", "payment_method"];
-const FROM = { issuer: "merchant", issuer_tax_id: "tax_id", customer: "customer", customer_tax_id: "customer_tax_id", number: "number", issue_date: "date", subtotal: "subtotal", tax: "tax", total: "total", payment_method: "payment" };
-export const NUMBERS = new Set(["subtotal", "tax", "total"]), DATES = new Set(["issue_date", "due_date"]);
+export const FIELDS = ["issuer", "issuer_tax_id", "customer", "customer_tax_id", "number", "issue_date", "due_date", "subtotal", "tax", "withholding", "total", "payment_method"];
+const FROM = { issuer: "merchant", issuer_tax_id: "tax_id", customer: "customer", customer_tax_id: "customer_tax_id", number: "number", issue_date: "date", subtotal: "subtotal", tax: "tax", withholding: "withholding", discount: "discount", total: "total", payment_method: "payment" };
+export const NUMBERS = new Set(["subtotal", "tax", "withholding", "discount", "total"]), DATES = new Set(["issue_date", "due_date"]);
 const bare = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), near = (a, b) => Math.abs(a - b) < .006, r2 = v => Math.round(v * 100) / 100, DUE = /\b(vencimiento|vence|vto|due date|due on|payment due|pagar antes)\b/;
 
 /** The corners of some lines on the photo as it was given, from 0 to 1 */
@@ -57,11 +58,11 @@ export function build(pages) {
       F[key] = { value: f.value, page: n + 1, quad: q, bbox: [Math.min(...X), Math.min(...Y), Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y)].map(v => +v.toFixed(4)), text: E.map(c => c.text).join(" "), confidence: +conf.toFixed(3) };
     };
     words += " " + bare(page.text); for (const [key, k] of Object.entries(FROM)) if (d.fields[k]) put(key, d.fields[k]); const v = due(d); if (v) put("due_date", v);
-    for (const i of d.items) if (i.amount !== null || i.name) { const C = of(i.lines); lines.push({ description: i.name, quantity: i.quantity, unit_price: i.unit_price, tax_rate: i.tax_rate ?? null, amount: i.amount, page: n + 1, quad: C.length ? quad(d, page, C) : null, confidence: C.length ? +Math.min(...C.map(c => c.conf)).toFixed(3) : 1 }); }
+    for (const i of d.items) if (i.amount !== null || i.name) { const C = of(i.lines); lines.push({ description: i.name, quantity: i.quantity, unit_price: i.unit_price, tax_rate: i.tax_rate ?? null, amount: i.amount, net: i.base ?? i.amount, off: i.discount_rate || 0, page: n + 1, quad: C.length ? quad(d, page, C) : null, confidence: C.length ? +Math.min(...C.map(c => c.conf)).toFixed(3) : 1 }); }
     for (const c of d.checks) if (c.check === "lines_add_up" || c.check === "qr_total") said.push(c);
   });
   // a loose digit is the easiest thing to miss: amount by price gives it back, and it is marked as worked out
-  for (const l of lines) if (l.quantity === null && l.unit_price > 0 && l.amount > 0) { const n = l.amount / l.unit_price; if (n < 1000 && Math.abs(n - Math.round(n)) < 1e-6 && n >= 1) { l.quantity = Math.round(n); l.inferred = ["quantity"]; } }
+  for (const l of lines) { const p = l.unit_price * (1 - l.off / 100), n = Math.round(l.net / p); if (l.quantity === null && p > .02 && l.net > 0 && n >= 1 && n < 1000 && Math.abs(n * p - l.net) < (l.off ? .00501 : 1e-4)) { l.quantity = n; l.inferred = ["quantity"]; } delete l.net; delete l.off; }
   const numbers = [...new Set(D.map(d => d.fields.number?.value).filter(Boolean))], currency = D.map(d => d.currency).find(Boolean) || null;
   return { type: /\b(factura|invoice)\b/.test(words) && !/factura simplificada/.test(words) ? "invoice" : "receipt", currency, fields: F, lines, said, numbers, text: words.trim().length > 0 };
 }
@@ -71,9 +72,9 @@ export const value = (doc, k) => doc.edits && k in doc.edits ? doc.edits[k] : do
 
 /** Do the figures agree? Counted again on every correction */
 export function checks(doc) {
-  const o = [], s = value(doc, "subtotal"), t = value(doc, "tax"), T = value(doc, "total"), L = doc.lines || [];
-  if (s !== null && t !== null && T !== null) o.push({ check: "base_plus_tax", ok: near(s + t, T), found: r2(s + t), expected: T });
-  if (L.length && (T !== null || s !== null) && L.every(l => l.amount !== null)) { const n = r2(L.reduce((a, l) => a + l.amount, 0)), hit = [s, T].find(v => v !== null && near(v, n)); o.push({ check: "lines_sum", ok: hit !== undefined, found: n, expected: hit ?? s ?? T }); }
+  const o = [], s = value(doc, "subtotal"), t = value(doc, "tax"), T = value(doc, "total"), W = value(doc, "withholding") || 0, off = value(doc, "discount") || 0, L = doc.lines || [];
+  if (s !== null && t !== null && T !== null) o.push({ check: "base_plus_tax", ok: near(s + t - W, T), found: r2(s + t - W), expected: T });
+  if (L.length && (T !== null || s !== null) && L.every(l => l.amount !== null)) { const n = r2(L.reduce((a, l) => a + l.amount, 0) - off), with_ = T === null ? null : r2(T + W), hit = near(s ?? NaN, n) ? s : with_ !== null && Math.abs(with_ - n) < .006 + (L.some(l => l.tax_rate) ? .005 * L.length : 0) ? with_ : undefined; o.push({ check: "lines_sum", ok: hit !== undefined, found: n, expected: hit ?? s ?? T }); }
   for (const c of doc.said || []) o.push(c.check === "qr_total" ? { ...c, found: T, ok: T !== null && near(T, c.expected) } : c);
   return o;
 }
@@ -94,5 +95,5 @@ export const status = (doc, twice) => doc.state !== "done" ? doc.state : doc.rev
 export function dto(doc, twice) {
   const v = k => value(doc, k), E = {}; for (const k of FIELDS) { const f = doc.fields[k]; if (f) E[k] = { page: f.page, bbox: f.bbox, text: f.text, confidence: f.confidence }; }
   return { schema: SCHEMA, source: { file: doc.path, archive: doc.archive, pages: doc.pages.length, sha256: doc.sha }, type: doc.type, issuer: { name: v("issuer"), tax_id: v("issuer_tax_id") }, customer: { name: v("customer"), tax_id: v("customer_tax_id") }, number: v("number"), issue_date: v("issue_date"), due_date: v("due_date"), currency: doc.currency,
-    subtotal: v("subtotal"), tax: v("tax"), total: v("total"), payment_method: v("payment_method"), lines: doc.lines.map(({ quad, confidence, ...l }) => l), checks: checks(doc), review: { status: status(doc, twice), reasons: reasons(doc, twice).map(r => r.join(":")), corrected: Object.keys(doc.edits) }, evidence: E };
+    subtotal: v("subtotal"), tax: v("tax"), withholding: v("withholding"), total: v("total"), payment_method: v("payment_method"), lines: doc.lines.map(({ quad, confidence, ...l }) => l), checks: checks(doc), review: { status: status(doc, twice), reasons: reasons(doc, twice).map(r => r.join(":")), corrected: Object.keys(doc.edits) }, evidence: E };
 }
