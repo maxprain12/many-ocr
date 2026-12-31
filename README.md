@@ -70,4 +70,4 @@ python tools/run.py chart_pages      # runs one; the training recipes are in doc
 
 ## Licence
 
-Code and weights are [MIT](LICENSE). The drawn training lines use texts from Wikipedia (CC BY-SA); every source is in [docs/datos.md](docs/datos.md).
+Free for noncommercial use; **commercial use needs the author's permission** ([how to ask](COMMERCIAL.md)). Code and weights are under the [PolyForm Noncommercial License 1.0.0](LICENSE). Version 0.3.0 and everything before it came out under MIT and keeps it. The drawn training lines use texts from Wikipedia (CC BY-SA); every source is in [docs/datos.md](docs/datos.md).

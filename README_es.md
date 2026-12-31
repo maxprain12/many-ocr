@@ -70,4 +70,4 @@ python tools/run.py chart_pages      # lanza uno; las recetas de entrenamiento e
 
 ## Licencia
 
-El código y los pesos son [MIT](LICENSE). Las líneas dibujadas para entrenar usan textos de Wikipedia (CC BY-SA); todas las fuentes están en [docs/datos.md](docs/datos.md).
+Gratis para uso no comercial; **el uso comercial necesita permiso del autor** ([cómo pedirlo](COMMERCIAL.md)). El código y los pesos llevan la [licencia PolyForm Noncommercial 1.0.0](LICENSE). La versión 0.3.0 y todo lo anterior salieron con MIT y la conservan. Las líneas dibujadas para entrenar usan textos de Wikipedia (CC BY-SA); todas las fuentes están en [docs/datos.md](docs/datos.md).

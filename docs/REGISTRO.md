@@ -2,6 +2,10 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · Licencia nueva: el uso comercial necesita permiso
+
+El código y los pesos pasan de MIT a [PolyForm Noncommercial 1.0.0](../LICENSE). Cualquier uso no comercial sigue siendo gratis; para el comercial hay que [pedir permiso](../COMMERCIAL.md). Lo publicado hasta hoy, incluida la versión 0.3.0, salió con MIT y la conserva. Los modelos no cambian.
+
 ## 31-12-2026 · Un modelo de visión y lenguaje, con los mismos recibos
 
 PaddleOCR-VL-1.6 (unos mil millones de parámetros, Apache 2.0) contra many-ocr-18 y PP-OCRv6 small. Criterio escrito antes de que leyera nada (`vlm.py`). Todas las tablas y los límites, en [modelo-grande.md](modelo-grande.md).

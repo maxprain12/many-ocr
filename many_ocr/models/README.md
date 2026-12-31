@@ -1,4 +1,4 @@
-Trained weights of many-ocr-18 (fast: lines, read_e, big_c, fix_a) and many-ocr-16 (accurate: all but read_e and big_c), MIT like the code. Trained on SROIE and CORU / ReceiptSense (both CC BY 4.0) and on synthetic lines; CORD was never trained on.
+Trained weights of many-ocr-18 (fast: lines, read_e, big_c, fix_a) and many-ocr-16 (accurate: all but read_e and big_c), under the PolyForm Noncommercial License 1.0.0 like the code (up to version 0.3.0, MIT). Trained on SROIE and CORU / ReceiptSense (both CC BY 4.0) and on synthetic lines; CORD was never trained on.
 
 The synthetic lines of many-ocr-18 and many-ocr-16 (and of many-ocr-12, the fast mode until version 0.2.0) were drawn with texts from [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), which are licensed [CC BY-SA](https://en.wikipedia.org/wiki/Wikipedia:Copyrights).
 

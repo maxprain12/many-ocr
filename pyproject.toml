@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "many-ocr"
-version = "0.3.0"
+version = "0.3.1.dev0"
 description = "Receipts and tickets to text on one CPU core, offline"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 dependencies = ["numpy>=1.26", "onnxruntime>=1.18", "opencv-python-headless>=4.8", "pillow>=10", "rapidfuzz>=3.6"]
 
 [project.urls]

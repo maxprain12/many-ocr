@@ -1,6 +1,6 @@
 # Datos y licencias
 
-El código es [MIT](../LICENSE). Los pesos de `many_ocr/models` son nuestros y también MIT. Este repositorio no redistribuye datos de entrenamiento ni modelos de terceros:
+El código y los pesos de `many_ocr/models` son nuestros y llevan la [licencia PolyForm Noncommercial 1.0.0](../LICENSE): gratis para uso no comercial; el comercial [necesita permiso](../COMMERCIAL.md). Lo publicado hasta la versión 0.3.0 salió con MIT y la conserva. Este repositorio no redistribuye datos de entrenamiento ni modelos de terceros:
 
 - [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (ICDAR 2019, Huang et al.), CC BY 4.0.
 - [CORD v2](https://github.com/clovaai/cord) (Clova AI), CC BY 4.0.

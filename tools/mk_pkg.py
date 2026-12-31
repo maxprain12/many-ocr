@@ -5,11 +5,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT; P = OUT / "many_ocr"; M = P / "models"; M.mkdir(parents=True, exist_ok=True)
 MODELS = dict(lines="det2", read_a="pb_10_q8", read_b="hz_11_q8", read_c="pf_10_q8", read_d="hy_11_q8", read_e="lfo_11_q8", big_a="pb_b_q8", big_b="pf_b_q8", big_c="gx_b_q8", fix_a="pb_diff_s0", fix_b="pf_diff_s0")
 for a, b in MODELS.items(): shutil.copyfile(ROOT / f"onnx/{b}.onnx", M / f"{a}.onnx")
-(M / "README.md").write_text("Trained weights of many-ocr-18 (fast: lines, read_e, big_c, fix_a) and many-ocr-16 (accurate: all but read_e and big_c), MIT like the code. Trained on SROIE and CORU / ReceiptSense (both CC BY 4.0) and on synthetic lines; CORD was never trained on.\n\nThe synthetic lines of many-ocr-18 and many-ocr-16 (and of many-ocr-12, the fast mode until version 0.2.0) were drawn with texts from [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), which are licensed [CC BY-SA](https://en.wikipedia.org/wiki/Wikipedia:Copyrights).\n\n| File | Research name | SHA-256 |\n|---|---|---|\n" + "".join(f"| {a}.onnx | {b} | {hashlib.sha256((M / f'{a}.onnx').read_bytes()).hexdigest()} |\n" for a, b in MODELS.items()), encoding="utf-8", newline="\n")
+(M / "README.md").write_text("Trained weights of many-ocr-18 (fast: lines, read_e, big_c, fix_a) and many-ocr-16 (accurate: all but read_e and big_c), under the PolyForm Noncommercial License 1.0.0 like the code (up to version 0.3.0, MIT). Trained on SROIE and CORU / ReceiptSense (both CC BY 4.0) and on synthetic lines; CORD was never trained on.\n\nThe synthetic lines of many-ocr-18 and many-ocr-16 (and of many-ocr-12, the fast mode until version 0.2.0) were drawn with texts from [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), which are licensed [CC BY-SA](https://en.wikipedia.org/wiki/Wikipedia:Copyrights).\n\n| File | Research name | SHA-256 |\n|---|---|---|\n" + "".join(f"| {a}.onnx | {b} | {hashlib.sha256((M / f'{a}.onnx').read_bytes()).hexdigest()} |\n" for a, b in MODELS.items()), encoding="utf-8", newline="\n")
 (P / "__init__.py").write_text('''"""many-ocr: receipts and tickets to text on one CPU core, offline."""
 from .engine import Line, Page, Reader
 
-__version__ = "0.3.0"
+__version__ = "0.3.1.dev0"
 __all__ = ["Line", "Page", "Reader", "read"]
 _readers = {}
 
@@ -79,11 +79,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "many-ocr"
-version = "0.3.0"
+version = "0.3.1.dev0"
 description = "Receipts and tickets to text on one CPU core, offline"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 dependencies = ["numpy>=1.26", "onnxruntime>=1.18", "opencv-python-headless>=4.8", "pillow>=10", "rapidfuzz>=3.6"]
 
 [project.urls]
