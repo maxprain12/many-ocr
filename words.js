@@ -1,6 +1,7 @@
 // What the page says. English is the text of index.html; this file has the Spanish of it and the messages of both.
 export const ES = {
-  skip: "Ir al lector", n1: "Lector", n2: "Qué obtienes", n3: "Resultados", n4: "En tu código",
+  skip: "Ir al lector", n1: "Lector", n2: "Qué obtienes", n3: "Resultados", n4: "En tu código", n5: "Facturas",
+  v0: "¿Una carpeta entera de facturas?", v0p: "Suelta un .zip en el portal de facturas. Cada una pasa a ser una ficha con su emisor, sus fechas, el IVA y el total, y cada dato queda unido a su sitio en la página. Revisas las dudosas y exportas el resto. Todo se queda en tu navegador.", v0b: "Abrir el portal de facturas",
   h1a: "Convierte tickets en datos.", h1b: "Nada sale de tu navegador.", lead: "many-ocr lee una foto o un PDF y lo reconstruye junto al original: el texto en su sitio, las tablas, las imágenes y un Markdown preparado para la IA.",
   choose: "Elegir una foto o un PDF", use: "Usarlo en Python", try: "Prueba con", s1: "Café de Madrid", s2: "Supermercado", s3: "Factura en PDF",
   tab1: "Gemelo digital", tab2: "Datos", zip: "Todo (.zip)", drop: "Suéltalo aquí", report: "Cuéntanos qué ha leído mal",
