@@ -13,6 +13,34 @@
 
 The site is the branch `gh-pages`: these files, plus `lines`, `read_e`, `big_c` and `fix_a` from [many_ocr/models](../many_ocr/models) in `models/`, the sample photos, and `ort.wasm.bundle.min.mjs` with `ort-wasm-simd-threaded.wasm` from [ONNX Runtime Web](https://www.npmjs.com/package/onnxruntime-web) 1.31.1 (MIT) in `ort/`, [PDF.js](https://mozilla.github.io/pdf.js/) and [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0) in `lib/`, and the font [Inter](https://rsms.me/inter/) (OFL) and the logo of Many Agents in `brand/`. To run it on your computer, serve that branch with any static server.
 
+## The invoice portal
+
+**[maxprain12.github.io/many-ocr/portal.html](https://maxprain12.github.io/many-ocr/portal.html)**: drop a `.zip`, PDFs or photos. Each invoice becomes a record (`many-ocr.invoice/1`) and the records fill a dashboard: total, base and tax, by month and by issuer. Every field is joined to its place on the page. What you correct is kept apart from what was read. Export to CSV, JSON or `.zip`.
+
+| File | What it does |
+|---|---|
+| `portal.html`, `portal.js`, `portal.css`, `portal-words.js`, `theme.js` | the portal: queue, dashboard, review |
+| `dto.js` | from a reading to a record: fields with their evidence, checks, reasons to review it, repeated invoices |
+| `store.js` | saves records, readings and files in IndexedDB, in this browser |
+| `unzip.js` | opens the `.zip` file by file, up to 80 MB each |
+
+It uses IndexedDB and not cookies: a cookie holds about 4 KB and is sent to the server with every request. Clearing the data of the site deletes everything, and nothing passes from one browser to another. Every page under `maxprain12.github.io` shares that storage.
+
+An invoice goes to review when a sum fails, a main field is missing or was read with doubts, or it is repeated. A repeated one is not added up twice.
+
+**Tried only with invented invoices.** 24, drawn for this in seven designs. The rules were written looking at 12 of them; the other 12, in three other designs, were read once and then two faults were fixed, so their second column is no longer a clean test.
+
+| Found and right | The 12 of the rules | The other 12, first time | After fixing two faults |
+|---|---|---|---|
+| Total, number, due date, base | 12 / 12 | 12 / 12 | 12 / 12 |
+| Tax | 12 / 12 | 7 / 12 | 11 / 12 |
+| Issuer | 12 / 12 | 8 / 12 | 8 / 12 |
+| Customer | 12 / 12 | 8 / 12 | 8 / 12 |
+| Lines, with quantity and amount | 39 / 40 | 31 / 42 | 31 / 42 |
+| Some field wrong and no warning | 0 / 12 | 2 / 12 | 0 / 12 |
+
+One design, with issuer and customer in a narrow side column, still mixes them up; those invoices go to review. There is no figure yet for real invoices.
+
 ## Does it read the same as the Python package?
 
 Almost: the networks give the same numbers, and the straightened lines differ by one or two grey levels, because OpenCV and Pillow round in their own way. That changes a few doubtful letters, in both directions.

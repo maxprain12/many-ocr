@@ -2,7 +2,7 @@
 
 **De la foto de un ticket a su texto, en un solo núcleo de CPU y sin conexión.** 20 MB con los modelos dentro. Sin GPU, sin PyTorch y sin nube.
 
-**[Pruébalo en tu navegador](https://maxprain12.github.io/many-ocr/)**: sin instalar nada y sin subir la foto.
+**[Pruébalo en tu navegador](https://maxprain12.github.io/many-ocr/)**: sin instalar nada y sin subir la foto. Para una carpeta de facturas hay un [portal de facturas](https://maxprain12.github.io/many-ocr/portal.html).
 
 [English](README.md) | Español
 

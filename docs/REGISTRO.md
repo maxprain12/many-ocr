@@ -2,6 +2,14 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 31-12-2026 · Portal de facturas en el navegador
+
+[Portal](https://maxprain12.github.io/many-ocr/portal.html): se suelta un `.zip` y cada factura pasa a ser una ficha con cada dato unido a su sitio en la página. Las fichas alimentan un panel con totales por mes y por emisor. Todo se guarda en el navegador (IndexedDB).
+
+- **Medido solo con facturas inventadas.** En 12 que las reglas no habían visto, a la primera: total 12 de 12, IVA 7, emisor 8, líneas 31 de 42, y 2 con un dato mal sin avisar. Tras arreglar dos fallos: IVA 11 y ninguna mal sin avisar.
+- **Falla** el diseño con emisor y cliente en una columna lateral estrecha: los mezcla y manda la factura a revisar.
+- Los modelos no cambian. Tablas y límites, en [web/](../web/README.md).
+
 ## 31-12-2026 · Licencia nueva: el uso comercial necesita permiso
 
 El código y los pesos pasan de MIT a [PolyForm Noncommercial 1.0.0](../LICENSE). Cualquier uso no comercial sigue siendo gratis; para el comercial hay que [pedir permiso](../COMMERCIAL.md). Lo publicado hasta hoy, incluida la versión 0.3.0, salió con MIT y la conserva. Los modelos no cambian.

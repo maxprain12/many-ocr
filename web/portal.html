@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Invoice portal: many-ocr by Many Agents</title>
+<meta name="description" content="Drop a .zip of invoices and get a table you can check: issuer, base, tax, total and lines, each one tied to its place on the page. It runs in your browser and nothing is uploaded.">
+<meta property="og:title" content="A folder of invoices into a table you can check, in your browser">
+<meta property="og:description" content="Drop a .zip of invoices. Each one is read in this browser and becomes a record. Nothing is uploaded.">
+<link rel="icon" href="brand/manys.svg">
+<link rel="preload" href="brand/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="portal.css">
+<script src="theme.js"></script>
+</head>
+<body class="portal">
+<a class="skip" href="#main" data-t="skip"></a>
+<header class="nav">
+  <a class="brand" href="https://manyagents.es/?ref=many-ocr"><img src="brand/manys.svg" alt="" width="30" height="28"><span>Many Agents</span></a>
+  <nav aria-label="many-ocr"><a href="./" data-t="reader"></a><a href="portal.html" aria-current="page" data-t="portal"></a></nav>
+  <div class="tools">
+    <a class="git" href="https://github.com/maxprain12/many-ocr">GitHub</a>
+    <button type="button" id="lang" class="round"></button>
+    <button type="button" id="theme" class="round" data-a="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
+  </div>
+</header>
+<input id="files" type="file" multiple accept=".zip,application/zip,application/pdf,.pdf,image/*" tabindex="-1" aria-hidden="true">
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="over-all" aria-hidden="true"><span data-t="dropNow"></span></div>
+<dialog id="ask"></dialog>
+<footer class="low"><p><span data-t="foot"></span> <span data-t="licence"></span></p><p id="room"></p></footer>
+<noscript>This page needs JavaScript: the reader runs inside your browser.</noscript>
+<script type="module" src="portal.js"></script>
+</body>
+</html>

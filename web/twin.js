@@ -20,7 +20,7 @@ export function date(s) {
   const ok = (y, m, d) => { y = +y; m = +m; d = +d; if (y < 100) y += 2000; if (m > 12 && d <= 12) [m, d] = [d, m]; return y > 1989 && y < 2100 && m > 0 && m < 13 && d > 0 && d < 32 ? `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null; };
   let m; if (m = s.match(/(?<!\d)(20\d\d)([-/.])(\d\d?)\2(\d\d?)(?!\d)/)) return ok(m[1], m[3], m[4]);
   if (m = s.match(/(?<!\d)(\d\d?)\s?([-/.])\s?(\d\d?)\s?\2\s?((?:19|20)\d\d|\d\d)(?!\d)/)) return ok(m[4], m[3], m[1]);
-  if (m = bare(s).match(/(?<!\d)(\d\d?)[-/. ]*([a-z]{3})[a-z]*[-/., ]*((?:19|20)\d\d|\d\d)(?!\d)/)) if (MON[m[2]]) return ok(m[3], MON[m[2]], m[1]);
+  if (m = bare(s).match(/(?<!\d)(\d\d?)[-/. ]*(?:de )?([a-z]{3})[a-z]*[-/., ]*(?:del? )?((?:19|20)\d\d|\d\d)(?!\d)/)) if (MON[m[2]]) return ok(m[3], MON[m[2]], m[1]);
   if (m = bare(s).match(/\b([a-z]{3})[a-z]* (\d\d?),? ((?:19|20)\d\d)(?!\d)/)) if (MON[m[1]]) return ok(m[3], MON[m[1]], m[2]);
   return null;
 }
@@ -58,7 +58,7 @@ function level(page) {
   const all = [...page.lines, ...page.doubtful.map(l => ({ ...l, out: true }))].map((l, i) => ({ ...l, i, q: l.box.map(up) })), long = all.filter(l => Math.hypot(l.q[1][0] - l.q[0][0], l.q[1][1] - l.q[0][1]) > 2.5 * Math.hypot(l.q[3][0] - l.q[0][0], l.q[3][1] - l.q[0][1]));
   const a = med((long.length > 2 ? long : all).map(l => Math.atan2(l.q[1][1] - l.q[0][1], l.q[1][0] - l.q[0][0]))), c = Math.cos(-a), s = Math.sin(-a), cx = w / 2, cy = h / 2, turn = ([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c];
   const cells = all.map(l => { const q = l.q.map(turn), x0 = Math.min(q[0][0], q[3][0]), x1 = Math.max(q[1][0], q[2][0]), y = q.reduce((t, p) => t + p[1], 0) / 4, hh = Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]); return { i: l.i, text: l.text, conf: l.confidence, row: l.row, out: !!l.out, x0, x1, y, h: hh, s: (q[1][1] - q[0][1] + q[2][1] - q[3][1]) / 2 / Math.max(1, x1 - x0) }; });
-  bend(cells.filter(c => !c.out), cells, cx);
+  if (!bend(cells.filter(c => !c.out), cells, cx) && Math.abs(a) > .008 && cells.some(c => BUYER.test(bare(c.text)))) rerow(cells.filter(c => !c.out));
   const o = turn(up([0, 0])), i = turn(up([1, 0])), j = turn(up([0, 1])), M = [i[0] - o[0], i[1] - o[1], j[0] - o[0], j[1] - o[1], o[0], o[1]];          // photo -> straight page, as a canvas transform
   return { w, h, tilt: a * 180 / Math.PI, cells, M };
 }
@@ -67,11 +67,14 @@ function level(page) {
 function bend(G, all, cx) {
   const L = G.filter(c => c.x1 - c.x0 > 3 * c.h); if (L.length > 5) {
     const S = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const d = L[j].y - L[i].y; if (Math.abs(d) > 4 * L[i].h) S.push((L[j].s - L[i].s) / d); }
-    if (S.length > 5) { const b = med(S), a = med(L.map(c => c.s - b * c.y)), e0 = med(L.map(c => Math.abs(c.s))), e1 = med(L.map(c => Math.abs(c.s - a - b * c.y))); if (e1 < .7 * e0 && e0 > .004) for (const c of all) c.y -= Math.max(-.12, Math.min(.12, a + b * c.y)) * ((c.x0 + c.x1) / 2 - cx); else return all.forEach(c => { delete c.s; }); } else return all.forEach(c => { delete c.s; });
-    const R = []; for (const c of [...G].sort((p, q) => p.y - q.y)) { const r = R[R.length - 1]; if (r && c.y - r.reduce((t, k) => t + k.y, 0) / r.length < .45 * Math.min(c.h, med(r.map(k => k.h))) && !r.some(k => Math.min(c.x1, k.x1) - Math.max(c.x0, k.x0) > .3 * Math.min(c.x1 - c.x0, k.x1 - k.x0))) r.push(c); else R.push([c]); }
-    R.forEach((r, n) => r.forEach(c => { c.row = n; }));
+    if (S.length > 5) { const b = med(S), a = med(L.map(c => c.s - b * c.y)), e0 = med(L.map(c => Math.abs(c.s))), e1 = med(L.map(c => Math.abs(c.s - a - b * c.y))); if (e1 < .7 * e0 && e0 > .004) for (const c of all) c.y -= Math.max(-.12, Math.min(.12, a + b * c.y)) * ((c.x0 + c.x1) / 2 - cx); else return void all.forEach(c => { delete c.s; }); } else return void all.forEach(c => { delete c.s; });
+    rerow(G); all.forEach(c => { delete c.s; }); return true;
   }
   all.forEach(c => { delete c.s; });
+}
+function rerow(G) {
+    const R = []; for (const c of [...G].sort((p, q) => p.y - q.y)) { const r = R[R.length - 1]; if (r && c.y - r.reduce((t, k) => t + k.y, 0) / r.length < .45 * Math.min(c.h, med(r.map(k => k.h))) && !r.some(k => Math.min(c.x1, k.x1) - Math.max(c.x0, k.x0) > .3 * Math.min(c.x1 - c.x0, k.x1 - k.x0))) r.push(c); else R.push([c]); }
+    R.forEach((r, n) => r.forEach(c => { c.row = n; }));
 }
 
 /** "BREAD 1,45" read as one piece is a name and an amount */
@@ -177,12 +180,15 @@ export function twin(page) {
   else buyer.length = 0;
 
   // dates, numbers and who it is from
-  for (const r of R) { const d = date(text(r)); if (d) { set("date", d, r.cells); break; } }
+  const DUE = /\b(vencimiento|vence|vto|due|pagar antes)\b/; for (const r of R) { const d = !DUE.test(r.t) && date(text(r)); if (d) { set("date", d, r.cells); break; } }
+  { const c = R.flatMap(r => DUE.test(r.t) ? r.cells : []).find(c => !DUE.test(bare(c.text)) && date(c.text)); if (c && (!F.date || R.findIndex(r => r.cells.includes(c)) < R.findIndex(r => !DUE.test(r.t) && date(text(r))))) { delete F.date; set("date", date(c.text), [c]); } }
+  if (!F.date) for (const r of R) { const d = date(text(r)); if (d) { set("date", d, r.cells); break; } }
   const D = R.findIndex(r => date(text(r))); for (const i of [D, D + 1, D - 1, ...R.keys()]) { const r = R[i], m = r && time(text(r).replace(/\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}/, " ")); if (m && (Math.abs(i - D) < 2 || /hora|time|jam|\d:\d\d/.test(r.t))) { set("time", `${m[1].padStart(2, "0")}:${m[2]}`, r.cells); break; } }
   for (const r of Ro) { const n = nif(text(r)); if (n) { set("tax_id", n, r.cells); break; } }
   if (!F.tax_id) for (const r of Ro) { const m = text(r).match(/(?:GST|VAT|TAX|NPWP|SST|NIF|CIF)[^\d]{0,22}([A-Z]?[\d][\d.\-]{7,20}[A-Z]?)/i); if (m) { set("tax_id", m[1], r.cells); break; } }
   if (!F.tax_id && buyer.length) for (const r of Ro) { const c = r.cells.find(c => taxNo(c.text)); if (c) { set("tax_id", taxNo(c.text), [c]); break; } }
-  for (const r of R) { const m = text(r).match(/(?:\bn[.ºo°]*\s*(?:de\s*)?factura|\bfactura\s*n[.ºo°]+|\binvoice\s*(?:no|number|#))\s*[.:#]*\s*([A-Z]{0,4}[-/]?\d[\dA-Z]*(?:\s?[-/]\s?[\dA-Z]+)*)(?![\w])/i); if (m && !date(m[1])) { set("number", m[1].replace(/\s/g, ""), r.cells.filter(c => /factura|invoice|\d/i.test(c.text))); break; } }
+  for (const r of R) { const m = text(r).match(/(?:\bn[.ºo°]*\s*(?:de\s*)?factura|\bfactura\s*(?:n[uú]m(?:ero)?\b\.?|n[.ºo°]+)|\binvoice\s*(?:no|number|#))\s*[.:#]*\s*([A-Z]{0,4}[-/]?\d[\dA-Z]*(?:\s?[-/]\s?[\dA-Z]+)*)(?![\w])/i); if (m && !date(m[1])) { set("number", m[1].replace(/\s/g, ""), r.cells.filter(c => /factura|invoice|\d/i.test(c.text))); break; } }
+  if (!F.number) { const C = R.flatMap(r => r.cells), c = C.find(c => /^((n[.ºo°]*|num(ero)?\.?)( de)? ?factura|factura|invoice (no|number)\.?)\s*:?$/.test(bare(c.text))), v = c && C.filter(q => q !== c && /^[A-Z]{0,4}[-/ ]?\d[\dA-Z]*(?:\s?[-/]\s?[\dA-Z]+)*$/i.test(q.text.trim()) && !date(q.text) && !(money(q.text)?.cents) && (Math.abs(q.y - c.y) < .6 * mh && q.x0 > c.x0 && q.x0 - c.x1 < 12 * mh || q.y > c.y && q.y - c.y < 2.6 * mh && q.x0 < c.x1 && q.x1 > c.x0)).sort((p, q) => Math.hypot(p.x0 - c.x0, p.y - c.y) - Math.hypot(q.x0 - c.x0, q.y - c.y))[0]; if (v) set("number", v.text.replace(/\s/g, ""), [c, v]); }
   for (const r of R) { const m = text(r).match(/(?:factura|invoice|ticket|inv|bill|receipt|recibo|doc(?:ument)?|n[.ºo]* ?(?:ticket|factura))\s*(?:simplificada)?\s*(?:no|num|n|nº|#)?\s*[.:#º]*\s*[:#]?\s*([A-Z]{0,4}[-/]?\d[\dA-Z/-]{3,})\b/i); if (m && !date(m[1])) { set("number", m[1], r.cells); break; } }
   const first = R.findIndex(r => date(text(r)) || r.last || nif(text(r)) || /\b(tel|cif|nif|fax|ticket|factura|invoice|receipt)\b/.test(r.t)), top = R.slice(0, Math.max(1, Math.min(first < 0 ? 6 : first + 1, 6))); let M = null;
   top.forEach((r, i) => { const t = text(r), L = (t.match(/\p{L}/gu) || []).length, s = (L / Math.max(t.replace(/\s/g, "").length, 1)) * 2 + Math.min(r.h / mh, 2.5) + (/\b(s\.? ?[la]\.?u?|sdn|bhd|ltd|gmbh|inc|enterprise|trading|restor\w*|cafe|super\w*|s\/b)(?![\w])/.test(r.t) ? 1.6 : 0) - i * .45 - (/(calle|avda|c\/|jalan|\bjln\b|street|plaza|tel|www|gracias|welcome|bienvenid|factura|invoice|receipt|ticket|copia|date|fecha|cashier|table|mesa|taman|cash sale|cash bill)/.test(r.t) ? 3 : 0) + confOf(r.cells) * 1.5; if (L > 2 && (!M || s > M.s)) M = { s, r }; });
@@ -190,8 +196,10 @@ export function twin(page) {
 
   if (buyer.length && (!F.merchant || buyer.some(c => M.r.cells.includes(c)))) { const C = Q.filter(c => !buyer.includes(c)), k = C.find(c => taxNo(c.text)), G = k ? around(k, C, mh, true) : [], n = G.find(c => /\p{L}{3}/u.test(c.text) && !taxNo(c.text)); if (n && G.length > 1) { F.merchant = undefined; set("merchant", n.text, [n]); M = { s: 9, r: R.find(r => r.cells.includes(n)) }; } }
 
+  const FIRM = /\p{L}{3}.*[\s,.]\(?(s\.?\s?l\.?(\s?[lup]\.?)?|s\.?\s?a\.?(\s?u\.?)?|s\.?\s?c\.?|s\.?\s?coop\.?|ltd\.?|limited|gmbh|inc\.?|llc|b\.?v\.?|lda\.?)\)?$/iu; if (buyer.length && !FIRM.test(F.merchant?.value || "")) { const c = Q.find(c => !buyer.includes(c) && c.text.length < 60 && FIRM.test(c.text.trim())); if (c) { F.merchant = undefined; set("merchant", c.text.trim(), [c]); M = { s: 9, r: R.find(r => r.cells.includes(c)) }; } }
+
   // the region of the items: from the header or the first priced row down to the first total
-  const headAt = R.findIndex(r => r.cells.length > 1 && !/\d/.test(r.t) && (r.t.match(W.head) || []).length > 1 && (!/summary|resumen|\bgst\b|\biva\b|\bbase\b/.test(r.t) || /desc|cant|qty|unid|item|articulo/.test(r.t))), stop = r => { const l = bare(words(r)) || r.t; return (W.sub.test(l) || W.total.test(l) && !/\bimporte\b.*\bprecio|precio.*importe/.test(l) || W.cash.test(l) || W.change.test(l) || W.tax.test(l) || W.card.test(l) && !W.off.test(l) || W.service.test(l) && r.last || /^\W*(items?|qty|articulos|total)\b/.test(l)) && r !== R[headAt]; };
+  const headAt = R.findIndex(r => r.cells.length > 1 && !/\d/.test(r.t) && (r.t.match(W.head) || []).length > 1 && (!/summary|resumen|\bgst\b|\biva\b|\bbase\b/.test(r.t) || /desc|cant|qty|unid|item|articulo|concepto|producto|\buds?\b/.test(r.t))), sold = r => headAt >= 0 && r.cells.length > 2 && r.am.length > 1 && !W.sub.test(r.t) && !W.total.test(r.t) && !W.tax.test(r.t) && /\p{L}{3}/u.test(r.cells[0].text + r.cells[1].text), stop = r => { if (sold(r)) return false; const l = bare(words(r)) || r.t; return (W.sub.test(l) || W.total.test(l) && !/\bimporte\b.*\bprecio|precio.*importe/.test(l) || W.cash.test(l) || W.change.test(l) || W.tax.test(l) || W.card.test(l) && !W.off.test(l) || W.service.test(l) && r.last || /^\W*(items?|qty|articulos|total)\b/.test(l)) && r !== R[headAt]; };
   const zero = r => r.cells.length > 1 && r.cells[r.cells.length - 1].text === "0", priced = (r, i) => r.last && (r.cells.length > 1 || RATE.test(r.t) || i > 0 && !R[i - 1].last && words(R[i - 1]).length > 3 && i - 1 > headAt && !date(text(R[i - 1])) && R.slice(i + 1, i + 6).some(q => q.last && q.cells.length > 1 && !stop(q))); let rule = null, a = R.findIndex((r, i) => i > headAt && priced(r, i) && !stop(r) && !date(text(r))), b = -1, item = [];
   if (a >= 0) {
     const lim = R.findIndex((r, i) => i > a && stop(r)); b = lim < 0 ? R.length : lim; if (a > 0 && a - 1 > headAt && bareRow(R[a].cells) && !date(text(R[a - 1]))) a--; else if (headAt >= 0 && a - headAt < 3 && a - headAt > 1 && R.slice(headAt + 1, a).every(r => !date(text(r)) && !time(text(r)))) a = headAt + 1;
@@ -203,6 +211,13 @@ export function twin(page) {
     if (!t) { const p = [C$, find(W.card), R.some(r => r.last && r.last.value > 0 && (W.tax.test(r.t) || W.service.test(r.t))) ? null : S].filter(f => f && f.a[0].value > 0), sum = item.reduce((s, i) => s + (i.amount || 0), 0); t = p.find((f, i) => p.some((g, j) => i !== j && Math.abs(f.a[0].value - g.a[0].value) < .006) || Math.abs(f.a[0].value - sum) < .006) || null; } if (t) put("total", t); }
   const AM = "(\\d{1,3}(?:[.,]\\d{3})*[.,]\\d{2}|\\d+[.,]\\d{2})", vat = R.map(r => [r, bare(text(r)).match(new RegExp(`\\bbase\\D{0,25}?${AM}\\D{0,8}?(?:iva|igic|vat)\\D{0,4}(\\d{1,2}(?:[.,]\\d+)?)\\s*%?\\D{0,8}${AM}`))]).filter(x => x[1]);
   if (vat.length) { const sum = k => +vat.reduce((s, x) => s + money(x[1][k]).value, 0).toFixed(2), C = vat.flatMap(x => x[0].cells); set("subtotal", sum(1), C); set("tax", sum(3), C); }
+  if (!vat.length) for (const h of R) {
+    if (h.am.length || h.cells.length < 2) continue; const col = re => h.cells.find(c => re.test(bare(c.text))), B1 = col(/^(base|neto|net\b)/), X1 = col(/^(cuota|importe (de )?iva|total iva|tax amount|vat amount)/) || col(/^iva\b(?!.*%)/), T1 = col(/^total\b(?! iva)/); if (!B1 || !X1 || B1 === X1) continue;
+    const G = new Map([[B1, []], [X1, []], ...(T1 ? [[T1, []]] : [])]); let y = h.y; for (const r of R.filter(r => r.y > h.y)) { if (r.y - y > 2.8 * mh || /\p{L}{4}/u.test(words(r))) break; y = r.y; for (const c of r.cells.filter(strong)) { const k = h.cells.reduce((p, q) => Math.min(Math.abs(q.x1 - c.x1), Math.abs((q.x0 + q.x1 - c.x0 - c.x1) / 2)) < Math.min(Math.abs(p.x1 - c.x1), Math.abs((p.x0 + p.x1 - c.x0 - c.x1) / 2)) ? q : p); G.get(k)?.push(c); } }
+    const add = C => +C.reduce((s, c) => s + money(c.text).value, 0).toFixed(2); if (!G.get(B1).length || G.get(B1).length !== G.get(X1).length) continue; set("subtotal", add(G.get(B1)), G.get(B1)); set("tax", add(G.get(X1)), G.get(X1)); if (T1 && !T && G.get(T1).length === 1) { F.total = undefined; set("total", add(G.get(T1)), G.get(T1)); } break;
+  }
+  // one line for each rate: they are added only when base and total prove it
+  if (!F.tax && S && T) { const L = R.filter(r => r.last && W.tax.test(r.t) && /\d\s*%/.test(r.t) && !W.sub.test(r.t) && !/^\W*total/.test(r.t)), s = L.reduce((n, r) => n + r.last.value, 0); if (L.length > 1 && Math.abs(S.a[0].value + s - T.a[0].value) < .006) set("tax", +s.toFixed(2), L.flatMap(r => r.cells)); }
   put("subtotal", S && S.a[0].value ? S : null); put("tax", X && F.total && X.a[0].value < F.total.value ? X : null); put("cash", C$); put("change", G);
   const pay = R.find(r => W.card.test(r.t)); if (pay) set("payment", "card", pay.cells); else if (C$) set("payment", "cash", C$.r.cells);
   const way = R.find(r => /(forma|medio|metodo) de pago|payment (method|terms)|paid by/.test(r.t)), how = way && [["cash", W.cash], ["transfer", /transf|\biban\b/], ["card", W.card], ["direct_debit", /domicilia|recibo banc|direct debit/]].find(([, re]) => re.test(way.t.replace(/.*?(pago|method|terms|paid by)/, ""))); if (how) { delete F.payment; set("payment", how[0], way.cells); }

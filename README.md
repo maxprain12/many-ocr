@@ -2,7 +2,7 @@
 
 **Receipts and tickets to text on one CPU core, offline.** 20 MB with the models inside. No GPU, no PyTorch, no cloud.
 
-**[Try it in your browser](https://maxprain12.github.io/many-ocr/)**: nothing to install, and the photo is not uploaded.
+**[Try it in your browser](https://maxprain12.github.io/many-ocr/)**: nothing to install, and the photo is not uploaded. For a folder of invoices, there is an [invoice portal](https://maxprain12.github.io/many-ocr/portal.html).
 
 English | [Español](README_es.md)
 
