@@ -77,7 +77,7 @@ def main(a):
     from nearby import around
     torch.backends.cudnn.benchmark = False; views = int(float(a.views)); S = Store(a.src, set(filter(None, a.blindsrc.split(",")))); n = len(S.at); B = S.B[S.at]
     z = np.load(D / "train.npz"); vX, vY, vL = (torch.from_numpy(z[k][-NVAL:].astype(t)) for k, t in (("X", np.uint8), ("Y", np.int64), ("L", np.int64))); del z
-    torch.manual_seed(a.seed); net = Reader(**READERS[a.arch]).to(dev); miss, extra = net.load_state_dict(torch.load(CK / a.init), strict=False); assert not extra and all(k.startswith(("more.", "far.")) for k in miss)
+    torch.manual_seed(a.seed); w0 = torch.load(CK / a.init); net = Reader(**READERS[a.arch], ncls=len(w0["head.weight"])).to(dev); miss, extra = net.load_state_dict(w0, strict=False); assert not extra and all(k.startswith(("more.", "far.")) for k in miss)
     new = [p for k, p in net.named_parameters() if k in miss]; ids = {id(p) for p in new}; ps = list(net.parameters())
     opt = torch.optim.AdamW([dict(params=[p for p in ps if id(p) not in ids], mul=1.)] + ([dict(params=new, mul=4.)] if new else []), a.lr, weight_decay=.02, fused=True); sc = torch.amp.GradScaler()
     ema = {k: v.detach().clone().float() for k, v in net.state_dict().items()}; last = torch.full((n,), 1e9, device=dev); ep = q0 = step = seen = 0; used = 0.; f = CK / f"{a.name}.state.pt"; old = last

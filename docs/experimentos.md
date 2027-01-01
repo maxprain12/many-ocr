@@ -6,7 +6,11 @@ Los nombres entre paréntesis son programas: `python tools/run.py` dice en qué 
 
 ## Últimos
 
-**Estudiar renglones de pocos píxeles ayuda en fotos pequeñas y cuesta en las demás.** +2,31 puntos de texto leído en 423 fotos encogidas a 0,5× y 0,71×, pero −1,05 ± 0,16 en WildReceipt y −1,16 ± 0,21 en CORD a su tamaño. No entra (`tiny.py`). En marcha: que ese lector lea solo los renglones bajos (`route.py`).
+**Promediar seis lectores lee peor que usar uno.** −1,52 ± 0,36 puntos en 210 fotos de WildReceipt; promediar sus pesos en una sola red, −1,43 ± 0,31. No colocan las letras en las mismas franjas. Se cierra sin entrenar (`crowd.py`). En marcha: letras que many-ocr no sabe escribir, como £ o à (`letters.py`).
+
+**Dos lectores según la altura del renglón: no hacen daño, pero ayudan menos de lo pedido.** El de pocos píxeles lee solo los renglones de 12 píxeles o menos. +1,55 puntos en 423 fotos encogidas a 0,5× y 0,71× (pedíamos 2) y nada perdido en los cinco juegos a su tamaño. No entra y se cierra (`route.py`).
+
+**Estudiar renglones de pocos píxeles ayuda en fotos pequeñas y cuesta en las demás.** +2,31 puntos de texto leído en 423 fotos encogidas a 0,5× y 0,71×, pero −1,05 ± 0,16 en WildReceipt y −1,16 ± 0,21 en CORD a su tamaño. No entra (`tiny.py`).
 
 **many-ocr-19: la coma de los importes se cura con ejemplos.** El lector había estudiado 92 renglones reales con decimal con coma y unos 48.900 con punto. Decidir el signo sumando la evidencia de todo el ticket no ayuda (137 comas como punto en 68 tickets, frente a 134). Dibujar el rabito de la coma en 25.112 importes reales, sí: 25, frente a 143 del control. En el examen, 87 tickets de España, pasa de 38 a 4 y los importes ganan 3,86 ± 1,30 puntos. A cambio, en tickets de otros países que mezclan signos lee más puntos como coma: 56, antes 27 (`comma.py`, `comma_train.py`, `exam19.py`).
 

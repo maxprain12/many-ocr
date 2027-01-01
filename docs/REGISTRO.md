@@ -2,6 +2,45 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 1-1-2027 · Promediar seis lectores lee peor que usar uno
+
+Tenemos seis lectores pequeños con la misma forma y el mismo entrenamiento inicial, de 16 millones de líneas cada uno. Antes de enseñar a uno solo lo que dicen los seis juntos, hemos medido si juntos leen mejor (`crowd.py`). El criterio estaba escrito antes: un punto de mejora o no se entrena.
+
+| 210 fotos de WildReceipt, modo rápido entero | Etiquetas encontradas | Contra el lector de many-ocr-19 y su gemelo |
+|---|---|---|
+| Media de las respuestas de los seis | 83,10 | −1,52 ± 0,36 |
+| Lo mismo con ocho | 83,13 | −1,48 ± 0,32 |
+| Una sola red con la media de los pesos de los seis | 83,19 | −1,43 ± 0,31 |
+| Lo mismo con ocho | 83,39 | −1,23 ± 0,29 |
+
+- **Se cierra sin entrenar.** Cada uno de los seis, solo, encuentra entre 84,3 y 85,1: juntarlos así estropea lo que ya sabían.
+- **Una causa probable, mirada después:** aunque lean el mismo texto, los seis no colocan cada letra en el mismo sitio de la línea. Coinciden en el 82 % de las franjas con letra. Además, al promediar baja la seguridad y se imprimen menos renglones (22,2 por foto en vez de 22,8).
+- **No dice que juntar lecturas no sirva.** El modo preciso las junta letra a letra, no franja a franja, y ahí sí gana.
+
+Límites: un solo entrenamiento inicial y 210 fotos que ya habíamos mirado una vez.
+
+**En marcha:** letras que many-ocr no sabe escribir (`letters.py`). Su alfabeto es el del español y el inglés: le faltan £, el ² de m² y acentos del catalán, portugués, francés, italiano y alemán. En las 423 fotos de WildReceipt, el 1,17 % de las palabras lleva algún signo que no conoce, casi siempre £.
+
+## 1-1-2027 · Dos lectores según la altura del renglón: no hacen daño, pero ayudan menos de lo que pedíamos
+
+El paquete sabe cuántos píxeles mide cada renglón antes de leerlo. Hemos dado los de 12 píxeles o menos al lector de pocos píxeles y los demás al de many-ocr-19 (`route.py`). Por renglón trabaja un solo lector pequeño, como ahora. El límite de 12 salió de 210 fotos aparte y el criterio estaba escrito antes de entrenar: 2 puntos de media en fotos pequeñas.
+
+| Validación, modo rápido entero | Dos lectores menos uno, semilla 11 | Semilla 12 | Media |
+|---|---|---|---|
+| WildReceipt encogido a 0,5× y 0,71×, 423 fotos (decide) | +1,68 ± 0,17 | +1,43 ± 0,16 | +1,55 |
+| WildReceipt a su tamaño | −0,11 | +0,07 | −0,02 ± 0,09 |
+| CORD, 800 páginas | +0,02 | −0,03 | 0,00 ± 0,02 |
+| SROIE, 60 páginas | +0,02 | +0,01 | +0,02 ± 0,02 |
+| srd, 193 fotos | −0,10 | +0,07 | −0,01 ± 0,04 |
+| Estropeados, 64 recibos | +0,59 | +0,50 | +0,55 ± 0,13 |
+| Importes de 68 tickets de España | 0,00 | 0,00 | 0,00 |
+
+- **No entra.** La mejora es real en las dos semillas, pero se queda en 1,55 puntos y pedíamos 2. El límite no se mueve después de mirar.
+- **Repartir los renglones quita el daño.** El lector de pocos píxeles, leyéndolo todo, pierde en WildReceipt y CORD; con el reparto esa pérdida desaparece.
+- **Costaría 1,4 MB más de modelo.** No hemos medido los milisegundos porque no entra.
+
+Con dos intentos, los renglones de pocos píxeles se cierran. Límites: son fotos grandes encogidas por nosotros, un solo entrenamiento inicial y dos semillas. No hay versión nueva y el examen sigue cerrado.
+
 ## 1-1-2027 · Estudiar renglones de pocos píxeles ayuda en fotos pequeñas y cuesta en las demás
 
 En fotos pequeñas falla el lector, no el detector. Hemos entrenado uno que ve el 40 % de sus líneas encogidas a entre 7 y 16 píxeles de alto (`tiny.py`). Son dos entrenamientos de 16 millones de líneas; el control son los dos «a ciegas» de la prueba anterior. El criterio estaba escrito antes de entrenar.
@@ -20,8 +59,6 @@ En fotos pequeñas falla el lector, no el detector. Hemos entrenado uno que ve e
 - **En recibos estropeados también mejora.** No lo buscábamos y solo son 64 recibos.
 
 Límites: las fotos pequeñas son fotos grandes encogidas por nosotros, con un daño de la misma familia que el del entrenamiento. Los lectores nacen todos del mismo entrenamiento inicial y son dos semillas. No hay versión nueva y el examen sigue cerrado.
-
-**En marcha:** usar los dos lectores (`route.py`). El paquete sabe cuántos píxeles mide cada renglón antes de leerlo: el lector nuevo leería solo los bajos y el de many-ocr-19 los demás. Por cada renglón trabaja un solo lector pequeño, como ahora.
 
 ## 1-1-2027 · many-ocr-19 y paquete 0.4.0: la coma de los importes
 
