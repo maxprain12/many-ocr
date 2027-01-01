@@ -2,6 +2,27 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 1-1-2027 · La £ se aprende con una pieza aparte, sin tocar el lector
+
+El alfabeto de many-ocr es el del español y el inglés. Le faltan la £, el ² de m² y los acentos del catalán, portugués, francés, italiano y alemán: 41 signos. Cuando se encuentra uno escribe otra cosa, como «€», «@» o «8» en lugar de «£». Lo hemos intentado dos veces, con el mismo criterio escrito antes: leer al menos la mitad de las £, no imprimir más de 10 donde no hay y no dañar lo demás.
+
+| Validación, modo rápido entero | £ leídas, de 356 | £ falsas en 423 fotos | WildReceipt | Recibos estropeados |
+|---|---|---|---|---|
+| many-ocr-19 | 0 | 0 | 84,41 | 73,88 |
+| 1.º Enseñar a todo el lector (`letters.py`) | 320 y 316 | 11 y 4 | +0,16 ± 0,27 | −0,71 ± 0,30 |
+| 2.º Una pieza aparte, lector congelado (`side.py`) | 316 y 315 | 6 y 6 | +0,60 ± 0,22 | −0,22 ± 0,05 |
+
+Las dos cifras de las £ son de dos entrenamientos. Las diferencias de la derecha son del primero contra many-ocr-19.
+
+- **El primer intento no pasa por una sola £ de más**, y además perdía en recibos estropeados. El límite no se ha movido.
+- **El segundo cumple todo.** Una red de 57.000 pesos mira lo mismo que ya calcula el lector y solo opina sobre los signos nuevos. Si no ve ninguno, la línea sale como hoy. CORD, SROIE, srd y los 68 tickets de España cambian menos de 0,1 puntos.
+- **Por qué fallaba.** Varias de las £ falsas del primero eran dólares, así que la pieza estudió además 40.000 líneas dibujadas con «$» en el lugar de la «£».
+- **Lo que hacía falta ya estaba en lo que el lector ve:** la pieza sola lee tantas £ como el lector entero vuelto a entrenar.
+
+Límites: los dólares se añadieron después de mirar los fallos, y las fotos son las mismas que en el primer intento, así que este sí vale menos que uno a la primera. Las 356 £ salen de 53 fotos de pocas tiendas. Los acentos solo se han medido en líneas dibujadas, no en fotos. De las palabras con acento español o ñ se leen bien 33 donde antes 34, justo en el límite. Falta medir el tiempo y pasar el examen. No está en el paquete ni en la web, y no viene de la difusión.
+
+**En marcha:** el lector grande, el que da la segunda opinión cuando el pequeño duda, hizo una sola pasada el 24 de diciembre y no se ha vuelto a entrenar. Ahora estudia 16 millones de líneas, como el pequeño, con un control corto (`bigread.py`).
+
 ## 1-1-2027 · Promediar seis lectores lee peor que usar uno
 
 Tenemos seis lectores pequeños con la misma forma y el mismo entrenamiento inicial, de 16 millones de líneas cada uno. Antes de enseñar a uno solo lo que dicen los seis juntos, hemos medido si juntos leen mejor (`crowd.py`). El criterio estaba escrito antes: un punto de mejora o no se entrena.

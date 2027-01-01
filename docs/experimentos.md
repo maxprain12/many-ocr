@@ -6,6 +6,8 @@ Los nombres entre paréntesis son programas: `python tools/run.py` dice en qué 
 
 ## Últimos
 
+**La £ se aprende con una pieza aparte, sin tocar el lector.** Una red de 57.000 pesos junto al lector congelado lee 316 y 315 de 356 £ (many-ocr-19, ninguna), con 6 falsas en 423 fotos, y lo demás cambia como mucho 0,22 puntos a peor. Enseñar a todo el lector leía las mismas, pero con 11 falsas (el tope era 10) y −0,71 ± 0,30 en recibos estropeados. Falta el examen; no está en el paquete (`letters.py`, `side.py`). En marcha: el lector grande, entrenado tanto como el pequeño (`bigread.py`).
+
 **Promediar seis lectores lee peor que usar uno.** −1,52 ± 0,36 puntos en 210 fotos de WildReceipt; promediar sus pesos en una sola red, −1,43 ± 0,31. No colocan las letras en las mismas franjas. Se cierra sin entrenar (`crowd.py`). En marcha: letras que many-ocr no sabe escribir, como £ o à (`letters.py`).
 
 **Dos lectores según la altura del renglón: no hacen daño, pero ayudan menos de lo pedido.** El de pocos píxeles lee solo los renglones de 12 píxeles o menos. +1,55 puntos en 423 fotos encogidas a 0,5× y 0,71× (pedíamos 2) y nada perdido en los cinco juegos a su tamaño. No entra y se cierra (`route.py`).

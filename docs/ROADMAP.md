@@ -61,7 +61,10 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Leer varios renglones a la vez en un núcleo: ahorra entre un 8 y un 15 % en el mejor caso, no compensa (`batch_ms.py`)
 - [x] Estropear también las líneas nuevas: +0,37 ± 0,17 en recibos estropeados, no llega al listón (`textocr.py`)
 - [x] Entrenar con fotos corrientes de TextOCR (CC BY 4.0): −0,95 ± 0,18 contra su control, se cierra (`textocr.py`)
-- [ ] Añadir £, ² y acentos de otras lenguas al alfabeto (en marcha, `letters.py`)
+- [x] Añadir £, ² y acentos de otras lenguas al alfabeto enseñando a todo el lector: lee las £, pero daña los recibos estropeados; no entra (`letters.py`)
+- [x] Lo mismo con una pieza aparte y el lector congelado: 316 de 356 £ y casi nada perdido en validación (`side.py`)
+- [ ] Llevar esa pieza al paquete: falta medir el tiempo y pasar el examen una vez
+- [ ] Entrenar el lector grande tanto como el pequeño (en marcha, `bigread.py`)
 - [x] Un lector que estudie lo que dicen seis juntos: la media de los seis lee peor que uno, se cierra sin entrenar (`crowd.py`)
 - [x] Difusión que redibuja la letra pequeña con ayuda del resto de la página: empeora 4,4 puntos, se cierra
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta
