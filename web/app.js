@@ -16,33 +16,32 @@ function bar(p) { $("progress").hidden = p === null; if (p !== null) $("progress
 const worker = new Worker("worker.js", { type: "module" }); let answer = null;
 worker.onerror = () => { dead = true; bar(null); say(s => s.broken, true); answer?.(null); };
 worker.onmessage = ({ data: m }) => {
-  const busy = doc && !doc.example && !doc.done && !doc.easy;                       // easy: this page has its own text and does not wait for the reader
+  const busy = doc && !doc.example && !doc.done;
   if (m.is === "loading") { part = m.part; const p = Math.floor(part * 100); if (busy) { bar(part); say(s => s.wait(p)); } }
   else if (m.is === "ready") { up = true; if (busy) say(s => s.look); }
-  else if (m.is === "broken") { dead = true; if (doc?.example || doc?.done || doc?.easy) return; bar(null); say(s => s.broken, true); answer?.(null); }
+  else if (m.is === "broken") { dead = true; bar(null); say(s => s.broken, true); answer?.(null); }
   else if (m.id !== id) return;
-  else if (m.is === "line") { const n = doc.at, all = doc.count; bar((n + (m.i + 1) / m.n) / all); say(s => (all > 1 ? s.on(n + 1, all) : "") + s.line(m.i + 1, m.n)); if (cur === n) $("over").append(poly(m.box)); }
+  else if (m.is === "line") { const n = doc.pages.length - 1, all = doc.count; bar((n + (m.i + 1) / m.n) / all); say(s => (all > 1 ? s.on(n + 1, all) : "") + s.line(m.i + 1, m.n)); if (cur === n) $("over").append(poly(m.box)); }
   else if (m.is === "failed") { bar(null); say(s => s.failed, true); answer?.(null); }
   else if (m.is === "page") answer?.(m);
 };
 const poly = (box, cls = "") => svg("polygon", { points: box.map(q => q.map(v => v.toFixed(1)).join()).join(" "), class: cls });
 const blob = (c, type = "image/png", q) => new Promise(r => c.toBlob(r, type, q));
 
-/** One page: its picture is shown at once, then read, then rebuilt. layer: looks for the text a PDF already has; again: the page that is read once more */
-async function read(canvas, mine, known, whole, layer, again) {
-  const p = again === undefined ? { whole, w: canvas.width, h: canvas.height, url: null, twin: null, ms: 0 } : doc.pages[again], n = again ?? doc.pages.push(p) - 1; doc.at = n; if (again === undefined) p.url = URL.createObjectURL(await blob(canvas, "image/jpeg", .9)); if (mine !== id) return false; if (cur === n) show();
-  let m = known, text = null;
+/** One page: its picture is shown at once, then read, then rebuilt */
+async function read(canvas, mine, known, whole) {
+  const p = { whole, w: canvas.width, h: canvas.height, url: null, twin: null, ms: 0 }, n = doc.pages.push(p) - 1; p.url = URL.createObjectURL(await blob(canvas, "image/jpeg", .9)); if (mine !== id) return false; if (cur === n) show();
+  let m = known;
   if (!m) {
-    const t0 = performance.now(), g = grey(canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, p.w, p.h).data, p.w, p.h); if (layer) { const o = await layer(g); if (mine !== id) return false; text = o.page || null; if (!text) p.why = o.why; }
-    doc.easy = !!text; if (!text) { if (dead) { say(s => s.broken, true); return false; } say(s => up ? s.look : s.wait(Math.floor(part * 100))); }
-    m = await new Promise(r => { answer = r; worker.postMessage({ id: mine, w: p.w, h: p.h, d: g.d, known: text }, [g.d.buffer]); }); doc.easy = false;
-    if (mine !== id || !m) return false; if (text) m.ms = performance.now() - t0;
+    if (dead) { say(s => s.broken, true); return false; } say(s => up ? s.look : s.wait(Math.floor(part * 100)));
+    const g = grey(canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, p.w, p.h).data, p.w, p.h); m = await new Promise(r => { answer = r; worker.postMessage({ id: mine, w: p.w, h: p.h, d: g.d }, [g.d.buffer]); });
+    if (mine !== id || !m) return false;
   }
-  p.read = m.page; p.ms = m.ms; p.twin = place(twin(m.page), m.pics, n + 1); p.twin.source = m.page.source; p.from = m.page.source === "pdf_text" ? "text" : "ocr"; p.pics = [];
+  p.read = m.page; p.ms = m.ms; p.twin = place(twin(m.page), m.pics, n + 1); p.pics = [];
   for (const b of p.twin.blocks.filter(b => b.type === "picture")) {                       // cut out, turned upright and level
     const [x0, y0, x1, y1] = b.at, c = el("canvas", { width: Math.max(1, Math.round(x1 - x0)), height: Math.max(1, Math.round(y1 - y0)) }), x = c.getContext("2d"), [a, d, e, f, g, h] = p.twin.matrix; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.setTransform(a, d, e, f, g - x0, h - y0); x.drawImage(canvas, 0, 0); clean(x, c.width, c.height); p.pics.push({ block: b, url: c.toDataURL("image/png") });
   }
-  canvas.width = canvas.height = 0; if (mine !== id) return false; if (whole || p.whole) (p.kept ||= {})[p.from] = { read: p.read, ms: p.ms, twin: p.twin, pics: p.pics, from: p.from }; if (cur === n) show(); else pager(); return true;
+  canvas.width = canvas.height = 0; if (mine !== id) return false; if (cur === n) show(); else pager(); return true;
 }
 
 /** The paper of a cut-out goes to white, channel by channel, so it does not keep the light of the room */
@@ -55,9 +54,8 @@ function finish() {
 }
 function facts() {
   if (!doc?.done) return; const P = doc.pages.filter(p => p.read), n = P.reduce((s, p) => s + p.read.lines.length, 0); if (!n) return; const ms = P.reduce((s, p) => s + p.ms, 0), turned = P.map(p => p.read.turned).find(Boolean), left = P.reduce((s, p) => s + p.read.doubtful.length, 0), low = P.some(p => p.read.lines.some(l => l.confidence < LOW));
-  const own = P.filter(p => p.from === "text").length;
-  $("facts").textContent = (doc.example ? "" : t().done(n, num(ms / 1000), P.length)) + (own && own < P.length ? t().mixed(own, P.length - own) : "") + (turned ? t().turned(turned) : "") + (left ? t().left(left) : "") + (low ? t().low : "");
-  const f = `many-ocr-19 web, ${P.length} page(s), ${n} lines, ${(ms / 1000).toFixed(1)} s, ${P[0].w}x${P[0].h}, turned ${turned || 0}, ${own} page(s) from the text of the PDF\n${navigator.userAgent}`; $("report").hidden = !!doc.example; $("report").href = `https://github.com/maxprain12/many-ocr/issues/new?title=${encodeURIComponent("[web] ")}&body=${encodeURIComponent(t().issue(f))}`;
+  $("facts").textContent = (doc.example ? "" : t().done(n, num(ms / 1000), P.length)) + (turned ? t().turned(turned) : "") + (left ? t().left(left) : "") + (low ? t().low : "");
+  const f = `many-ocr-19 web, ${P.length} page(s), ${n} lines, ${(ms / 1000).toFixed(1)} s, ${P[0].w}x${P[0].h}, turned ${turned || 0}\n${navigator.userAgent}`; $("report").hidden = !!doc.example; $("report").href = `https://github.com/maxprain12/many-ocr/issues/new?title=${encodeURIComponent("[web] ")}&body=${encodeURIComponent(t().issue(f))}`;
 }
 function shrink(b) { const z = Math.min(1, Math.sqrt(MOST / (b.width * b.height))), c = el("canvas", { width: Math.max(1, Math.round(b.width * z)), height: Math.max(1, Math.round(b.height * z)) }), x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); b.close?.(); return c; }
 
@@ -66,21 +64,8 @@ async function open(file, name = file.name || "receipt.jpg") {
   if (!pdf) { let b; const was = id; try { b = await createImageBitmap(file); } catch { return say(s => s.bad, true); } if (was !== id) return; const mine = start(name, 1); if (await read(shrink(b), mine)) finish(); return; }
   const mine = start(name, 1); say(s => s.opening); let P; show();
   try { P = await (await import("./pdf.js")).open(new Uint8Array(await file.arrayBuffer())); } catch (e) { if (mine === id) { doc.done = true; say(e?.name === "PasswordException" ? s => s.locked : s => s.bad, true); } return; }
-  doc.count = P.count; doc.file = file; let ok = true; for (let n = 1; n <= P.count && ok && mine === id; n++) { let c; try { c = await P.draw(n); } catch { say(s => s.failed, true); ok = false; break; } if (mine !== id) break; ok = await read(c, mine, null, true, g => P.text(n, g)); }
+  doc.count = P.count; let ok = true; for (let n = 1; n <= P.count && ok && mine === id; n++) { let c; try { c = await P.draw(n); } catch { say(s => s.failed, true); ok = false; break; } if (mine !== id) break; ok = await read(c, mine, null, true); }
   P.close(); if (mine === id && (ok || doc.pages.some(p => p.read))) finish();
-}
-
-/** The same page the other way: read by many-ocr although it has its own text, or back to that text */
-async function other(n) {
-  const p = doc?.pages[n], to = p?.from === "text" ? "ocr" : "text"; if (!p || !doc.done) return; if (p.kept?.[to]) { Object.assign(p, p.kept[to]); show(); facts(); return; }
-  if (dead) return say(s => s.broken, true); const mine = id; let P, ok = false; doc.done = false; $("take").hidden = true; source(); say(s => up ? s.look : s.wait(Math.floor(part * 100)));
-  try { P = await (await import("./pdf.js")).open(new Uint8Array(await doc.file.arrayBuffer())); const c = await P.draw(n + 1); if (mine === id) ok = await read(c, mine, null, true, null, n); } catch {} P?.close(); if (mine !== id) return;
-  doc.done = true; bar(null); show(); $("take").hidden = false; facts(); if (ok) say(s => s.ready); else if (!dead) say(s => s.failed, true);
-}
-/** Where the text of this page comes from, and the way to change it */
-function source() {
-  const p = doc?.pages[cur], b = $("source"); b.hidden = !p?.whole || !p.from; if (b.hidden) return b.replaceChildren(); const s = p.from === "text" ? t().own : p.kept?.text ? t().reread : t().scanned;
-  b.replaceChildren(el("span", { textContent: s + " " }), ...(p.from === "text" || p.kept?.text ? [el("button", { type: "button", id: "other", disabled: !doc.done, textContent: p.from === "text" ? t().useOcr : t().useText, onclick: () => other(cur) })] : []));
 }
 
 // ---------------------------------------------------------------- showing
@@ -88,7 +73,7 @@ function pager() { const n = doc.pages.length; $("pager").hidden = doc.count < 2
 function link(keys, node) { for (const k of keys) { if (!links.has(k)) links.set(k, new Set()); links.get(k).add(node); } const on = v => () => { for (const k of keys) for (const e of links.get(k) || []) e.classList.toggle("on", v); }; node.addEventListener("pointerenter", on(true)); node.addEventListener("pointerleave", on(false)); node.addEventListener("click", () => { for (const e of links.get(keys[0]) || []) if (e !== node && e.getClientRects().length && !node.parentNode.contains(e)) { const s = e.closest(".left, .views > div"); if (s && s.scrollHeight > s.clientHeight) { const a = e.getBoundingClientRect(), b = s.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) s.scrollBy({ top: a.top - b.top - b.height / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } } }); return node; }
 
 function show() {
-  const p = doc.pages[cur]; links = new Map(); pager(); source(); $("over").replaceChildren(); $("photo").hidden = !p; for (const v of ["v-twin", "v-doc"]) $(v).replaceChildren(); $("v-md").firstElementChild.textContent = $("v-json").firstElementChild.textContent = ""; if (!p) return $("v-twin").append(el("p", { className: "empty", textContent: t().none }));
+  const p = doc.pages[cur]; links = new Map(); pager(); $("over").replaceChildren(); $("photo").hidden = !p; for (const v of ["v-twin", "v-doc"]) $(v).replaceChildren(); $("v-md").firstElementChild.textContent = $("v-json").firstElementChild.textContent = ""; if (!p) return $("v-twin").append(el("p", { className: "empty", textContent: t().none }));
   const long = p.h / p.w; $("photo").style.width = `min(100%, ${long > 1.9 ? 460 : 620}px)`; $("photo").style.aspectRatio = `${p.w} / ${p.h}`; $("img").src = p.url; $("img").alt = doc.name; $("over").setAttribute("viewBox", `0 0 ${p.w} ${p.h}`); $("over").setAttribute("preserveAspectRatio", "none");
   if (!p.twin) return $("v-twin").append(el("p", { className: "empty", textContent: t().none }));
   [...p.read.lines, ...p.read.doubtful].forEach((l, i) => $("over").append(link([i], poly(l.box, i >= p.read.lines.length ? "out" : l.confidence < LOW ? "low" : ""))));

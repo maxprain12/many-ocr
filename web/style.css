@@ -86,7 +86,6 @@ h1 span, h1 em, h2 span, h2 em { display: block; }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--mark-line); }
 .tabs button:focus-visible { outline-offset: -3px; }
-.source { flex: none; margin: 0; padding: 10px 22px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--mute); } .source button { background: none; border: 0; padding: 0; font: inherit; font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .25em; white-space: nowrap; } .source button:hover { text-decoration-color: currentColor; } .source button:disabled { opacity: .5; }
 .views { flex: 1; min-height: 0; position: relative; }
 .views > div { position: absolute; inset: 0; overflow: auto; }
 #v-twin { background: var(--soft); padding: 26px; display: flex; }
