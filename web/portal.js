@@ -56,7 +56,7 @@ async function take(files) {
 // ---------------------------------------------------------------- the queue: one page at a time for each reader
 class Reader {
   constructor() { this.jobs = new Map(); this.n = 0; this.w = new Worker("worker.js", { type: "module" }); this.ready = new Promise((ok, no) => { this.w.onmessage = ({ data: m }) => { if (m.is === "loading") { if (!queue.part || m.part > queue.part) { queue.part = m.part; bar(); } } else if (m.is === "ready") { queue.part = 1; ok(); } else if (m.is === "broken") no(new Error("broken")); else if (m.is === "page" || m.is === "failed") { const f = this.jobs.get(m.id); this.jobs.delete(m.id); f?.(m); } }; this.w.onerror = () => { no(new Error("broken")); for (const f of this.jobs.values()) f({ is: "failed" }); this.jobs.clear(); }; }); this.ready.catch(() => {}); }
-  async read(c) { await this.ready; const g = grey(c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data, c.width, c.height); return new Promise((ok, no) => { const id = ++this.n; this.jobs.set(id, m => m.is === "page" ? ok(m) : no(new Error("failed"))); this.w.postMessage({ id, w: g.w, h: g.h, d: g.d }, [g.d.buffer]); }); }
+  async read(c, layer) { const g = grey(c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data, c.width, c.height), known = layer ? (await layer(g)).page || null : null, t0 = performance.now(); if (!known) await this.ready; const m = await new Promise((ok, no) => { const id = ++this.n; this.jobs.set(id, m => m.is === "page" ? ok(m) : no(new Error("failed"))); this.w.postMessage({ id, w: g.w, h: g.h, d: g.d, known }, [g.d.buffer]); }); if (known) m.ms = performance.now() - t0; return m; }
 }
 const queue = { on: false, paused: false, part: 0, broken: false, elsewhere: false, readers: [], done: 0, first: 0 };
 const waiting = () => docs.filter(d => d.state === "queued" || d.state === "reading");
@@ -79,16 +79,16 @@ async function* pages(blob, away) {
   const head = new TextDecoder("latin1").decode(await blob.slice(0, 1024).arrayBuffer());
   if (!head.includes("%PDF-")) { let b; try { b = await createImageBitmap(blob); } catch { throw new Error("bad"); } yield { count: 1, canvas: shrink(b) }; return; }
   let P; try { P = await (await import("./pdf.js")).open(new Uint8Array(await blob.arrayBuffer()), away); } catch (x) { throw new Error(x?.name === "PasswordException" ? "locked" : "bad"); }
-  try { for (let n = 1; n <= P.count; n++) yield { count: P.count, canvas: await P.draw(n) }; } finally { P.close(); }
+  try { for (let n = 1; n <= P.count; n++) yield { count: P.count, canvas: await P.draw(n), layer: g => P.text(n, g) }; } finally { P.close(); }
 }
 function shrink(b) { const z = Math.min(1, Math.sqrt(PIXELS / (b.width * b.height))), c = el("canvas", { width: Math.max(1, Math.round(b.width * z)), height: Math.max(1, Math.round(b.height * z)) }), x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); b.close(); return c; }
 async function job(d, reader) {
   const blob = await store.file(d.id); if (!blob) throw new Error("bad"); const P = [], size = []; let ms = 0, thumb = null;
-  for await (const { canvas: c } of pages(blob, true)) {
+  for await (const { canvas: c, layer } of pages(blob, true)) {
     size.push({ w: c.width, h: c.height }); if (!thumb) { const k = el("canvas", { width: 72, height: 96 }), x = k.getContext("2d"), z = Math.max(72 / c.width, 96 / c.height); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, 72, 96); x.drawImage(c, (72 - c.width * z) / 2, 0, c.width * z, c.height * z); thumb = k.toDataURL("image/jpeg", .75); }
-    const m = await reader.read(c); c.width = c.height = 0; if (!queue.first) queue.first = performance.now() - m.ms; ms += m.ms; P.push({ page: m.page, pics: m.pics }); if (!byId(d.id)) return;
+    const m = await reader.read(c, d.ocr ? null : layer); c.width = c.height = 0; if (!queue.first) queue.first = performance.now() - m.ms; ms += m.ms; P.push({ page: m.page, pics: m.pics }); if (!byId(d.id)) return;
   }
-  Object.assign(d, build(P), { state: "done", why: null, pages: size, thumb, seconds: +(ms / 1000).toFixed(2) }); await store.save(d, P); if (view?.id === d.id) detail();
+  Object.assign(d, build(P), { state: "done", why: null, pages: size, by: P.map(p => p.page.source || "many-ocr"), thumb, seconds: +(ms / 1000).toFixed(2) }); await store.save(d, P); if (view?.id === d.id) detail();
 }
 
 // ---------------------------------------------------------------- drawing
@@ -228,13 +228,14 @@ function panel() {
   p.replaceChildren(...({ fields, lines, doc: blocks, dto: record }[view.tab](d, w)).filter(Boolean)); p.scrollTop = top; wires();
 }
 function fields(d, w) {
-  const C = checks(d), R = reasons(d, twice.has(d.id)), amounts = c => ({ a: cash(c.found, d.currency), b: cash(c.expected, d.currency) }), why = d.reviewed ? [] : R.map(([k, x]) => k === "check" ? w.check[x](amounts(C.find(c => c.check === x))) : w.why[k](w.f[x] || "")), good = C.filter(c => c.ok).map(c => w.proof[c.check]);
-  return [why.length > 0 && el("ul", { className: "why" }, ...why.map(s => el("li", { textContent: s }))), good.length > 0 && el("ul", { className: "good" }, ...good.map(s => el("li", {}, icon(I.ok), s))), el("div", { className: "slips" }, ...["total", "subtotal", "tax", ...(value(d, "withholding") === null ? [] : ["withholding"]), "issuer", "issuer_tax_id", "number", "issue_date", "due_date", "customer", "customer_tax_id", "payment_method"].map(k => card(d, k, w)))];
+  const C = checks(d), R = reasons(d, twice.has(d.id)), own = (d.by || []).filter(b => b === "pdf_text").length, amounts = c => ({ a: cash(c.found, d.currency), b: cash(c.expected, d.currency) }), why = d.reviewed ? [] : R.map(([k, x]) => k === "check" ? w.check[x](amounts(C.find(c => c.check === x))) : w.why[k](w.f[x] || "")), good = C.filter(c => c.ok).map(c => w.proof[c.check]);
+  const from = (own || d.ocr) && el("p", { className: "from" }, (d.ocr ? w.byOcr : own === d.by.length ? w.byText : w.byBoth(own, d.by.length - own)) + " ", button(d.ocr ? w.useText : w.useOcr, async () => { d.ocr = !d.ocr; d.state = "queued"; d.reviewed = false; view.reads = view.twins = null; mark(); await store.save(d); tell(); head(); panel(); run(); }, "text", { id: "other" }));
+  return [from, why.length > 0 && el("ul", { className: "why" }, ...why.map(s => el("li", { textContent: s }))), good.length > 0 && el("ul", { className: "good" }, ...good.map(s => el("li", {}, icon(I.ok), s))), el("div", { className: "slips" }, ...["total", "subtotal", "tax", ...(value(d, "withholding") === null ? [] : ["withholding"]), "issuer", "issuer_tax_id", "number", "issue_date", "due_date", "customer", "customer_tax_id", "payment_method"].map(k => card(d, k, w)))];
 }
 function card(d, k, w) {
   const f = d.fields[k], fixed = k in d.edits, v = value(d, k), low = f && !fixed && f.confidence < LOW, c = el("div", { className: `card ${KIND[k]}${k === "total" ? " big" : ""}${low ? " low" : ""}${v === null ? " void" : ""}` });
   const pen = el("button", { type: "button", className: "pen", id: "pen-" + k, onclick: () => edit(c, d, k) }, icon(I.pen)); pen.setAttribute("aria-label", w.edit(w.f[k])); pen.title = w.edit(w.f[k]);
-  const foot = f && el("p", { className: "at" }, fixed ? w.wasRead(shown(d, k, f.value)) + " " : null, fixed ? button(w.restore, async () => { delete d.edits[k]; await keep(d); panel(); }, "text") : null, !fixed ? `${w.sure(Math.floor(f.confidence * 100))}  [${f.bbox.map(n => n.toFixed(3)).join(", ")}]` : null);
+  const foot = f && el("p", { className: "at" }, fixed ? w.wasRead(shown(d, k, f.value)) + " " : null, fixed ? button(w.restore, async () => { delete d.edits[k]; await keep(d); panel(); }, "text") : null, !fixed ? `${d.by?.[f.page - 1] === "pdf_text" ? w.ofPdf : w.sure(Math.floor(f.confidence * 100))}  [${f.bbox.map(n => n.toFixed(3)).join(", ")}]` : null);
   put(c, [el("p", { className: "k" }, w.f[k], f && el("span", { className: "pg", textContent: w.page(f.page) })), el("p", { className: "v" }, el("span", { textContent: v === null ? w.empty : shown(d, k) }), pen), foot]); return f ? touch(c, k) : c;
 }
 function edit(c, d, k) {

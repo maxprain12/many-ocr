@@ -7,6 +7,7 @@
 | `engine.js` | the default mode of [many_ocr/engine.py](../many_ocr/engine.py) in plain JavaScript, with the same function names |
 | `worker.js` | loads the four networks and reads away from the page |
 | `twin.js` | from lines to a document: straightens the page, finds shop, date, tax number and total, rebuilds tables, checks the sums, cuts out pictures, writes Markdown, JSON and CSV. Rules and geometry, no network |
+| `pdf.js`, `pdftext.js` | draws the pages of a PDF, and takes the text a page already has when it can be trusted |
 | `pdf.js` | draws the pages of a PDF with PDF.js, loaded only when somebody opens one |
 | `zip.js` | packs everything in one download |
 | `app.js`, `words.js`, `index.html`, `style.css` | the page, in English and Spanish, with the brand of Many Agents |
@@ -89,9 +90,17 @@ Counted with many-ocr-18. With many-ocr-19 only the half used to write the rules
 - Every line that was read goes to exactly one block: nothing is lost on the way.
 - Pictures and PDF have only been tried on a few documents; they have no figure yet.
 
+## PDFs that already have their text
+
+Since 1 January 2027 a page with its own text is not read: `pdftext.js` takes that text with its places, and the rest (twin, tables, fields) goes on as before. The page says where the text comes from and has a button to read it with many-ocr all the same. The JSON says it too, page by page (`read_by`).
+
+A page goes to the reader when it has no text, a picture covers more than 30 % of it, its text is invisible, its letters have no known meaning, most of it is turned, or it is a form that was filled in. Words that leave no ink on the paper are left out.
+
+Tried with the sample invoice and with six PDFs made for this: scanned, scanned with a hidden reading behind, one page of each kind, white words on white paper, letters without names, and a turned page. Each went where it should. In the thirty invented invoices above, taking the text gives the same fields as reading them, and one line more (266 of 275, before 265): on clean PDFs the reader was already right, and the faults that are left come from the rules, not from the letters. It has not been tried on real invoices.
+
 ## Limits
 
-- PDF pages are read as pictures, even when the PDF already has its own text.
+- The text of a PDF is taken as it is: a name that is drawn as a logo, or letters turned into outlines, are not in it. The button reads the page with many-ocr instead.
 - It is built for receipts. Simple invoices work; long documents with several columns are not its job.
 
 - Only the default mode, not `--accurate`.
