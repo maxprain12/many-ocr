@@ -132,7 +132,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Las pruebas del informe de PP-OCRv6 con nuestros recibos (`ppbench.py`): small va por delante en fotos variadas, nosotros en escaneados
 - [x] Detector que aguante fotos pequeñas: ampliar más la foto basta para encontrar los renglones, pero no se leen mejor (`sizes.py`, `enlarge.py`)
 - [x] Elegir las líneas difíciles desde la segunda pasada: empata con quitar la mitad a ciegas (`choose.py`)
-- [ ] Lector que aguante renglones de pocos píxeles (en marcha, `tiny.py`): con las fotos a 0,35×, 0,50× y 0,71× lee entre 8 y 10 puntos menos que PP-OCRv6 small
+- [x] Lector que estudia renglones de pocos píxeles (`tiny.py`): +2,31 en fotos pequeñas, pero −1,05 en WildReceipt y −1,16 en CORD a su tamaño; no entra
+- [ ] Dos lectores según la altura del renglón: el de pocos píxeles solo para los bajos (en marcha, `route.py`)
 - [ ] Modelos de visión y lenguaje abiertos: OCRia-1, LightOnOCR-3, PaddleOCR-VL, Chandra 2
 - [ ] Reducto (r-1 y r-1-mini)
 

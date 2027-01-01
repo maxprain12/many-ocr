@@ -2,6 +2,27 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 1-1-2027 · Estudiar renglones de pocos píxeles ayuda en fotos pequeñas y cuesta en las demás
+
+En fotos pequeñas falla el lector, no el detector. Hemos entrenado uno que ve el 40 % de sus líneas encogidas a entre 7 y 16 píxeles de alto (`tiny.py`). Son dos entrenamientos de 16 millones de líneas; el control son los dos «a ciegas» de la prueba anterior. El criterio estaba escrito antes de entrenar.
+
+| Validación, modo rápido entero | Con pocos píxeles menos control, semilla 11 | Semilla 12 | Media |
+|---|---|---|---|
+| WildReceipt encogido a 0,5× y 0,71×, 423 fotos (decide) | +2,53 ± 0,28 | +2,09 ± 0,31 | +2,31 |
+| WildReceipt a su tamaño | −0,99 | −1,10 | −1,05 ± 0,16 |
+| CORD, 800 páginas | −0,95 | −1,38 | −1,16 ± 0,21 |
+| SROIE, 60 páginas | −0,51 | −0,39 | −0,45 ± 0,19 |
+| srd, 193 fotos | −0,95 | −0,42 | −0,69 ± 0,12 |
+| Estropeados, 64 recibos | +1,63 | +0,99 | +1,31 ± 0,40 |
+
+- **No entra.** Cumple en fotos pequeñas, pero pedíamos no perder más de 0,3 puntos en ningún juego a su tamaño y pierde en cuatro de cinco.
+- **Cuanto más pequeña la foto, más ayuda:** unos 3,7 puntos a 0,5× y 1,0 a 0,71×.
+- **En recibos estropeados también mejora.** No lo buscábamos y solo son 64 recibos.
+
+Límites: las fotos pequeñas son fotos grandes encogidas por nosotros, con un daño de la misma familia que el del entrenamiento. Los lectores nacen todos del mismo entrenamiento inicial y son dos semillas. No hay versión nueva y el examen sigue cerrado.
+
+**En marcha:** usar los dos lectores (`route.py`). El paquete sabe cuántos píxeles mide cada renglón antes de leerlo: el lector nuevo leería solo los bajos y el de many-ocr-19 los demás. Por cada renglón trabaja un solo lector pequeño, como ahora.
+
 ## 1-1-2027 · many-ocr-19 y paquete 0.4.0: la coma de los importes
 
 En los tickets de España many-ocr leía muchas veces 1.90 donde pone 1,90. La causa estaba en el entrenamiento: entre los renglones reales que estudió la 18 había 92 con decimal con coma y unos 48.900 con punto.
@@ -89,7 +110,7 @@ Habíamos visto que el entrenador tardaba en empezar a elegir las líneas difíc
 
 Límites: los cuatro lectores nacen del mismo entrenamiento inicial, son dos semillas, y el error no incluye la suerte de cada entrenamiento. No hay versión nueva y el examen sigue cerrado.
 
-**En marcha:** un lector que estudia renglones de pocos píxeles (`tiny.py`). El 40 % de las líneas baja a entre 7 y 16 píxeles de alto y vuelve a 32. Son dos entrenamientos de 16 millones de líneas; el control son los dos «a ciegas» de esta prueba.
+**Lo siguiente (ya medido, ver arriba):** un lector que estudia renglones de pocos píxeles (`tiny.py`). El 40 % de las líneas baja a entre 7 y 16 píxeles de alto y vuelve a 32. Son dos entrenamientos de 16 millones de líneas; el control son los dos «a ciegas» de esta prueba.
 
 ## 31-12-2026 · En fotos pequeñas falla el lector, no el detector
 

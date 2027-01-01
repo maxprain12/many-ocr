@@ -6,6 +6,8 @@ Los nombres entre paréntesis son programas: `python tools/run.py` dice en qué 
 
 ## Últimos
 
+**Estudiar renglones de pocos píxeles ayuda en fotos pequeñas y cuesta en las demás.** +2,31 puntos de texto leído en 423 fotos encogidas a 0,5× y 0,71×, pero −1,05 ± 0,16 en WildReceipt y −1,16 ± 0,21 en CORD a su tamaño. No entra (`tiny.py`). En marcha: que ese lector lea solo los renglones bajos (`route.py`).
+
 **many-ocr-19: la coma de los importes se cura con ejemplos.** El lector había estudiado 92 renglones reales con decimal con coma y unos 48.900 con punto. Decidir el signo sumando la evidencia de todo el ticket no ayuda (137 comas como punto en 68 tickets, frente a 134). Dibujar el rabito de la coma en 25.112 importes reales, sí: 25, frente a 143 del control. En el examen, 87 tickets de España, pasa de 38 a 4 y los importes ganan 3,86 ± 1,30 puntos. A cambio, en tickets de otros países que mezclan signos lee más puntos como coma: 56, antes 27 (`comma.py`, `comma_train.py`, `exam19.py`).
 
 **SumoOCR tiny, el rival más parecido, lee peor y no es más lento.** −5,38 ± 0,29 puntos en palabras y −3,87 ± 0,49 en importes contra many-ocr-18, media de cinco juegos de validación; en 1 núcleo, mediana de 126 ms frente a 129. Los dos siguen en la frontera. En esa media PP-OCRv6 small nos gana por 0,63 ± 0,25 (`sumo.py`, [detalle](sumoocr.md)).
