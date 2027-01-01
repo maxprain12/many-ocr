@@ -5,7 +5,7 @@ import { twin, place, date, money } from "./twin.js";
 /**
  * @typedef {Object} InvoiceDTO  what the portal exports, one per document
  * @property {"many-ocr.invoice/1"} schema
- * @property {{file: string, archive: ?string, pages: number, sha256: string}} source
+ * @property {{file: string, archive: ?string, pages: number, sha256: string, read_by: string[]}} source  read_by: for each page, "pdf_text" or "many-ocr"
  * @property {"invoice"|"receipt"} type
  * @property {{name: ?string, tax_id: ?string}} issuer
  * @property {{name: ?string, tax_id: ?string}} customer
@@ -94,6 +94,6 @@ export const status = (doc, twice) => doc.state !== "done" ? doc.state : doc.rev
 /** @returns {InvoiceDTO} */
 export function dto(doc, twice) {
   const v = k => value(doc, k), E = {}; for (const k of FIELDS) { const f = doc.fields[k]; if (f) E[k] = { page: f.page, bbox: f.bbox, text: f.text, confidence: f.confidence }; }
-  return { schema: SCHEMA, source: { file: doc.path, archive: doc.archive, pages: doc.pages.length, sha256: doc.sha }, type: doc.type, issuer: { name: v("issuer"), tax_id: v("issuer_tax_id") }, customer: { name: v("customer"), tax_id: v("customer_tax_id") }, number: v("number"), issue_date: v("issue_date"), due_date: v("due_date"), currency: doc.currency,
+  return { schema: SCHEMA, source: { file: doc.path, archive: doc.archive, pages: doc.pages.length, sha256: doc.sha, read_by: doc.by || doc.pages.map(() => "many-ocr") }, type: doc.type, issuer: { name: v("issuer"), tax_id: v("issuer_tax_id") }, customer: { name: v("customer"), tax_id: v("customer_tax_id") }, number: v("number"), issue_date: v("issue_date"), due_date: v("due_date"), currency: doc.currency,
     subtotal: v("subtotal"), tax: v("tax"), withholding: v("withholding"), total: v("total"), payment_method: v("payment_method"), lines: doc.lines.map(({ quad, confidence, ...l }) => l), checks: checks(doc), review: { status: status(doc, twice), reasons: reasons(doc, twice).map(r => r.join(":")), corrected: Object.keys(doc.edits) }, evidence: E };
 }

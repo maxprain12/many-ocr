@@ -30,10 +30,10 @@ function code(g) {
 }
 
 let turn = Promise.resolve();
-onmessage = ({ data: { id, w, h, d } }) => {
+onmessage = ({ data: { id, w, h, d, known } }) => {               // known: the lines a PDF already had; then only the pictures are looked for
   turn = turn.then(async () => {
-    const r = await ready, t = performance.now();
-    const page = await r.read({ w, h, d }, (i, n, box) => postMessage({ is: "line", id, i, n, box }));
+    const r = known || await ready, t = performance.now();
+    const page = known || await r.read({ w, h, d }, (i, n, box) => postMessage({ is: "line", id, i, n, box }));
     const ms = performance.now() - t, q = code({ w, h, d }), P = pictures({ w, h, d }, page.lines).map(p => ({ ...p, kind: "picture" })).filter(p => !q || Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0) < .3 * (p.x1 - p.x0) || Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0) < .3 * (p.y1 - p.y0)); if (q) P.push(q);
     postMessage({ is: "page", id, page, pics: P.sort((a, b) => a.y0 - b.y0), ms });
   }).catch(e => postMessage({ is: "failed", id, why: String(e.message || e) }));
