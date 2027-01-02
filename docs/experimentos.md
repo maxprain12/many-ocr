@@ -6,7 +6,9 @@ Los nombres entre paréntesis son programas: `python tools/run.py` dice en qué 
 
 ## Últimos
 
-**El lector grande, entrenado tanto como el pequeño, no entra.** Con 16 millones de líneas gana 0,16 ± 0,07 y 0,30 ± 0,07 puntos de media en cinco conjuntos (pedíamos 0,3 con cada semilla) y pierde 0,31 en CORD. En recibos estropeados suma 0,80 ± 0,22 (`bigread.py`). En marcha: el corrector, entrenado de nuevo sobre los lectores de hoy (`fixread.py`).
+**Sin su corrector, many-ocr lee algo mejor.** Dejar el voto de los dos lectores gana 0,47 ± 0,05 puntos de media a many-ocr-19 en validación, a cambio de unos 0,4 puntos en los importes de SROIE. Un corrector nuevo, entrenado sobre los lectores de hoy y con más fuentes, gana 0,51 ± 0,06: casi lo mismo. Con difusión o sin ella da igual, +0,03 ± 0,02 (`fixread.py`). No cambia nada hasta repetirlo con fotos y semillas nuevas (`nofix.py`, en marcha).
+
+**El lector grande, entrenado tanto como el pequeño, no entra.** Con 16 millones de líneas gana 0,16 ± 0,07 y 0,30 ± 0,07 puntos de media en cinco conjuntos (pedíamos 0,3 con cada semilla) y pierde 0,31 en CORD. En recibos estropeados suma 0,80 ± 0,22 (`bigread.py`).
 
 **La £ se aprende con una pieza aparte, sin tocar el lector.** Una red de 57.000 pesos junto al lector congelado lee 316 y 315 de 356 £ (many-ocr-19, ninguna), con 6 falsas en 423 fotos, y lo demás cambia como mucho 0,22 puntos a peor. Enseñar a todo el lector leía las mismas, pero con 11 falsas (el tope era 10) y −0,71 ± 0,30 en recibos estropeados. Falta el examen; no está en el paquete (`letters.py`, `side.py`).
 

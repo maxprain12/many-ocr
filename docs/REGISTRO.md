@@ -2,6 +2,29 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 2-1-2027 · Sin su corrector, many-ocr lee algo mejor
+
+Donde los lectores dudan de una letra, una red pequeña entrenada con difusión decide. La del paquete es del 23 de diciembre: aprendió con lectores que ya no usamos y con textos de SROIE cortados en la primera coma. La hemos vuelto a entrenar sobre los lectores de hoy, con dos parejas de lectores y dos semillas por brazo (`fixread.py`). También medimos qué pasa sin corrector, cuando manda el voto de los dos lectores.
+
+| Validación, modo rápido entero, contra many-ocr-19 | Media de los cinco | Pareja 1 | Pareja 2 | Importes de España |
+|---|---|---|---|---|
+| Sin corrector | +0,47 ± 0,05 | +0,36 | +0,59 | +0,78 |
+| Solo textos de SROIE enteros, lectores viejos | −0,07 ± 0,04 | −0,15 | +0,01 | +0,09 |
+| Lectores de hoy, con difusión | +0,36 ± 0,05 | +0,31 | +0,41 | −0,89 |
+| Lectores de hoy, sin difusión (control) | +0,33 ± 0,05 | +0,31 | +0,36 | −0,66 |
+| Lectores de hoy, con difusión y tres fuentes más | +0,51 ± 0,06 | +0,44 | +0,58 | +1,68 |
+
+- **El corrector publicado resta.** Quitarlo mejora las palabras en los cinco conjuntos, entre 0,30 y 0,84 puntos. En importes no es gratis: SROIE baja unos 0,4 puntos y los recibos estropeados unos 0,35. No esperábamos este resultado y no formaba parte del criterio, así que todavía no cambia nada.
+- **El candidato previsto no pasa.** Con las fuentes de siempre gana 0,36 de media, pero pierde 0,89 en los importes de España, y el límite era 0,5: no había estudiado las comas de los importes.
+- **El que sí pasa es uno de los cuatro probados, no el elegido de antemano.** Estudió además comas en importes reales, más tipografías y fotos. Con esa condición, el criterio pide repetirlo con semillas nuevas. Y gana a many-ocr-19 casi lo mismo que no tener corrector: 0,51 frente a 0,47.
+- **La difusión vuelve a empatar con su control:** +0,03 ± 0,02.
+
+Por qué puede pasar: los lectores han mejorado mucho desde el 23 de diciembre y el corrector no. Es una explicación posible, no comprobada.
+
+Límites: las dos parejas comparten el lector grande y el entrenamiento inicial, el error no incluye la suerte de cada entrenamiento y estos conjuntos se han mirado muchas veces.
+
+**En marcha:** la misma pregunta con pruebas que esta cola no usó (`nofix.py`). Son 422 fotos de WildReceipt en las que nunca se ha comparado el corrector, otras dos parejas de lectores, tres semillas nuevas con su control sin difusión y un corrector que solo habla cuando está muy seguro. Si tampoco así compensa, el modo rápido quedaría sin ninguna pieza de difusión, y eso lo decide el autor.
+
 ## 2-1-2027 · El lector grande, entrenado tanto como el pequeño, no entra
 
 Cuando el lector pequeño duda de una línea, la lee también uno más grande. El grande hizo una sola pasada el 24 de diciembre. Ahora ha estudiado 16 millones de líneas, como el pequeño, con dos semillas. El control son solo 2 millones más sobre el grande de hoy, con los mismos datos (`bigread.py`). Pedíamos, antes de entrenar, 0,3 puntos de media con cada semilla y ningún conjunto por debajo de −0,3.

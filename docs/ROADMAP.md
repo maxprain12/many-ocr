@@ -65,7 +65,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Lo mismo con una pieza aparte y el lector congelado: 316 de 356 £ y casi nada perdido en validación (`side.py`)
 - [ ] Llevar esa pieza al paquete: falta medir el tiempo y pasar el examen una vez
 - [x] Entrenar el lector grande tanto como el pequeño: +0,23 ± 0,07 de media, menos de lo pedido, y CORD baja; no entra (`bigread.py`)
-- [ ] Volver a entrenar el corrector sobre los lectores de hoy, con y sin difusión (en marcha, `fixread.py`)
+- [x] Volver a entrenar el corrector sobre los lectores de hoy: +0,51 ± 0,06 con más fuentes, pero sin corrector ya son +0,47 ± 0,05; la difusión empata con su control (`fixread.py`)
+- [ ] Decidir si el corrector sobra: fotos nuevas, otras parejas de lectores y semillas nuevas (en marcha, `nofix.py`)
 - [x] Un lector que estudie lo que dicen seis juntos: la media de los seis lee peor que uno, se cierra sin entrenar (`crowd.py`)
 - [x] Difusión que redibuja la letra pequeña con ayuda del resto de la página: empeora 4,4 puntos, se cierra
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta
