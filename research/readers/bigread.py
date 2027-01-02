@@ -15,7 +15,10 @@ BETTER    with EACH seed, bg - now averaged over the five sets (words) is 0.3 or
 IT IS THE DATA    not BETTER, or bg - sh under 2 errors on that average, and sh - now passes the same bar with its only seed: then the cheap one is the candidate, and it needs a second seed
 NOT BETTER        otherwise: the big reader stays, and the matter is closed
 Errors: paired bootstrap over pictures; they do not know about the luck of a training. Shown, deciding nothing: amounts, and bg - sh set by set.
-Limits to say: one birth (v6_big), two seeds; the corrector grew with the features of older readers and is not trained again, which can only hold the new ones back; the sets have been looked at many times."""
+Limits to say: one birth (v6_big), two seeds; the corrector grew with the features of older readers and is not trained again, which can only hold the new ones back; the sets have been looked at many times.
+
+Mended on 2-1-2027, before any picture was read: finish() made the whole numbers with the recipe of the SMALL reader (narrow lines, matrix products too); the size check stopped it. Now it is the one gx_b had
+(wide lines, tag q8): repeated on gx_b it gives the published file byte for byte. Nothing else changed, neither the arms nor the criterion."""
 import json, os, shutil, subprocess, sys, time
 from multiprocessing import Pool
 
@@ -36,7 +39,7 @@ def finish():
     from bench_real import export
     from int8 import make
     base = ROOT / "many_ocr/models"; assert (base / "read_e.onnx").read_bytes() == (ROOT / "onnx/cm_11_q8.onnx").read_bytes()
-    for n in NEW: export(n, "big"); make(n, False, "minmax", "q8m"); d = ROOT / f"models_x/v67_{n}"; shutil.copytree(base, d, dirs_exist_ok=True); shutil.copyfile(ROOT / f"onnx/{n}_q8m.onnx", d / "big_c.onnx"); assert abs((d / "big_c.onnx").stat().st_size / (base / "big_c.onnx").stat().st_size - 1) < .02
+    for n in NEW: export(n, "big"); make(n, True, "minmax", "q8"); d = ROOT / f"models_x/v67_{n}"; shutil.copytree(base, d, dirs_exist_ok=True); shutil.copyfile(ROOT / f"onnx/{n}_q8.onnx", d / "big_c.onnx"); assert abs((d / "big_c.onnx").stat().st_size / (base / "big_c.onnx").stat().st_size - 1) < .02
     print("FINISHDONE")
 
 

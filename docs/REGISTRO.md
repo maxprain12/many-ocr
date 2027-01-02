@@ -2,6 +2,26 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 2-1-2027 · El lector grande, entrenado tanto como el pequeño, no entra
+
+Cuando el lector pequeño duda de una línea, la lee también uno más grande. El grande hizo una sola pasada el 24 de diciembre. Ahora ha estudiado 16 millones de líneas, como el pequeño, con dos semillas. El control son solo 2 millones más sobre el grande de hoy, con los mismos datos (`bigread.py`). Pedíamos, antes de entrenar, 0,3 puntos de media con cada semilla y ningún conjunto por debajo de −0,3.
+
+| Validación, modo rápido entero, contra many-ocr-19 | Media de los cinco | WildReceipt | CORD | SROIE | srd | Estropeados |
+|---|---|---|---|---|---|---|
+| 16 millones, primera semilla | +0,16 ± 0,07 | +0,28 | −0,45 | −0,04 | +0,18 | +0,83 |
+| 16 millones, segunda semilla | +0,30 ± 0,07 | +0,44 | −0,16 | +0,21 | +0,25 | +0,76 |
+| Control, 2 millones | +0,08 ± 0,05 | +0,18 | +0,10 | +0,07 | +0,06 | 0,00 |
+
+- **No pasa y se cierra.** Una semilla se queda en la mitad de lo pedido, y CORD baja 0,31 de media, justo por debajo del límite. El límite no se ha movido.
+- **Lo que sí mejora son los recibos estropeados:** +0,80 ± 0,22 de media, y parecido con las dos semillas. Probablemente porque ahí el pequeño duda más y el grande lee más líneas; no lo hemos contado. No lo pedía el criterio, así que es una pista y no un resultado.
+- **Entrenar más fue lo que más ayudó al lector pequeño; al grande, poco.** Es lo esperable: el grande solo interviene en las líneas dudosas.
+
+Límites: las dos semillas salen del mismo entrenamiento inicial, y el corrector, que mira lo que ven los dos lectores, no se volvió a entrenar. Eso puede perjudicar a los nuevos.
+
+Un fallo nuestro, arreglado antes de leer ninguna foto: la cola comprimía el lector grande con la receta del pequeño. La comprobación del tamaño la paró. Con la receta buena, el grande de hoy sale idéntico byte a byte al publicado.
+
+**En marcha:** el corrector, que es la pieza entrenada con difusión. El del paquete es del 23 de diciembre: aprendió con lectores que ya no usamos y con textos de SROIE cortados en la primera coma. Se vuelve a entrenar sobre los de hoy, con su control sin difusión y otro que solo corrige los textos (`fixread.py`).
+
 ## 1-1-2027 · La £ se aprende con una pieza aparte, sin tocar el lector
 
 El alfabeto de many-ocr es el del español y el inglés. Le faltan la £, el ² de m² y los acentos del catalán, portugués, francés, italiano y alemán: 41 signos. Cuando se encuentra uno escribe otra cosa, como «€», «@» o «8» en lugar de «£». Lo hemos intentado dos veces, con el mismo criterio escrito antes: leer al menos la mitad de las £, no imprimir más de 10 donde no hay y no dañar lo demás.
