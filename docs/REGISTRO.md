@@ -2,6 +2,43 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 2-1-2027 · En el modo rápido el corrector sobra; en el preciso, no
+
+La prueba anterior dio un resultado que no esperábamos: sin su corrector, la pieza entrenada con difusión, el modo rápido leía mejor. Lo hemos repetido con lo que aquella prueba no usó (`nofix.py`): 422 fotos de WildReceipt en las que nunca se había comparado, otras dos parejas de lectores y tres semillas nuevas por brazo. El criterio se escribió antes.
+
+**Quitar el corrector publicado, contra dejarlo.** Validación, modo rápido entero, en puntos:
+
+| Pareja de lectores | Fotos nuevas | Media de los cinco conjuntos de siempre |
+|---|---|---|
+| La de many-ocr-19 | +0,65 ± 0,16 | ya medida: +0,36 |
+| Su gemela de otra semilla | +0,67 ± 0,15 | ya medida: +0,59 |
+| La de many-ocr-18 | no decide | +0,51 ± 0,07 |
+| La 19 con el lector grande de entrenamiento largo | no decide | +0,69 ± 0,07 |
+
+- **El corrector publicado sobra en el modo rápido.** Se cumplen todas las condiciones. Sin él, además, cada foto tarda un 7 % menos en un núcleo: 140 ms de mediana en lugar de 149, en 33 fotos.
+- **No es gratis en importes.** SROIE baja 0,39 puntos y los recibos estropeados otros 0,39; CORD sube 1,03 y los 68 tickets de España, 0,78. El límite era perder 0,5.
+- **Un corrector nuevo tampoco compensa.** Contra no tener ninguno, en seis conjuntos: +0,01 ± 0,05 con difusión y −0,03 ± 0,05 sin ella. Si solo habla cuando está muy seguro, +0,02 y +0,08. Pedíamos 0,3.
+- **La difusión empata otra vez con su control.** Gana 0,04 ± 0,01 en una forma y pierde 0,06 ± 0,02 en la otra.
+
+**En el modo preciso la respuesta es distinta** (`alone.py`, sin entrenar nada). Quitar los dos correctores, media de seis conjuntos:
+
+| Modo preciso | Sin correctores |
+|---|---|
+| El publicado, many-ocr-16 | −0,45 ± 0,08 |
+| El jurado con los lectores de la 18, sin publicar | +0,13 ± 0,06 |
+| El mismo, con las otras semillas delante | +0,10 ± 0,06 |
+
+- **En el publicado ayuda y se queda.** Sus lectores son de la misma época que el corrector.
+- **En el jurado nuevo casi da igual.** No llega a los 0,3 puntos pedidos y CORD baja 0,40, más de lo permitido. Los importes de España suben 2,7 puntos, pero eso no estaba en el criterio.
+
+Juntando las dos cosas, el corrector ayuda a los lectores con los que creció y estorba o sobra con los de hoy, que se entrenaron mucho más. Es la explicación que mejor encaja, no una demostración.
+
+Límites: las fotos nuevas son también de WildReceipt, así que son fotos nuevas y no un tipo nuevo de foto. Los lectores pequeños salen del mismo entrenamiento inicial. El error no incluye la suerte de cada entrenamiento.
+
+**No hay versión nueva.** Sin el corrector, el modo rápido no tendría ninguna pieza entrenada con difusión, y el proyecto nació para probarla. Lo decide el autor, y antes habría que pasar el examen una vez.
+
+**En marcha:** volver a medir el lector grande de entrenamiento largo sin el corrector viejo detrás, con una tercera semilla de 16 millones de líneas. Con el corrector no pasó, y entonces ya avisamos de que este podía perjudicarlo (`alone.py`).
+
 ## 2-1-2027 · Sin su corrector, many-ocr lee algo mejor
 
 Donde los lectores dudan de una letra, una red pequeña entrenada con difusión decide. La del paquete es del 23 de diciembre: aprendió con lectores que ya no usamos y con textos de SROIE cortados en la primera coma. La hemos vuelto a entrenar sobre los lectores de hoy, con dos parejas de lectores y dos semillas por brazo (`fixread.py`). También medimos qué pasa sin corrector, cuando manda el voto de los dos lectores.
