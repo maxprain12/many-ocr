@@ -69,7 +69,8 @@ El criterio es siempre el mismo: acierto, milisegundos en un núcleo y segundos 
 - [x] Ver si el corrector sobra en el modo rápido, con fotos, parejas y semillas nuevas: sobra, +0,65 ± 0,16 y +0,67 ± 0,15 sin él (`nofix.py`)
 - [x] Lo mismo en el modo preciso: en el publicado ayuda 0,45 ± 0,08 y se queda (`alone.py`)
 - [ ] Quitarlo del modo rápido: lo decide el autor, y falta pasar el examen una vez
-- [ ] Medir el lector grande de entrenamiento largo sin el corrector viejo detrás (en marcha, `alone.py`)
+- [x] Medir el lector grande de entrenamiento largo sin el corrector viejo detrás: +0,48 ± 0,06 con dos semillas; con él, y sin corrector, +0,91 ± 0,08 sobre many-ocr-19 en validación (`alone.py`)
+- [ ] Que el lector grande estudie lo que le toca: las líneas dudosas y con la vista con la que trabaja (en marcha, `second.py`)
 - [x] Un lector que estudie lo que dicen seis juntos: la media de los seis lee peor que uno, se cierra sin entrenar (`crowd.py`)
 - [x] Difusión que redibuja la letra pequeña con ayuda del resto de la página: empeora 4,4 puntos, se cierra
 - [x] Estudiar lo estropeado con el lector publicado de guía. No aporta

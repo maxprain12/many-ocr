@@ -9,6 +9,7 @@
                  Written before launching (30-12, queue v56): cr_11 (W 0.2) against lfo_11, same lines, seed and steps. PASSES with 3 standard errors on WildReceipt; then a control with the bands alone
        --choose which lines are easy, and so half of them dropped (H155, choose.py). late = under the mean loss, but lines never studied count 1e9, so everything is easy until none is left over
                  (what every reader up to v58 did); seen = under the mean of the lines already studied; blind = half of all of them, always
+       --job     (H167, second.py) for the big reader: d = of twice the lines, first those that the small reader --first doubts; w = each line as the package hands it over, wider and stretched
        a copy NAME_vK.pt every 4 million views, to see how much each hour gives (WildReceipt, CORD), not to choose the last one by hand
 Sources with *T are drawn T times per pass without taking T times the room.
 
@@ -73,12 +74,33 @@ def bands(x):
     return torch.where(m[:, None, None], x.flatten(1).median(1).values[:, None, None, None], x)
 
 
+class Job:
+    """What the big reader meets in the package: lines under the gate of the small one, 25 % wider and with the contrast stretched (many_ocr/engine.py: SURE, soft, wider)."""
+    def __init__(s, a):
+        w = torch.load(CK / a.first, map_location="cpu"); s.ncls = len(w["head.weight"]); s.net = Reader(**READERS["far2"], ncls=s.ncls).to(dev); s.net.load_state_dict(w); s.net.eval(); s.n, s.d, s.w = a.bs, "d" in a.job, "w" in a.job; s.met = torch.zeros(3, device=dev)
+
+    @torch.no_grad()
+    def sure(s, x):
+        with torch.autocast("cuda", torch.float16): l = s.net(x)[1]
+        q, c = l.float().softmax(-1).max(-1); k = ((c > 0) | (q < .98)).float(); return (q.clamp(min=1e-6).log() * k).sum(1) / k.sum(1).clamp(min=1)
+
+    def doubt(s, x): return s.sure(x) < -.06
+
+    def pick(s, x):
+        """which lines of the batch are studied: doubted ones first, up to three quarters; sure ones fill the rest"""
+        d = s.doubt(x); r = torch.randperm(len(x), device=dev); D, S = r[d[r]], r[~d[r]]; k = min(len(D), s.n * 3 // 4); k = max(k, s.n - len(S)); s.met += torch.stack([d.sum(), torch.tensor(k, device=dev), torch.tensor(len(x), device=dev)]); return torch.cat([D[:k], S[:s.n - k]])
+
+    def view(s, x):
+        y = F.interpolate(x, size=(32, max(16, round(x.shape[3] * 1.25 / 8) * 8)), mode="bilinear", align_corners=False); lo, hi = x.amin((1, 2, 3), keepdim=True), x.amax((1, 2, 3), keepdim=True); return (y - lo) / (hi - lo).clamp(min=16 / 255) * 2 - 1
+
+
 def main(a):
     from nearby import around
     torch.backends.cudnn.benchmark = False; views = int(float(a.views)); S = Store(a.src, set(filter(None, a.blindsrc.split(",")))); n = len(S.at); B = S.B[S.at]
     z = np.load(D / "train.npz"); vX, vY, vL = (torch.from_numpy(z[k][-NVAL:].astype(t)) for k, t in (("X", np.uint8), ("Y", np.int64), ("L", np.int64))); del z
     torch.manual_seed(a.seed); w0 = torch.load(CK / a.init); net = Reader(**READERS[a.arch], ncls=len(w0["head.weight"])).to(dev); miss, extra = net.load_state_dict(w0, strict=False); assert not extra and all(k.startswith(("more.", "far.")) for k in miss)
     new = [p for k, p in net.named_parameters() if k in miss]; ids = {id(p) for p in new}; ps = list(net.parameters())
+    job = Job(a) if getattr(a, "job", "") else None
     opt = torch.optim.AdamW([dict(params=[p for p in ps if id(p) not in ids], mul=1.)] + ([dict(params=new, mul=4.)] if new else []), a.lr, weight_decay=.02, fused=True); sc = torch.amp.GradScaler()
     ema = {k: v.detach().clone().float() for k, v in net.state_dict().items()}; last = torch.full((n,), 1e9, device=dev); ep = q0 = step = seen = 0; used = 0.; f = CK / f"{a.name}.state.pt"; old = last
     print(json.dumps(dict(vars(a), params=nparams(net), lines=n, different=len(S.L))), flush=True)
@@ -96,7 +118,7 @@ def main(a):
         if q0 == 0: old = last.clone()                                                       # the pass is dealt from the losses it started with, so that a cut run can deal it again
         rng = np.random.default_rng([a.seed, ep]); ls = old.cpu().numpy(); wt = np.ones(n, np.float32); on = np.arange(n)
         if a.prune and ep: easy = ls < dict(late=ls.mean, seen=lambda: ls[ls < 1e8].mean(), blind=lambda: 1e8)[a.choose](); drop = easy & (rng.random(n) < a.prune); wt[easy] = 1 / (1 - a.prune); on = np.flatnonzero(~drop)
-        wt = torch.from_numpy(wt).to(dev); bat = []; bs = a.bs // 2 if a.twin else a.bs
+        wt = torch.from_numpy(wt).to(dev); bat = []; bs = a.bs // 2 if a.twin else a.bs * 2 if job and job.d else a.bs
         for b in np.unique(B): i = rng.permutation(on[B[on] == b]); bat += [(int(b), i[j:j + bs]) for j in range(0, len(i) - bs + 1, bs)]
         order = rng.permutation(len(bat)); get = lambda q: S.batch(bat[order[q]][0], S.at[bat[order[q]][1]]); Q = {}; tot, m_ = torch.zeros((), device=dev), 0
         for q in range(q0, len(bat)):
@@ -105,6 +127,8 @@ def main(a):
             idx = bat[order[q]][1]; j = torch.from_numpy(idx).to(dev); i = torch.from_numpy(S.at[idx]).to(dev); x = around(Q.pop(q).result().to(dev, non_blocking=True), True)
             if a.twin: x = torch.cat([bands(augment(x)), bands(augment(x))]); i, j = i.repeat(2), j.repeat(2)
             else: x = augment(x)
+            if job and job.d: k = job.pick(x); x, i, j = x[k], i[k], j[k]
+            if job and job.w: x = job.view(x)
             l = S.L[i]
             for g in opt.param_groups: g["lr"] = g["mul"] * a.lr * min(1, (step + 1) / 500) * (.5 + .5 * math.cos(math.pi * min(1, seen / views))) + 1e-6
             with torch.autocast("cuda", torch.float16): lg = net(x)[1]
@@ -115,7 +139,7 @@ def main(a):
             step += 1; seen += len(x); tot += per.detach().mean(); m_ += 1
             if step % 4 == 0:
                 m = min(.99, step / (step + 40)); s = net.state_dict(); kf = [k for k in ema if s[k].is_floating_point()]; torch._foreach_lerp_([ema[k] for k in kf], [s[k].float() for k in kf], 1 - m)
-            if step % 2000 == 0: print(f"step {step} pass {ep + 1} seen {seen / 1e6:.2f} M loss {tot.item() / m_:.4f} {time.time() - t0:.0f}s {(seen - s0) / (time.time() - t0):.0f} lines/s", flush=True)
+            if step % 2000 == 0: print(f"step {step} pass {ep + 1} seen {seen / 1e6:.2f} M loss {tot.item() / m_:.4f} {time.time() - t0:.0f}s {(seen - s0) / (time.time() - t0):.0f} lines/s" + (f" doubted {job.met[0] / job.met[2]:.3f} studied {job.met[1] / job.met[2] * 2:.3f}" if job and job.d else ""), flush=True)
             if seen // int(4e6) > mark: mark = seen // int(4e6); print(f"MARK {seen / 1e6:.1f} M val_ema {keep(f'{a.name}_v{mark * 4}'):.4f}", flush=True)
             if time.time() - saved > 600: save(q + 1); saved = time.time()
             if seen >= views: break

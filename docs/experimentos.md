@@ -6,6 +6,8 @@ Los nombres entre paréntesis son programas: `python tools/run.py` dice en qué 
 
 ## Últimos
 
+**Sin el corrector, entrenar más el lector grande sí ayuda.** 16 millones de líneas ganan 0,48 ± 0,06 puntos al lector grande de hoy, con dos semillas, y 0,31 ± 0,05 al control de 2 millones. Con él y sin corrector, el modo rápido lee 0,91 ± 0,08 puntos mejor que many-ocr-19 en la media de seis conjuntos de validación y tarda un 6 % menos (`alone.py`). Con el corrector detrás no había pasado. No hay versión nueva: falta el examen.
+
 **En el modo rápido el corrector sobra; en el preciso, no.** Repetido con 422 fotos en las que nunca se había comparado, quitarlo gana 0,65 ± 0,16 y 0,67 ± 0,15 puntos con dos parejas de lectores, y ahorra un 7 % de tiempo. Cuesta 0,39 puntos en los importes de SROIE y en los de recibos estropeados. Un corrector nuevo no mejora a no tener ninguno, con difusión (+0,01 ± 0,05) ni sin ella (−0,03 ± 0,05) (`nofix.py`). En el modo preciso publicado sí ayuda: 0,45 ± 0,08 (`alone.py`). No hay versión nueva todavía.
 
 **Sin su corrector, many-ocr lee algo mejor.** Dejar el voto de los dos lectores gana 0,47 ± 0,05 puntos de media a many-ocr-19 en validación, a cambio de unos 0,4 puntos en los importes de SROIE. Un corrector nuevo, entrenado sobre los lectores de hoy y con más fuentes, gana 0,51 ± 0,06: casi lo mismo. Con difusión o sin ella da igual, +0,03 ± 0,02 (`fixread.py`). No cambia nada hasta repetirlo con fotos y semillas nuevas (`nofix.py`, en marcha).

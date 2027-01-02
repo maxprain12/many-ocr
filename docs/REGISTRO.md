@@ -2,6 +2,43 @@
 
 Cada entrada dice qué cambió, qué midió y qué falló. Lo más reciente, arriba.
 
+## 2-1-2027 · Sin el corrector, entrenar más el lector grande sí ayuda
+
+Hace unas horas cerramos el lector grande de entrenamiento largo porque no llegaba a lo pedido, y avisamos de que el corrector viejo podía estar perjudicándolo. Medido sin corrector detrás, y con una tercera semilla nueva de 16 millones de líneas, **sí pasa** (`alone.py`). El criterio y el candidato se escribieron antes de entrenar y de leer nada.
+
+**El lector grande largo contra el de hoy, los dos sin corrector.** Validación, modo rápido entero, media de seis conjuntos y dos lectores pequeños, en puntos:
+
+| Lector grande | Media | WildReceipt | CORD | SROIE | srd | Estropeados | Fotos nuevas |
+|---|---|---|---|---|---|---|---|
+| 16 millones, segunda semilla | +0,48 ± 0,06 | +0,66 | +0,21 | +0,30 | +0,18 | +0,99 | +0,54 |
+| 16 millones, semilla nueva | +0,48 ± 0,06 | +0,75 | +0,22 | +0,29 | +0,22 | +0,81 | +0,58 |
+| Las dos, contra el control de 2 millones | +0,31 ± 0,05 | +0,57 | −0,02 | +0,19 | +0,06 | +0,69 | +0,38 |
+
+- **Cuenta el tiempo, no solo los datos.** El control estudió las mismas fuentes durante 2 millones de líneas y se queda 0,31 por detrás.
+- **El candidato queda fijado: los lectores de hoy con el grande de entrenamiento largo, sin corrector.** Era el elegido de antemano, no el mejor de los tres.
+
+**Ese candidato contra many-ocr-19, lo que hoy se instala:**
+
+| | many-ocr-19 | Candidato | Diferencia |
+|---|---|---|---|
+| WildReceipt | 84,41 | 85,34 | +0,93 ± 0,17 |
+| CORD, 800 recibos | 87,86 | 88,59 | +0,74 ± 0,15 |
+| SROIE | 94,56 | 95,06 | +0,50 ± 0,16 |
+| srd | 89,65 | 90,14 | +0,49 ± 0,15 |
+| Estropeados | 73,88 | 75,45 | +1,57 ± 0,27 |
+| Fotos nuevas de WildReceipt | 82,63 | 83,88 | +1,25 ± 0,24 |
+| **Media** | | | **+0,91 ± 0,08** |
+
+- **Importes:** CORD +2,55; SROIE, igual; srd +0,21; estropeados −0,21. Quitar solo el corrector costaba 0,38 en SROIE y 0,77 en los estropeados: el lector grande recupera casi todo.
+- **En los 68 tickets de España** lee como punto 2 comas de 785, y la 19, 25. Los importes suben 2,36 ± 0,96 puntos y las palabras 1,09 ± 0,38. No es prueba limpia: esos tickets ya se habían mirado.
+- **Tarda un 6 % menos en un núcleo:** 148 ms de mediana frente a 159, en 24 fotos.
+
+Límites: esto reabre una pregunta cerrada, por el motivo que se escribió entonces. Las tres semillas del grande salen del mismo entrenamiento inicial, los cinco conjuntos de siempre se han mirado muchas veces y las fotos nuevas también son de WildReceipt. Aquí no hay ningún rival: no dice nada de PP-OCRv6 small.
+
+**No hay versión nueva.** Falta el sí del autor y pasar el examen una vez. Con este candidato, el modo rápido no lleva ninguna pieza entrenada con difusión.
+
+**En marcha:** que el lector grande practique su trabajo de verdad (`second.py`). En many-ocr solo ve las líneas que hacen dudar al pequeño, y las ve un 25 % más anchas y con el contraste estirado; hasta ahora ha estudiado todas por igual y a su anchura normal. Se prueban las dos cosas por separado y juntas, con su control y dos semillas.
+
 ## 2-1-2027 · En el modo rápido el corrector sobra; en el preciso, no
 
 La prueba anterior dio un resultado que no esperábamos: sin su corrector, la pieza entrenada con difusión, el modo rápido leía mejor. Lo hemos repetido con lo que aquella prueba no usó (`nofix.py`): 422 fotos de WildReceipt en las que nunca se había comparado, otras dos parejas de lectores y tres semillas nuevas por brazo. El criterio se escribió antes.
